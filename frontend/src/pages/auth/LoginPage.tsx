@@ -121,7 +121,7 @@ export function LoginPage() {
 
         <div className="relative flex items-center gap-2 text-[11px] text-navy-300">
           <ShieldCheck size={14} />
-Données hébergées sur le serveur de l’établissement.
+          Données hébergées sur le serveur de l’établissement.
         </div>
       </div>
 
@@ -200,35 +200,6 @@ Données hébergées sur le serveur de l’établissement.
               Se connecter
             </Button>
           </form>
-
-          <div className="mt-7 rounded-lg border border-line bg-white p-4">
-            <div className="flex items-center justify-between">
-              <p className="text-xs font-semibold text-slate-700">Compte super-administrateur initial</p>
-              <span className="text-[10px] text-slate-400">mot de passe indiqué</span>
-            </div>
-            <div className="mt-3 grid grid-cols-2 gap-1.5">
-              {demoAccounts.map((account) => (
-                <button
-                  key={account.username}
-                  type="button"
-                  onClick={() => {
-                    setUsername(account.username);
-                    setPassword('admin123');
-                    setError('');
-                  }}
-                  className="rounded-lg border border-slate-100 bg-slate-50/60 px-2.5 py-2 text-left transition hover:border-royal-200 hover:bg-royal-50/50"
-                >
-                  <span className="block text-[11px] font-semibold text-slate-700">{account.username}</span>
-                  <span className="block text-[10px] text-slate-400">
-                    {ROLE_LABELS[account.role]} · admin123
-                  </span>
-                </button>
-              ))}
-            </div>
-            <p className="mt-3 text-[10px] leading-relaxed text-slate-400">
-              Ce compte crée les établissements et leurs administrateurs. Modifiez son mot de passe après la première connexion.
-            </p>
-          </div>
         </div>
       </div>
     </div>
