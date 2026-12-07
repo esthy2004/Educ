@@ -12,6 +12,7 @@
     "db:logs": "docker compose logs -f db",
     "typecheck": "npm run typecheck --prefix back && npm run typecheck --prefix frontend",
     "build": "npm run build --prefix back && npm run build --prefix frontend",
-    "test:api": "node scripts/api-smoke.mjs"
+    "test:api": "node scripts/api-smoke.mjs",
+    "test:finance": "node scripts/finance-smoke.mjs"
   }
 }

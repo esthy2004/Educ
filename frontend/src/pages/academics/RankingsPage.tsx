@@ -12,6 +12,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { DataTable, type Column } from '@/components/ui/DataTable';
 import { useDataVersion } from '@/hooks/useDataVersion';
 import { academicsService } from '@/services/academics.service';
+import { findCurrentAcademicYear } from '@/utils/academic';
 import { exportToExcel } from '@/utils/excel';
 import { cn, formatDate, mention, mentionClass } from '@/utils/format';
 
@@ -29,7 +30,7 @@ export function RankingsPage() {
     academicsService.overview().then(async (data) => {
       if (!active) return;
       setClasses(data.classes);
-      const activeYear = data.years.find((year) => year.isActive) ?? data.years[0];
+      const activeYear = findCurrentAcademicYear(data.years);
       const yearTerms = await academicsService.listTerms(activeYear?.id);
       if (!active) return;
       setTerms(yearTerms);
@@ -112,7 +113,7 @@ export function RankingsPage() {
           <Avatar firstName={row.student.firstName} lastName={row.student.lastName} size="sm" />
           <div>
             <p className="text-xs font-medium text-slate-800">{row.student.lastName} {row.student.firstName}</p>
-            <p className="text-[10px] text-slate-400">{row.student.matricule}</p>
+            <p className="text-[11px] text-slate-400">{row.student.matricule}</p>
           </div>
         </div>
       ),
@@ -123,7 +124,7 @@ export function RankingsPage() {
       align: 'right',
       render: (row) => (
         <span className={cn('text-sm font-semibold', mentionClass(row.average))}>
-          {row.average > 0 ? row.average.toFixed(2) : '—'} <span className="text-[10px] font-normal text-slate-400">/ 20</span>
+          {row.average > 0 ? row.average.toFixed(2) : '—'} <span className="text-[11px] font-normal text-slate-400">/ 20</span>
         </span>
       ),
     },
@@ -234,7 +235,7 @@ export function RankingsPage() {
                   <div key={row.student.id} className={cn('flex items-center gap-3 rounded-lg border border-line p-4', styles.bg, index === 0 && 'sm:-mt-1 sm:mb-1')}>
                     <div className="relative">
                       <Avatar firstName={row.student.firstName} lastName={row.student.lastName} size="lg" />
-                      <span className="absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-white text-[9px] font-bold text-slate-600 shadow">
+                      <span className="absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-white text-[10px] font-bold text-slate-600 shadow">
                         {row.rank}
                       </span>
                     </div>

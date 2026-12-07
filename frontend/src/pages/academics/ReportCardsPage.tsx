@@ -12,6 +12,7 @@ import { useDataVersion } from '@/hooks/useDataVersion';
 import { academicsService } from '@/services/academics.service';
 import { studentsService } from '@/services/students.service';
 import { settingsService } from '@/services/settings.service';
+import { findCurrentAcademicYear } from '@/utils/academic';
 import { cn, formatDate, mention, mentionClass } from '@/utils/format';
 
 export function ReportCardsPage() {
@@ -32,7 +33,7 @@ export function ReportCardsPage() {
     let active = true;
     academicsService.overview().then(async (data) => {
       if (!active) return;
-      const activeYear = data.years.find((year) => year.isActive) ?? data.years[0];
+      const activeYear = findCurrentAcademicYear(data.years);
       const yearTerms = await academicsService.listTerms(activeYear?.id);
       if (!active) return;
       settingsService
@@ -113,11 +114,11 @@ export function ReportCardsPage() {
         subtitle="Générez et imprimez les bulletins trimestriels individuels ou de toute une classe."
         actions={
           <>
+            <Button icon={<Printer size={15} />} onClick={handlePrint} disabled={reports.length === 0}>
+              Imprimer les bulletins
+            </Button>
             <Button variant="outline" icon={<ChevronLeft size={15} />} onClick={() => setStudentId('')} disabled={!studentId}>
               Toute la classe
-            </Button>
-            <Button icon={<Printer size={15} />} onClick={handlePrint} disabled={reports.length === 0}>
-              Imprimer
             </Button>
           </>
         }
@@ -164,7 +165,8 @@ export function ReportCardsPage() {
             </label>
           </div>
           <div className="mt-3 flex flex-wrap items-center gap-2 text-[11px] text-slate-400">
-            <Badge tone="royal">{selectedClass?.name ?? '—'}</Badge>
+            <Badge tone="royal">Année scolaire {selectedYear?.name ?? '—'}</Badge>
+            <Badge tone="neutral">{selectedClass?.name ?? '—'}</Badge>
             <Badge tone="neutral">{selectedTerm?.name ?? '—'}</Badge>
             <span>Moyenne de la sélection : <strong className="text-slate-600">{averageOfClass > 0 ? averageOfClass.toFixed(2) : '—'} / 20</strong></span>
             {selectedStudent ? <span>· {selectedStudent.matricule}</span> : null}
@@ -198,9 +200,9 @@ export function ReportCardsPage() {
                   ) : null}
                   <div>
                     <h2 className="text-base font-bold uppercase tracking-wide text-navy-900">{settings?.name ?? 'EDUFLOW'}</h2>
-                    <p className="text-[10px] text-slate-500">{settings?.address} · {settings?.city}</p>
-                    <p className="text-[10px] text-slate-500">{settings?.phone} · {settings?.email}</p>
-                    <p className="text-[10px] italic text-slate-400">{settings?.motto}</p>
+                    <p className="text-[11px] text-slate-500">{settings?.address} · {settings?.city}</p>
+                    <p className="text-[11px] text-slate-500">{settings?.phone} · {settings?.email}</p>
+                    <p className="text-[11px] italic text-slate-400">{settings?.motto}</p>
                   </div>
                 </div>
                 <div className="text-right">
@@ -212,24 +214,24 @@ export function ReportCardsPage() {
 
               <div className="mt-4 grid grid-cols-2 gap-x-8 gap-y-1 rounded-lg bg-slate-50 p-3 text-[11px] sm:grid-cols-4">
                 <div>
-                  <p className="text-[9px] uppercase tracking-wide text-slate-400">Élève</p>
+                  <p className="text-[10px] uppercase tracking-wide text-slate-400">Élève</p>
                   <p className="font-semibold text-slate-800">{report.student.lastName} {report.student.firstName}</p>
                 </div>
                 <div>
-                  <p className="text-[9px] uppercase tracking-wide text-slate-400">Matricule</p>
+                  <p className="text-[10px] uppercase tracking-wide text-slate-400">Matricule</p>
                   <p className="font-mono text-slate-700">{report.student.matricule}</p>
                 </div>
                 <div>
-                  <p className="text-[9px] uppercase tracking-wide text-slate-400">Classe</p>
+                  <p className="text-[10px] uppercase tracking-wide text-slate-400">Classe</p>
                   <p className="text-slate-700">{report.schoolClass.name}</p>
                 </div>
                 <div>
-                  <p className="text-[9px] uppercase tracking-wide text-slate-400">Professeur principal</p>
+                  <p className="text-[10px] uppercase tracking-wide text-slate-400">Professeur principal</p>
                   <p className="text-slate-700">{report.mainTeacher}</p>
                 </div>
               </div>
 
-              <table className="mt-4 w-full border-collapse text-[11px]">
+              <table className="mt-4 hidden w-full border-collapse text-[11px] sm:table print:table">
                 <thead>
                   <tr className="bg-navy-900 text-white">
                     <th className="px-2 py-2 text-left font-medium">Matière</th>
@@ -266,44 +268,72 @@ export function ReportCardsPage() {
                 </tfoot>
               </table>
 
+              <div className="mt-4 divide-y divide-slate-100 sm:hidden print:hidden">
+                {report.results.length === 0 ? (
+                  <p className="py-4 text-center text-xs text-slate-400">Aucune note saisie pour ce trimestre.</p>
+                ) : (
+                  report.results.map((result) => (
+                    <div key={result.subject.id} className="py-3">
+                      <div className="flex items-start justify-between gap-3">
+                        <p className="text-sm font-medium text-slate-800">{result.subject.name}</p>
+                        <p className={cn('shrink-0 text-sm font-bold', mentionClass(result.average))}>
+                          {result.average.toFixed(2)} <span className="text-[11px] font-normal text-slate-400">/20</span>
+                        </p>
+                      </div>
+                      <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-slate-500">
+                        <span>Coef. {result.coefficient}</span>
+                        <span>Moyenne × coef. {(result.average * result.coefficient).toFixed(2)}</span>
+                        <span>{mention(result.average)}</span>
+                      </div>
+                    </div>
+                  ))
+                )}
+                <div className="mt-1 flex flex-wrap items-center justify-between gap-2 rounded-md bg-slate-50 px-3 py-2 text-[11px]">
+                  <span className="font-semibold text-slate-700">Total coefficients : {report.totalCoefficients}</span>
+                  <span className={cn('font-semibold', mentionClass(report.average))}>
+                    {report.average > 0 ? `${report.average.toFixed(2)} /20` : '—'}
+                  </span>
+                </div>
+              </div>
+
               <div className="mt-4 grid gap-3 sm:grid-cols-4">
                 <div className="rounded-lg border border-slate-200 p-2.5 text-center">
-                  <p className="text-[9px] uppercase tracking-wide text-slate-400">Moyenne générale</p>
+                  <p className="text-[10px] uppercase tracking-wide text-slate-400">Moyenne générale</p>
                   <p className={cn('mt-0.5 text-lg font-bold', mentionClass(report.average))}>{report.average > 0 ? report.average.toFixed(2) : '—'} /20</p>
                 </div>
                 <div className="rounded-lg border border-slate-200 p-2.5 text-center">
-                  <p className="text-[9px] uppercase tracking-wide text-slate-400">Rang</p>
-                  <p className="mt-0.5 text-lg font-bold text-navy-900">{report.rank > 0 ? `${report.rank}e` : '—'} <span className="text-[10px] font-normal text-slate-400">/ {report.classSize}</span></p>
+                  <p className="text-[10px] uppercase tracking-wide text-slate-400">Rang</p>
+                  <p className="mt-0.5 text-lg font-bold text-navy-900">{report.rank > 0 ? `${report.rank}e` : '—'} <span className="text-[11px] font-normal text-slate-400">/ {report.classSize}</span></p>
                 </div>
                 <div className="rounded-lg border border-slate-200 p-2.5 text-center">
-                  <p className="text-[9px] uppercase tracking-wide text-slate-400">Assiduité</p>
+                  <p className="text-[10px] uppercase tracking-wide text-slate-400">Assiduité</p>
                   <p className="mt-0.5 text-lg font-bold text-navy-900">{report.attendance.rate} %</p>
-                  <p className="text-[9px] text-slate-400">{report.attendance.absent} absence(s)</p>
+                  <p className="text-[10px] text-slate-400">{report.attendance.absent} absence(s)</p>
                 </div>
                 <div className="rounded-lg border border-slate-200 p-2.5 text-center">
-                  <p className="text-[9px] uppercase tracking-wide text-slate-400">Mention</p>
+                  <p className="text-[10px] uppercase tracking-wide text-slate-400">Mention</p>
                   <p className="mt-0.5 text-sm font-bold text-navy-900">{report.average > 0 ? mention(report.average) : '—'}</p>
                 </div>
               </div>
 
               <div className="mt-4">
-                <p className="text-[9px] font-semibold uppercase tracking-wide text-slate-400">Appréciation du conseil de classe</p>
+                <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">Appréciation du conseil de classe</p>
                 <p className="mt-1 min-h-[38px] rounded border border-slate-200 p-2 text-[11px] italic text-slate-600">{report.teacherComment}</p>
               </div>
 
-              <div className="mt-6 flex items-end justify-between text-[10px] text-slate-500">
+              <div className="mt-6 flex items-end justify-between text-[11px] text-slate-500">
                 <div>
                   <p className="italic">{settings?.printFooter || 'Document généré par EDUFLOW'}</p>
-                  <p className="mt-1 text-[9px] text-slate-400">Édité le {formatDate(new Date())}</p>
+                  <p className="mt-1 text-[10px] text-slate-400">Édité le {formatDate(new Date())}</p>
                 </div>
                 <div className="flex gap-10 text-center">
                   <div>
                     <p className="font-medium text-slate-600">Le professeur principal</p>
-                    <p className="mt-6 border-t border-dashed border-slate-300 pt-1 text-[9px] text-slate-400">Signature</p>
+                    <p className="mt-6 border-t border-dashed border-slate-300 pt-1 text-[10px] text-slate-400">Signature</p>
                   </div>
                   <div>
                     <p className="font-medium text-slate-600">La direction</p>
-                    <p className="mt-6 border-t border-dashed border-slate-300 pt-1 text-[9px] text-slate-400">{settings?.director}</p>
+                    <p className="mt-6 border-t border-dashed border-slate-300 pt-1 text-[10px] text-slate-400">{settings?.director}</p>
                   </div>
                 </div>
               </div>

@@ -43,8 +43,9 @@ export const ATTENDANCE_TONES: Record<AttendanceStatus, Tone> = {
 export const PAYMENT_METHOD_LABELS: Record<PaymentMethod, string> = {
   espece: 'Espèces',
   mobile: 'Mobile money',
-  virement: 'Virement',
+  virement: 'Virement bancaire',
   cheque: 'Chèque',
+  autre: 'Autre moyen',
 };
 
 export const DISCIPLINE_TYPE_LABELS: Record<DisciplineType, string> = {
@@ -95,15 +96,41 @@ export const GRADE_TYPE_LABELS: Record<GradeType, string> = {
 export const SCHOOL_DAYS = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi'] as const;
 
 export const INVOICE_STATUS_LABELS = {
+  brouillon: 'Brouillon',
+  emise: 'Émise',
+  partielle: 'Partiellement payée',
   payee: 'Payée',
-  partielle: 'Partielle',
-  impayee: 'Impayée',
   retard: 'En retard',
+  annulee: 'Annulée',
 } as const;
 
 export const INVOICE_STATUS_TONES = {
-  payee: 'success',
+  brouillon: 'neutral',
+  emise: 'info',
   partielle: 'warning',
-  impayee: 'neutral',
+  payee: 'success',
   retard: 'danger',
+  annulee: 'violet',
 } as const;
+
+export const FEE_PERIODICITY_LABELS: Record<string, string> = {
+  unique: 'Paiement unique',
+  mensuel: 'Mensuel',
+  trimestriel: 'Trimestriel',
+  annuel: 'Annuel',
+};
+
+export const FINANCE_PERIODICITY_OPTIONS = [
+  { value: 'unique', label: 'Paiement unique' },
+  { value: 'mensuel', label: 'Mensuel' },
+  { value: 'trimestriel', label: 'Trimestriel' },
+  { value: 'annuel', label: 'Annuel' },
+] as const;
+
+export const REMINDER_CHANNEL_LABELS: Record<string, string> = {
+  appel: 'Appel téléphonique',
+  sms: 'SMS',
+  email: 'E-mail',
+  courrier: 'Courrier',
+  whatsapp: 'WhatsApp',
+};

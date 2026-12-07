@@ -1,0 +1,1355 @@
+import { HttpError } from '../middleware/http';
+import type {
+  ComputedInvoiceStatus,
+  Database,
+  Discount,
+  FeePeriodicity,
+  FeeStructure,
+  FinancialActivity,
+  InstallmentPlan,
+  Invoice,
+  Payment,
+  PaymentAllocation,
+  PaymentMethod,
+  Student,
+  StudentFee,
+} from '../types';
+import { clamp, percent, todayIso, uid } from './format';
+
+// ---------------------------------------------------------------------------
+// Libellés et périodicités
+// ---------------------------------------------------------------------------
+
+export const PERIODICITY_LABELS: Record<FeePeriodicity, string> = {
+  unique: 'Paiement unique',
+  mensuel: 'Mensuel',
+  trimestriel: 'Trimestriel',
+  annuel: 'Annuel',
+};
+
+export const PAYMENT_METHOD_LABELS: Record<PaymentMethod, string> = {
+  espece: 'Espèces',
+  mobile: 'Mobile money',
+  virement: 'Virement bancaire',
+  cheque: 'Chèque',
+  autre: 'Autre moyen',
+};
+
+const MONTHS_FR = [
+  'Janvier',
+  'Février',
+  'Mars',
+  'Avril',
+  'Mai',
+  'Juin',
+  'Juillet',
+  'Août',
+  'Septembre',
+  'Octobre',
+  'Novembre',
+  'Décembre',
+];
+
+export function normalizePeriodicity(value: unknown): FeePeriodicity {
+  return value === 'mensuel' || value === 'trimestriel' || value === 'annuel'
+    ? value
+    : 'unique';
+}
+
+export function normalizePaymentMethod(value: unknown): PaymentMethod {
+  return value === 'mobile' || value === 'virement' || value === 'cheque' || value === 'autre'
+    ? value
+    : 'espece';
+}
+
+export function paymentMethodLabel(method: PaymentMethod, custom?: string): string {
+  if (method === 'autre' && custom?.trim()) return custom.trim();
+  return PAYMENT_METHOD_LABELS[method];
+}
+
+export function installmentCount(periodicity: FeePeriodicity, requested?: number): number {
+  if (periodicity === 'mensuel') return clamp(Math.round(Number(requested) || 10), 1, 12);
+  if (periodicity === 'trimestriel') return 3;
+  return 1;
+}
+
+function addMonths(iso: string, months: number): string {
+  const date = new Date(`${iso}T00:00:00`);
+  const day = date.getDate();
+  date.setDate(1);
+  date.setMonth(date.getMonth() + months);
+  const lastDay = new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate();
+  date.setDate(Math.min(day, lastDay));
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+export interface PeriodEntry {
+  index: number;
+  key: string;
+  label: string;
+  dueDate: string;
+}
+
+/**
+ * Échéancier d'un frais : une entrée par période (mensuelle, trimestrielle ou
+ * annuelle). La première échéance est fournie par le modèle tarifaire.
+ */
+export function buildPeriodSchedule(source: {
+  periodicity: FeePeriodicity;
+  installments?: number;
+  firstDueDate: string;
+  label: string;
+}): PeriodEntry[] {
+  const periodicity = normalizePeriodicity(source.periodicity);
+  const count = installmentCount(periodicity, source.installments);
+  const start = source.firstDueDate || todayIso();
+  const entries: PeriodEntry[] = [];
+  for (let index = 0; index < count; index += 1) {
+    const dueDate =
+      periodicity === 'mensuel'
+        ? addMonths(start, index)
+        : periodicity === 'trimestriel'
+          ? addMonths(start, index * 3)
+          : start;
+    const month = MONTHS_FR[Number(dueDate.slice(5, 7)) - 1] ?? '';
+    const periodLabel =
+      periodicity === 'mensuel'
+        ? `${month} ${dueDate.slice(0, 4)}`
+        : periodicity === 'trimestriel'
+          ? `${index + 1}${index === 0 ? 'er' : 'e'} trimestre`
+          : 'Année scolaire';
+    entries.push({
+      index,
+      key: `p${index + 1}`,
+      label: `${source.label} — ${periodLabel}`,
+      dueDate,
+    });
+  }
+  return entries;
+}
+
+// ---------------------------------------------------------------------------
+// Soldes et statuts calculés à partir des opérations enregistrées
+// ---------------------------------------------------------------------------
+
+interface PaymentLike {
+  invoiceId?: string;
+  amount: number;
+  allocations?: PaymentAllocation[];
+  status?: 'valide' | 'annule';
+}
+
+function allocationsOf(payment: PaymentLike): PaymentAllocation[] {
+  if (Array.isArray(payment.allocations) && payment.allocations.length > 0) {
+    return payment.allocations;
+  }
+  return payment.invoiceId ? [{ invoiceId: payment.invoiceId, amount: payment.amount }] : [];
+}
+
+export function validPayments(payments: PaymentLike[]): PaymentLike[] {
+  return payments.filter((payment) => (payment.status ?? 'valide') === 'valide');
+}
+
+export function invoicePaidAmount(invoiceId: string, payments: PaymentLike[]): number {
+  return validPayments(payments).reduce(
+    (sum, payment) =>
+      sum +
+      allocationsOf(payment)
+        .filter((allocation) => allocation.invoiceId === invoiceId)
+        .reduce((total, allocation) => total + allocation.amount, 0),
+    0,
+  );
+}
+
+export function invoiceBalance(invoice: Invoice, payments: PaymentLike[]): number {
+  return Math.max(0, Math.round(invoice.amount - invoicePaidAmount(invoice.id, payments)));
+}
+
+export function isInvoiceOverdue(invoice: Invoice, paid: number, today = todayIso()): boolean {
+  return invoice.lifecycle !== 'brouillon' && invoice.lifecycle !== 'annulee' && paid < invoice.amount && invoice.dueDate < today;
+}
+
+export function computedInvoiceStatus(
+  invoice: Invoice,
+  payments: PaymentLike[],
+  today = todayIso(),
+): ComputedInvoiceStatus {
+  if (invoice.lifecycle === 'annulee') return 'annulee';
+  if (invoice.lifecycle === 'brouillon') return 'brouillon';
+  const paid = invoicePaidAmount(invoice.id, payments);
+  if (invoice.amount <= 0 || paid >= invoice.amount) return 'payee';
+  if (paid > 0) return 'partielle';
+  if (invoice.dueDate < today) return 'retard';
+  return 'emise';
+}
+
+// ---------------------------------------------------------------------------
+// Réductions
+// ---------------------------------------------------------------------------
+
+export function applicableDiscounts(
+  db: Database,
+  studentId: string,
+  academicYearId: string,
+  target: { categoryId: string | null; feeStructureId: string | null },
+  date: string,
+): Discount[] {
+  return db.discounts.filter((discount) => {
+    if (discount.studentId !== studentId || discount.academicYearId !== academicYearId) {
+      return false;
+    }
+    if (discount.validFrom && discount.validFrom > date) return false;
+    if (discount.validTo && discount.validTo < date) return false;
+    if (discount.categoryId && discount.categoryId !== target.categoryId) return false;
+    if (discount.feeStructureId && discount.feeStructureId !== target.feeStructureId) {
+      return false;
+    }
+    return true;
+  });
+}
+
+export function discountAmountFor(
+  db: Database,
+  studentId: string,
+  academicYearId: string,
+  gross: number,
+  target: { categoryId: string | null; feeStructureId: string | null },
+  date: string,
+): number {
+  if (gross <= 0) return 0;
+  let total = 0;
+  for (const discount of applicableDiscounts(db, studentId, academicYearId, target, date)) {
+    const remaining = gross - total;
+    if (remaining <= 0) break;
+    if (discount.type === 'bourse' || discount.type === 'exoneration') {
+      total += remaining;
+    } else if (discount.type === 'pourcentage') {
+      total += Math.round((gross * clamp(discount.value, 0, 100)) / 100);
+    } else {
+      total += clamp(Math.round(discount.value), 0, remaining);
+    }
+  }
+  return clamp(Math.round(total), 0, gross);
+}
+
+// ---------------------------------------------------------------------------
+// Génération des frais d'un élève (inscription / réinscription)
+// ---------------------------------------------------------------------------
+
+function levelOfStudent(db: Database, student: Student): string | null {
+  const schoolClass = db.classes.find((item) => item.id === student.classId);
+  return schoolClass?.levelId ?? null;
+}
+
+export function structuresForStudent(
+  db: Database,
+  student: Student,
+  academicYearId: string,
+): FeeStructure[] {
+  const levelId = levelOfStudent(db, student);
+  const applicable = db.feeStructures.filter(
+    (fee) =>
+      fee.active &&
+      fee.academicYearId === academicYearId &&
+      (fee.classId === student.classId ||
+        (fee.classId === null && fee.levelId === levelId) ||
+        (fee.classId === null && fee.levelId === null)),
+  );
+  const specificity = (fee: FeeStructure) =>
+    fee.classId === student.classId ? 3 : fee.levelId === levelId ? 2 : 1;
+  const seen = new Set<string>();
+  return applicable
+    .slice()
+    .sort((a, b) => specificity(b) - specificity(a) || a.label.localeCompare(b.label))
+    .filter((fee) => {
+      const key = `${fee.categoryId}|${fee.label}`;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+}
+
+/**
+ * Crée les tarifs individuels (StudentFee) manquants pour un élève et une année.
+ * Les tarifs déjà appliqués ne sont jamais écrasés.
+ */
+export function buildStudentFees(
+  db: Database,
+  student: Student,
+  academicYearId: string,
+  actor: string,
+): StudentFee[] {
+  const created: StudentFee[] = [];
+  for (const structure of structuresForStudent(db, student, academicYearId)) {
+    const exists = db.studentFees.some(
+      (fee) =>
+        fee.studentId === student.id &&
+        fee.academicYearId === academicYearId &&
+        fee.feeStructureId === structure.id,
+    );
+    if (exists) continue;
+    const now = new Date().toISOString();
+    const fee: StudentFee = {
+      id: uid('sfee'),
+      studentId: student.id,
+      academicYearId,
+      feeStructureId: structure.id,
+      categoryId: structure.categoryId,
+      label: structure.label,
+      amount: structure.amount,
+      periodicity: structure.periodicity,
+      installments: structure.installments,
+      firstDueDate: structure.firstDueDate,
+      mandatory: structure.mandatory,
+      createdAt: now,
+      updatedAt: now,
+      updatedBy: actor,
+    };
+    db.studentFees.push(fee);
+    created.push(fee);
+  }
+  return created;
+}
+
+function logActivity(
+  db: Database,
+  activity: Omit<FinancialActivity, 'id' | 'date'> & { date?: string },
+): void {
+  db.financialActivities.push({
+    ...activity,
+    id: uid('fac'),
+    date: activity.date ?? new Date().toISOString(),
+  });
+}
+
+export function logFinancialActivity(
+  db: Database,
+  activity: Omit<FinancialActivity, 'id' | 'date'> & { date?: string },
+): void {
+  logActivity(db, activity);
+}
+
+/**
+ * Génère les factures manquantes d'un élève à partir de ses tarifs individuels.
+ * Aucune échéance déjà émise n'est recréée ni modifiée.
+ */
+export function generateStudentInvoices(
+  db: Database,
+  student: Student,
+  academicYearId: string,
+  actor: string,
+  options: { studentFeeIds?: string[]; now?: string } = {},
+): number {
+  const now = options.now ?? todayIso();
+  let created = 0;
+  const fees = db.studentFees.filter(
+    (fee) =>
+      fee.studentId === student.id &&
+      fee.academicYearId === academicYearId &&
+      (!options.studentFeeIds || options.studentFeeIds.includes(fee.id)),
+  );
+
+  for (const fee of fees) {
+    for (const entry of buildPeriodSchedule(fee)) {
+      const periodKey = `${fee.id}|${entry.key}`;
+      const exists = db.invoices.some(
+        (invoice) =>
+          invoice.studentId === student.id &&
+          invoice.academicYearId === academicYearId &&
+          invoice.periodKey === periodKey &&
+          invoice.lifecycle !== 'annulee',
+      );
+      if (exists) continue;
+
+      const grossAmount = Math.round(fee.amount);
+      const discountAmount = discountAmountFor(
+        db,
+        student.id,
+        academicYearId,
+        grossAmount,
+        { categoryId: fee.categoryId, feeStructureId: fee.feeStructureId },
+        now,
+      );
+      const amount = Math.max(0, grossAmount - discountAmount);
+      const invoice: Invoice = {
+        id: uid('inv'),
+        studentId: student.id,
+        studentName: `${student.firstName} ${student.lastName}`,
+        matricule: student.matricule,
+        academicYearId,
+        categoryId: fee.categoryId,
+        feeStructureId: fee.feeStructureId,
+        planId: null,
+        installmentId: null,
+        label: entry.label,
+        lines: [{ label: entry.label, amount: grossAmount }],
+        grossAmount,
+        discountAmount,
+        amount,
+        periodicity: fee.periodicity,
+        periodLabel: entry.label,
+        periodKey,
+        dueDate: entry.dueDate,
+        lifecycle: 'emise',
+        issuedAt: new Date().toISOString().slice(0, 10),
+        createdAt: now,
+      };
+      db.invoices.push(invoice);
+      if (discountAmount > 0) {
+        logActivity(db, {
+          type: 'reduction',
+          title: 'Réduction appliquée',
+          description: `${grossAmount.toLocaleString('fr-FR')} FCFA facturés, ${discountAmount.toLocaleString('fr-FR')} FCFA de réduction sur ${entry.label}`,
+          amount: discountAmount,
+          actor,
+          studentId: student.id,
+          invoiceId: invoice.id,
+          paymentId: null,
+        });
+      }
+      created += 1;
+    }
+  }
+
+  if (created > 0) {
+    logActivity(db, {
+      type: 'facture',
+      title: 'Facturation générée',
+      description: `${created} facture(s) générée(s) pour ${student.firstName} ${student.lastName} (${student.matricule})`,
+      amount: 0,
+      actor,
+      studentId: student.id,
+      invoiceId: null,
+      paymentId: null,
+    });
+  }
+  return created;
+}
+
+/** Facturation complète d'une inscription : tarifs individuels puis échéances. */
+export function enrollStudentFinances(
+  db: Database,
+  student: Student,
+  academicYearId: string,
+  actor: string,
+): { fees: number; invoices: number } {
+  const fees = buildStudentFees(db, student, academicYearId, actor);
+  const invoices = generateStudentInvoices(db, student, academicYearId, actor);
+  return { fees: fees.length, invoices };
+}
+
+/** Régénère les factures non payées après modification d'un tarif individuel. */
+export function regenerateUnpaidInvoices(
+  db: Database,
+  student: Student,
+  academicYearId: string,
+  studentFee: StudentFee,
+  actor: string,
+  reason: string,
+): number {
+  const paidInvoiceIds = new Set(
+    db.payments
+      .filter((payment) => (payment.status ?? 'valide') === 'valide')
+      .flatMap((payment) => payment.allocations.map((allocation) => allocation.invoiceId)),
+  );
+  let cancelled = 0;
+  db.invoices = db.invoices.map((invoice) => {
+    if (
+      invoice.studentId !== student.id ||
+      invoice.academicYearId !== academicYearId ||
+      invoice.feeStructureId !== studentFee.feeStructureId ||
+      invoice.lifecycle === 'annulee' ||
+      invoice.lifecycle === 'brouillon' ||
+      paidInvoiceIds.has(invoice.id) ||
+      invoicePaidAmount(invoice.id, db.payments) > 0
+    ) {
+      return invoice;
+    }
+    cancelled += 1;
+    return {
+      ...invoice,
+      lifecycle: 'annulee',
+      cancelledAt: new Date().toISOString(),
+      cancelledBy: actor,
+      cancelReason: reason,
+    };
+  });
+  if (cancelled > 0) {
+    logActivity(db, {
+      type: 'ajustement',
+      title: 'Factures annulées puis régénérées',
+      description: `${cancelled} facture(s) non payée(s) annulée(s) pour appliquer le nouveau tarif de ${studentFee.label}`,
+      amount: 0,
+      actor,
+      studentId: student.id,
+      invoiceId: null,
+      paymentId: null,
+    });
+  }
+  return generateStudentInvoices(db, student, academicYearId, actor, {
+    studentFeeIds: [studentFee.id],
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Paiements
+// ---------------------------------------------------------------------------
+
+function financeError(message: string): HttpError {
+  return new HttpError(/introuvable/i.test(message) ? 404 : 400, message);
+}
+
+export function nextReceiptNumber(db: Database): string {
+  const year = new Date().getFullYear();
+  const highest = db.payments.reduce((max, payment) => {
+    const match = payment.receiptNumber?.match(/(\d+)$/);
+    return match ? Math.max(max, Number(match[1])) : max;
+  }, 0);
+  return `REC-${year}-${String(highest + 1).padStart(4, '0')}`;
+}
+
+export function openInvoicesForStudent(
+  db: Database,
+  studentId: string,
+  academicYearId?: string,
+): Invoice[] {
+  return db.invoices
+    .filter(
+      (invoice) =>
+        invoice.studentId === studentId &&
+        invoice.lifecycle !== 'annulee' &&
+        invoice.lifecycle !== 'brouillon' &&
+        (!academicYearId || invoice.academicYearId === academicYearId) &&
+        invoiceBalance(invoice, db.payments) > 0,
+    )
+    .sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+}
+
+export interface PaymentInput {
+  studentId: string;
+  amount: number;
+  method: PaymentMethod;
+  methodLabel?: string;
+  date?: string;
+  note?: string;
+  invoiceId?: string;
+  allocations?: PaymentAllocation[];
+  allowPartialInvoices?: boolean;
+}
+
+export function recordPayment(
+  db: Database,
+  input: PaymentInput,
+  actor: string,
+): Payment {
+  const student = db.students.find((item) => item.id === input.studentId);
+  if (!student) throw financeError('Élève introuvable.');
+  const amount = Math.round(Number(input.amount));
+  if (!Number.isFinite(amount) || amount <= 0) {
+    throw financeError('Le montant doit être supérieur à zéro.');
+  }
+
+  const requested: PaymentAllocation[] = Array.isArray(input.allocations) && input.allocations.length > 0
+    ? input.allocations.map((allocation) => ({
+        invoiceId: allocation.invoiceId,
+        amount: Math.round(Number(allocation.amount)),
+      }))
+    : input.invoiceId
+      ? [{ invoiceId: input.invoiceId, amount }]
+      : (() => {
+          const allocations: PaymentAllocation[] = [];
+          let remaining = amount;
+          for (const invoice of openInvoicesForStudent(db, student.id)) {
+            if (remaining <= 0) break;
+            const balance = invoiceBalance(invoice, db.payments);
+            const share = Math.min(balance, remaining);
+            allocations.push({ invoiceId: invoice.id, amount: share });
+            remaining -= share;
+          }
+          return allocations;
+        })();
+
+  if (requested.length === 0) {
+    throw financeError('Aucune facture ouverte à régler pour cet élève.');
+  }
+
+  const total = requested.reduce((sum, allocation) => sum + allocation.amount, 0);
+  if (total !== amount) {
+    throw financeError(
+      `La répartition des paiements (${total.toLocaleString('fr-FR')} FCFA) doit correspondre au montant encaissé (${amount.toLocaleString('fr-FR')} FCFA).`,
+    );
+  }
+
+  const validated: PaymentAllocation[] = [];
+  const used = new Map<string, number>();
+  for (const allocation of requested) {
+    if (allocation.amount <= 0) {
+      throw financeError('Chaque affectation doit être supérieure à zéro.');
+    }
+    const invoice = db.invoices.find((item) => item.id === allocation.invoiceId);
+    if (!invoice) throw financeError('Facture introuvable.');
+    if (invoice.studentId !== student.id) {
+      throw financeError('La facture sélectionnée n’appartient pas à cet élève.');
+    }
+    if (invoice.lifecycle === 'annulee') throw financeError('Cette facture a été annulée.');
+    if (invoice.lifecycle === 'brouillon') {
+      throw financeError('Cette facture est encore en brouillon : émettez-la avant l’encaissement.');
+    }
+    const already = invoicePaidAmount(invoice.id, db.payments);
+    const accounted = used.get(invoice.id) ?? 0;
+    const balance = invoice.amount - already - accounted;
+    if (allocation.amount > balance) {
+      throw financeError(
+        `Le montant dépasse le solde restant de ${invoice.label} (${Math.max(0, balance).toLocaleString('fr-FR')} FCFA).`,
+      );
+    }
+    used.set(invoice.id, accounted + allocation.amount);
+    validated.push(allocation);
+  }
+
+  const now = new Date().toISOString();
+  const payment: Payment = {
+    id: uid('pay'),
+    studentId: student.id,
+    studentName: `${student.firstName} ${student.lastName}`,
+    matricule: student.matricule,
+    invoiceId: validated[0]?.invoiceId ?? '',
+    amount,
+    date: input.date || todayIso(),
+    method: input.method,
+    methodLabel: paymentMethodLabel(input.method, input.methodLabel),
+    receiptNumber: nextReceiptNumber(db),
+    recordedBy: actor,
+    note: input.note ?? '',
+    allocations: validated,
+    status: 'valide',
+  };
+  db.payments.push(payment);
+
+  logActivity(db, {
+    type: 'paiement',
+    title: 'Paiement enregistré',
+    description: `${amount.toLocaleString('fr-FR')} FCFA encaissés pour ${payment.studentName} (${payment.matricule}) — reçu ${payment.receiptNumber}`,
+    amount,
+    actor,
+    studentId: student.id,
+    invoiceId: validated[0]?.invoiceId ?? null,
+    paymentId: payment.id,
+  });
+
+  return payment;
+}
+
+export function cancelPayment(
+  db: Database,
+  paymentId: string,
+  reason: string,
+  actor: string,
+): Payment {
+  const payment = db.payments.find((item) => item.id === paymentId);
+  if (!payment) throw financeError('Paiement introuvable.');
+  if (payment.status === 'annule') throw financeError('Ce paiement est déjà annulé.');
+  if (!reason.trim()) throw financeError('Le motif d’annulation est obligatoire.');
+
+  const now = new Date().toISOString();
+  payment.status = 'annule';
+  payment.cancelledAt = now;
+  payment.cancelledBy = actor;
+  payment.cancelReason = reason.trim();
+
+  logActivity(db, {
+    type: 'annulation',
+    title: 'Paiement annulé',
+    description: `${payment.amount.toLocaleString('fr-FR')} FCFA annulés (reçu ${payment.receiptNumber}) — motif : ${reason.trim()}`,
+    amount: payment.amount,
+    actor,
+    studentId: payment.studentId,
+    invoiceId: payment.invoiceId || null,
+    paymentId: payment.id,
+  });
+  return payment;
+}
+
+// ---------------------------------------------------------------------------
+// Échéanciers
+// ---------------------------------------------------------------------------
+
+export interface InstallmentPlanInput {
+  studentId: string;
+  academicYearId: string;
+  invoiceIds?: string[];
+  count: number;
+  firstDueDate: string;
+  label?: string;
+  note?: string;
+}
+
+export function createInstallmentPlan(
+  db: Database,
+  input: InstallmentPlanInput,
+  actor: string,
+): InstallmentPlan {
+  const student = db.students.find((item) => item.id === input.studentId);
+  if (!student) throw financeError('Élève introuvable.');
+  const count = Math.round(Number(input.count));
+  if (!Number.isFinite(count) || count < 1 || count > 24) {
+    throw financeError('Le nombre de tranches doit être compris entre 1 et 24.');
+  }
+  if (!input.firstDueDate) throw financeError('La première échéance est obligatoire.');
+
+  const open = openInvoicesForStudent(db, student.id, input.academicYearId);
+  const source = input.invoiceIds && input.invoiceIds.length > 0
+    ? open.filter((invoice) => input.invoiceIds?.includes(invoice.id))
+    : open;
+  if (input.invoiceIds && source.length !== input.invoiceIds.length) {
+    throw financeError('Toutes les factures sélectionnées doivent être ouvertes et appartenir à cet élève.');
+  }
+  if (source.length === 0) throw financeError('Aucune dette ouverte à rééchelonner.');
+
+  const partiallyPaid = source.find(
+    (invoice) => invoicePaidAmount(invoice.id, db.payments) > 0,
+  );
+  if (partiallyPaid) {
+    throw financeError(
+      `La facture « ${partiallyPaid.label} » a déjà reçu un paiement : rééchelonnez uniquement des factures non payées.`,
+    );
+  }
+
+  const total = source.reduce((sum, invoice) => sum + invoiceBalance(invoice, db.payments), 0);
+  if (total <= 0) throw financeError('Aucun montant restant à rééchelonner.');
+
+  const planId = uid('plan');
+  const label = input.label?.trim() || `Échéancier ${count} tranche(s)`;
+  const shares: number[] = [];
+  const base = Math.floor(total / count);
+  for (let index = 0; index < count; index += 1) {
+    shares.push(index === count - 1 ? total - base * (count - 1) : base);
+  }
+
+  const now = new Date().toISOString();
+  const reason = `Rééchelonnement — ${label}`;
+  source.forEach((invoice) => {
+    invoice.lifecycle = 'annulee';
+    invoice.cancelledAt = now;
+    invoice.cancelledBy = actor;
+    invoice.cancelReason = reason;
+  });
+
+  const plan: InstallmentPlan = {
+    id: planId,
+    studentId: student.id,
+    academicYearId: input.academicYearId,
+    label,
+    totalAmount: total,
+    installments: count,
+    createdBy: actor,
+    note: input.note ?? '',
+    createdAt: now,
+    status: 'actif',
+  };
+  db.installmentPlans.push(plan);
+
+  shares.forEach((amount, index) => {
+    const dueDate = addMonths(input.firstDueDate, index);
+    const invoiceId = uid('inv');
+    const invoice: Invoice = {
+      id: invoiceId,
+      studentId: student.id,
+      studentName: `${student.firstName} ${student.lastName}`,
+      matricule: student.matricule,
+      academicYearId: input.academicYearId,
+      categoryId: null,
+      feeStructureId: null,
+      planId,
+      installmentId: null,
+      label: `${label} — tranche ${index + 1}/${count}`,
+      lines: [{ label: `Tranche ${index + 1}/${count}`, amount }],
+      grossAmount: amount,
+      discountAmount: 0,
+      amount,
+      periodicity: 'unique',
+      periodLabel: `Tranche ${index + 1}/${count}`,
+      periodKey: `${planId}|t${index + 1}`,
+      dueDate,
+      lifecycle: 'emise',
+      issuedAt: now.slice(0, 10),
+      createdAt: now,
+    };
+    db.invoices.push(invoice);
+    const installment = {
+      id: uid('inst'),
+      planId,
+      studentId: student.id,
+      academicYearId: input.academicYearId,
+      number: index + 1,
+      label: `Tranche ${index + 1}/${count}`,
+      amount,
+      dueDate,
+      invoiceId,
+    };
+    db.installments.push(installment);
+    invoice.installmentId = installment.id;
+  });
+
+  logActivity(db, {
+    type: 'echeancier',
+    title: 'Échéancier créé',
+    description: `${label} — ${count} tranche(s) pour ${total.toLocaleString('fr-FR')} FCFA`,
+    amount: total,
+    actor,
+    studentId: student.id,
+    invoiceId: null,
+    paymentId: null,
+  });
+  return plan;
+}
+
+export function cancelInstallmentPlan(
+  db: Database,
+  planId: string,
+  reason: string,
+  actor: string,
+): InstallmentPlan {
+  const plan = db.installmentPlans.find((item) => item.id === planId);
+  if (!plan) throw financeError('Échéancier introuvable.');
+  if (plan.status === 'annule') throw financeError('Cet échéancier est déjà annulé.');
+  if (!reason.trim()) throw financeError('Le motif d’annulation est obligatoire.');
+  const now = new Date().toISOString();
+  plan.status = 'annule';
+  plan.cancelledAt = now;
+  plan.cancelledBy = actor;
+  plan.cancelReason = reason.trim();
+  db.invoices = db.invoices.map((invoice) => {
+    if (invoice.planId !== plan.id || invoice.lifecycle === 'annulee') return invoice;
+    if (invoicePaidAmount(invoice.id, db.payments) > 0) return invoice;
+    return {
+      ...invoice,
+      lifecycle: 'annulee',
+      cancelledAt: now,
+      cancelledBy: actor,
+      cancelReason: `Échéancier annulé — ${reason.trim()}`,
+    };
+  });
+  logActivity(db, {
+    type: 'annulation',
+    title: 'Échéancier annulé',
+    description: `${plan.label} annulé — motif : ${reason.trim()}`,
+    amount: plan.totalAmount,
+    actor,
+    studentId: plan.studentId,
+    invoiceId: null,
+    paymentId: null,
+  });
+  return plan;
+}
+
+// ---------------------------------------------------------------------------
+// Compte financier de l'élève
+// ---------------------------------------------------------------------------
+
+export interface StudentAccountSummary {
+  invoiced: number;
+  discounts: number;
+  paid: number;
+  balance: number;
+  overdue: number;
+  nextDueDate: string | null;
+  recoveryRate: number;
+}
+
+export function studentAccountSummary(
+  db: Database,
+  studentId: string,
+  academicYearId?: string,
+): StudentAccountSummary {
+  const invoices = db.invoices.filter(
+    (invoice) =>
+      invoice.studentId === studentId &&
+      invoice.lifecycle !== 'annulee' &&
+      (!academicYearId || invoice.academicYearId === academicYearId),
+  );
+  const invoiced = invoices.reduce((sum, invoice) => sum + invoice.amount, 0);
+  const discounts = invoices.reduce((sum, invoice) => sum + invoice.discountAmount, 0);
+  const paid = invoices.reduce(
+    (sum, invoice) => sum + invoicePaidAmount(invoice.id, db.payments),
+    0,
+  );
+  const overdue = invoices.reduce(
+    (sum, invoice) =>
+      sum +
+      (isInvoiceOverdue(invoice, invoicePaidAmount(invoice.id, db.payments))
+        ? invoiceBalance(invoice, db.payments)
+        : 0),
+    0,
+  );
+  const nextDueDate =
+    invoices
+      .filter((invoice) => invoiceBalance(invoice, db.payments) > 0)
+      .map((invoice) => invoice.dueDate)
+      .sort()[0] ?? null;
+
+  return {
+    invoiced,
+    discounts,
+    paid,
+    balance: Math.max(0, invoiced - paid),
+    overdue,
+    nextDueDate,
+    recoveryRate: percent(paid, invoiced),
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Migration des données historiques
+// ---------------------------------------------------------------------------
+
+const LEGACY_CATEGORY_ID = 'cat_legacy';
+
+/**
+ * Complète les enregistrements historiques avec les champs du nouveau modèle.
+ * Aucune facture, aucun paiement et aucun reçu existant n'est supprimé.
+ */
+type FinanceStore = Pick<
+  Database,
+  | 'feeCategories'
+  | 'feeStructures'
+  | 'studentFees'
+  | 'invoices'
+  | 'payments'
+  | 'discounts'
+  | 'installmentPlans'
+  | 'installments'
+  | 'reminders'
+  | 'financialActivities'
+  | 'expenses'
+  | 'students'
+  | 'classes'
+>;
+
+export function migrateFinanceData(db: FinanceStore): void {
+  const now = new Date().toISOString();
+
+  if (
+    db.feeStructures.length > 0 &&
+    db.feeStructures.some((fee) => !fee.categoryId) &&
+    !db.feeCategories.some((category) => category.id === LEGACY_CATEGORY_ID)
+  ) {
+    db.feeCategories.push({
+      id: LEGACY_CATEGORY_ID,
+      name: 'Frais historiques',
+      description: 'Catégorie créée lors de la migration des anciens frais.',
+      defaultPeriodicity: 'unique',
+      active: true,
+      createdAt: now,
+    });
+  }
+
+  db.feeStructures = db.feeStructures.map((fee) => ({
+    ...fee,
+    categoryId: fee.categoryId || LEGACY_CATEGORY_ID,
+    classId: fee.classId ?? null,
+    periodicity: normalizePeriodicity(fee.periodicity),
+    installments: installmentCount(normalizePeriodicity(fee.periodicity), fee.installments),
+    firstDueDate: fee.firstDueDate || (fee as { dueDate?: string }).dueDate || now.slice(0, 10),
+    mandatory: fee.mandatory ?? true,
+    active: fee.active ?? true,
+    createdAt: fee.createdAt || now,
+  }));
+
+  db.invoices = db.invoices.map((invoice) => {
+    const student = db.students.find((item) => item.id === invoice.studentId);
+    const gross = Math.round(Number(invoice.grossAmount ?? invoice.amount) || 0);
+    const discount = Math.round(Number(invoice.discountAmount) || 0);
+    return {
+      ...invoice,
+      studentName:
+        invoice.studentName || (student ? `${student.firstName} ${student.lastName}` : 'Élève supprimé'),
+      matricule: invoice.matricule || student?.matricule || '—',
+      categoryId: invoice.categoryId ?? null,
+      feeStructureId: invoice.feeStructureId ?? null,
+      planId: invoice.planId ?? null,
+      installmentId: invoice.installmentId ?? null,
+      lines: Array.isArray(invoice.lines) && invoice.lines.length > 0
+        ? invoice.lines
+        : [{ label: invoice.label, amount: gross }],
+      grossAmount: gross,
+      discountAmount: discount,
+      amount: Math.max(0, Math.round(Number(invoice.amount ?? gross - discount) || 0)),
+      periodicity: normalizePeriodicity(invoice.periodicity),
+      periodLabel: invoice.periodLabel || invoice.label,
+      periodKey: invoice.periodKey || invoice.id,
+      lifecycle: invoice.lifecycle ?? 'emise',
+      issuedAt: invoice.issuedAt || (invoice.createdAt ?? now).slice(0, 10),
+      createdAt: invoice.createdAt || now,
+    };
+  });
+
+  const invoiceById = new Map(db.invoices.map((invoice) => [invoice.id, invoice]));
+  db.payments = db.payments.map((payment) => {
+    const student = db.students.find((item) => item.id === payment.studentId);
+    const allocations =
+      Array.isArray(payment.allocations) && payment.allocations.length > 0
+        ? payment.allocations
+        : payment.invoiceId && invoiceById.has(payment.invoiceId)
+          ? [{ invoiceId: payment.invoiceId, amount: Number(payment.amount) }]
+          : [];
+    return {
+      ...payment,
+      studentName:
+        payment.studentName || (student ? `${student.firstName} ${student.lastName}` : 'Élève supprimé'),
+      matricule: payment.matricule || student?.matricule || '—',
+      method: normalizePaymentMethod(payment.method),
+      methodLabel: payment.methodLabel || PAYMENT_METHOD_LABELS[normalizePaymentMethod(payment.method)],
+      allocations,
+      status: payment.status ?? 'valide',
+    };
+  });
+
+  db.expenses = db.expenses.map((expense) => ({
+    ...expense,
+    method: normalizePaymentMethod(expense.method),
+    methodLabel: expense.methodLabel || PAYMENT_METHOD_LABELS[normalizePaymentMethod(expense.method)],
+  }));
+
+  db.studentFees = (db.studentFees ?? []).map((fee) => ({
+    ...fee,
+    periodicity: normalizePeriodicity(fee.periodicity),
+    installments: installmentCount(normalizePeriodicity(fee.periodicity), fee.installments),
+    firstDueDate: fee.firstDueDate || fee.createdAt?.slice(0, 10) || now.slice(0, 10),
+    mandatory: fee.mandatory ?? true,
+    updatedAt: fee.updatedAt || fee.createdAt || now,
+    updatedBy: fee.updatedBy || 'Migration',
+  }));
+
+  db.discounts = db.discounts ?? [];
+  db.installmentPlans = db.installmentPlans ?? [];
+  db.installments = db.installments ?? [];
+  db.reminders = db.reminders ?? [];
+  db.financialActivities = db.financialActivities ?? [];
+}
+
+/** Total restant dû sur l'ensemble des factures actives. */
+export function totalOutstanding(db: Database): number {
+  return db.invoices
+    .filter((invoice) => invoice.lifecycle !== 'annulee')
+    .reduce((sum, invoice) => sum + invoiceBalance(invoice, db.payments), 0);
+}
+
+/** Soldes utilisés pour les rapports : factures annulées exclues. */
+export function activeInvoices(db: Database): Invoice[] {
+  return db.invoices.filter((invoice) => invoice.lifecycle !== 'annulee');
+}
+
+/** Montant encaissé sur une période (paiements valides uniquement). */
+export function paymentsBetween(db: Database, from: string, to: string): Payment[] {
+  return db.payments.filter(
+    (payment) => payment.status === 'valide' && payment.date >= from && payment.date <= to,
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Lignes enrichies pour l'API et l'interface
+// ---------------------------------------------------------------------------
+
+export interface InvoiceRowModel {
+  invoice: Invoice;
+  studentName: string;
+  matricule: string;
+  className: string;
+  levelId: string | null;
+  paid: number;
+  balance: number;
+  status: ComputedInvoiceStatus;
+  overdue: boolean;
+}
+
+export interface InvoiceFilters {
+  search?: string;
+  classId?: string;
+  levelId?: string;
+  status?: string;
+  categoryId?: string;
+  academicYearId?: string;
+  studentId?: string;
+  from?: string;
+  to?: string;
+  includeCancelled?: boolean;
+}
+
+function matchesStudentScope(
+  db: Database,
+  studentId: string,
+  filters: { classId?: string; levelId?: string; search?: string; studentName?: string },
+): boolean {
+  const student = db.students.find((item) => item.id === studentId);
+  const schoolClass = db.classes.find((item) => item.id === student?.classId);
+  if (filters.classId && student?.classId !== filters.classId) return false;
+  if (filters.levelId && schoolClass?.levelId !== filters.levelId) return false;
+  return true;
+}
+
+export function buildInvoiceRows(db: Database, filters: InvoiceFilters = {}): InvoiceRowModel[] {
+  return db.invoices
+    .filter((invoice) => {
+      if (invoice.lifecycle === 'annulee' && !filters.includeCancelled) return false;
+      if (filters.categoryId && invoice.categoryId !== filters.categoryId) return false;
+      if (filters.academicYearId && invoice.academicYearId !== filters.academicYearId) {
+        return false;
+      }
+      if (filters.studentId && invoice.studentId !== filters.studentId) return false;
+      if (filters.classId && !matchesStudentScope(db, invoice.studentId, { classId: filters.classId })) {
+        return false;
+      }
+      if (filters.levelId && !matchesStudentScope(db, invoice.studentId, { levelId: filters.levelId })) {
+        return false;
+      }
+      if (filters.from && invoice.dueDate < filters.from) return false;
+      if (filters.to && invoice.dueDate > filters.to) return false;
+      if (filters.search) {
+        const haystack = `${invoice.studentName} ${invoice.matricule} ${invoice.label} ${invoice.periodLabel}`.toLowerCase();
+        const needle = filters.search
+          .toLowerCase()
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '');
+        if (!haystack.normalize('NFD').replace(/[\u0300-\u036f]/g, '').includes(needle)) return false;
+      }
+      return true;
+    })
+    .map((invoice) => {
+      const student = db.students.find((item) => item.id === invoice.studentId) ?? null;
+      const schoolClass = db.classes.find((item) => item.id === student?.classId);
+      const paid = invoicePaidAmount(invoice.id, db.payments);
+      const balance = Math.max(0, Math.round(invoice.amount - paid));
+      return {
+        invoice,
+        studentName: invoice.studentName || (student ? `${student.firstName} ${student.lastName}` : 'Élève supprimé'),
+        matricule: invoice.matricule || student?.matricule || '—',
+        className: schoolClass?.name ?? '—',
+        levelId: schoolClass?.levelId ?? null,
+        paid,
+        balance,
+        status: computedInvoiceStatus(invoice, db.payments),
+        overdue: isInvoiceOverdue(invoice, paid),
+      };
+    })
+    .filter((row) =>
+      filters.status
+        ? filters.status === 'retard'
+          ? row.overdue
+          : row.status === filters.status
+        : true,
+    )
+    .sort((a, b) => a.invoice.dueDate.localeCompare(b.invoice.dueDate));
+}
+
+export interface PaymentRowModel extends Payment {
+  studentName: string;
+  matricule: string;
+  className: string;
+  allocationsDetailed: Array<{ invoiceId: string; label: string; amount: number }>;
+}
+
+export interface PaymentFilters {
+  search?: string;
+  classId?: string;
+  method?: string;
+  from?: string;
+  to?: string;
+  academicYearId?: string;
+  studentId?: string;
+  status?: string;
+}
+
+export function buildPaymentRows(db: Database, filters: PaymentFilters = {}): PaymentRowModel[] {
+  const validIds = new Set(activeInvoices(db).map((invoice) => invoice.id));
+  return db.payments
+    .filter((payment) => {
+      if (filters.method && payment.method !== filters.method) return false;
+      if (filters.status && (payment.status ?? 'valide') !== filters.status) return false;
+      if (filters.from && payment.date < filters.from) return false;
+      if (filters.to && payment.date > filters.to) return false;
+      if (filters.studentId && payment.studentId !== filters.studentId) return false;
+      if (filters.academicYearId) {
+        const hasYear = payment.allocations.some((allocation) => {
+          const invoice = db.invoices.find((item) => item.id === allocation.invoiceId);
+          return invoice?.academicYearId === filters.academicYearId;
+        });
+        if (!hasYear) return false;
+      }
+      if (filters.classId && !matchesStudentScope(db, payment.studentId, { classId: filters.classId })) {
+        return false;
+      }
+      if (filters.search) {
+        const haystack = `${payment.studentName} ${payment.matricule} ${payment.receiptNumber}`.toLowerCase();
+        if (!haystack.includes(filters.search.toLowerCase())) return false;
+      }
+      return true;
+    })
+    .map((payment) => {
+      const student = db.students.find((item) => item.id === payment.studentId) ?? null;
+      const schoolClass = db.classes.find((item) => item.id === student?.classId);
+      return {
+        ...payment,
+        studentName: payment.studentName || (student ? `${student.firstName} ${student.lastName}` : 'Élève supprimé'),
+        matricule: payment.matricule || student?.matricule || '—',
+        className: schoolClass?.name ?? '—',
+        allocationsDetailed: payment.allocations
+          .filter((allocation) => validIds.has(allocation.invoiceId) || true)
+          .map((allocation) => {
+            const invoice = db.invoices.find((item) => item.id === allocation.invoiceId);
+            return {
+              invoiceId: allocation.invoiceId,
+              label: invoice ? `${invoice.label}` : 'Facture supprimée',
+              amount: allocation.amount,
+            };
+          }),
+      };
+    })
+    .sort((a, b) => b.date.localeCompare(a.date));
+}
+
+export interface StudentAccount {
+  studentId: string;
+  academicYearId: string | null;
+  studentName: string;
+  matricule: string;
+  className: string;
+  yearName: string;
+  summary: StudentAccountSummary;
+  invoices: InvoiceRowModel[];
+  payments: PaymentRowModel[];
+  receipts: PaymentRowModel[];
+  discounts: Discount[];
+  plans: InstallmentPlan[];
+  installments: Array<{
+    id: string;
+    planId: string;
+    planLabel: string;
+    number: number;
+    label: string;
+    amount: number;
+    dueDate: string;
+    invoiceId: string;
+    paid: number;
+    balance: number;
+    status: ComputedInvoiceStatus | 'payee' | 'partielle' | 'retard';
+  }>;
+  activities: FinancialActivity[];
+}
+
+export function buildStudentAccount(
+  db: Database,
+  studentId: string,
+  academicYearId?: string,
+): StudentAccount {
+  const student = db.students.find((item) => item.id === studentId) ?? null;
+  const schoolClass = db.classes.find((item) => item.id === student?.classId);
+  const year = academicYearId
+    ? db.academicYears.find((item) => item.id === academicYearId)
+    : db.academicYears.find((item) => item.isActive);
+  const yearFilter = year?.id;
+
+  const invoices = buildInvoiceRows(db, { studentId, academicYearId: yearFilter });
+  const payments = buildPaymentRows(db, { studentId, academicYearId: yearFilter });
+  const plans = db.installmentPlans.filter(
+    (plan) =>
+      plan.studentId === studentId && (!yearFilter || plan.academicYearId === yearFilter),
+  );
+  const planIds = new Set(plans.map((plan) => plan.id));
+
+  return {
+    studentId,
+    academicYearId: yearFilter ?? null,
+    studentName: student ? `${student.firstName} ${student.lastName}` : 'Élève supprimé',
+    matricule: student?.matricule ?? '—',
+    className: schoolClass?.name ?? '—',
+    yearName: year?.name ?? 'Toutes les années',
+    summary: studentAccountSummary(db, studentId, yearFilter),
+    invoices,
+    payments,
+    receipts: payments,
+    discounts: db.discounts.filter(
+      (discount) =>
+        discount.studentId === studentId &&
+        (!yearFilter || discount.academicYearId === yearFilter),
+    ),
+    plans,
+    installments: db.installments
+      .filter((installment) => installment.studentId === studentId && planIds.has(installment.planId))
+      .map((installment) => {
+        const invoice = db.invoices.find((item) => item.id === installment.invoiceId);
+        const paid = invoice ? invoicePaidAmount(invoice.id, db.payments) : 0;
+        const balance = invoice ? Math.max(0, invoice.amount - paid) : installment.amount;
+        const plan = plans.find((item) => item.id === installment.planId);
+        const status: ComputedInvoiceStatus =
+          balance <= 0
+            ? 'payee'
+            : paid > 0
+              ? 'partielle'
+              : installment.dueDate < todayIso()
+                ? 'retard'
+                : 'emise';
+        return {
+          id: installment.id,
+          planId: installment.planId,
+          planLabel: plan?.label ?? '—',
+          number: installment.number,
+          label: installment.label,
+          amount: installment.amount,
+          dueDate: installment.dueDate,
+          invoiceId: installment.invoiceId,
+          paid,
+          balance,
+          status,
+        };
+      })
+      .sort((a, b) => a.dueDate.localeCompare(b.dueDate)),
+    activities: db.financialActivities
+      .filter(
+        (activity) =>
+          activity.studentId === studentId &&
+          (!yearFilter ||
+            activity.invoiceId === null ||
+            db.invoices.find((invoice) => invoice.id === activity.invoiceId)?.academicYearId === yearFilter),
+      )
+      .sort((a, b) => b.date.localeCompare(a.date)),
+  };
+}
+
+export function debtRows(db: Database, filters: InvoiceFilters = {}): Array<
+  InvoiceRowModel & {
+    daysLate: number;
+    parentName: string;
+    parentPhone: string;
+    parentEmail: string;
+  }
+> {
+  const today = todayIso();
+  return buildInvoiceRows(db, filters)
+    .filter((row) => row.balance > 0)
+    .map((row) => {
+      const student = db.students.find((item) => item.id === row.invoice.studentId);
+      const daysLate =
+        row.invoice.dueDate < today
+          ? Math.max(
+              0,
+              Math.round(
+                (Date.parse(`${today}T00:00:00`) -
+                  Date.parse(`${row.invoice.dueDate}T00:00:00`)) /
+                  86_400_000,
+              ),
+            )
+          : 0;
+      return {
+        ...row,
+        daysLate,
+        parentName: student?.parentName ?? '—',
+        parentPhone: student?.parentPhone ?? '—',
+        parentEmail: student?.parentEmail ?? '—',
+      };
+    })
+    .sort((a, b) => b.daysLate - a.daysLate || b.balance - a.balance);
+}

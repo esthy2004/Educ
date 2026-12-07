@@ -1,51 +1,95 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Download, RefreshCw, TrendingDown, TrendingUp, Wallet } from 'lucide-react';
+import { Banknote, Download, PiggyBank, Printer, Receipt, Wallet } from 'lucide-react';
 import {
   Bar,
   BarChart,
   CartesianGrid,
-  Cell,
-  Pie,
-  PieChart,
+  Legend,
   ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
 } from 'recharts';
+import type { AcademicYear, FeeCategory, Level, SchoolClass, Term } from '@/types';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { Card, CardBody, CardHeader } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
-import { Badge } from '@/components/ui/Badge';
+import { Select } from '@/components/ui/Input';
 import { StatCard } from '@/components/ui/StatCard';
-import { EmptyState } from '@/components/ui/EmptyState';
+import { Badge } from '@/components/ui/Badge';
+import { DataTable } from '@/components/ui/DataTable';
 import { useDataVersion } from '@/hooks/useDataVersion';
 import { useToast } from '@/hooks/useToast';
-import { expensesService, invoicesService, paymentsService } from '@/services/finance.service';
+import { academicsService } from '@/services/academics.service';
+import {
+  feeCategoriesService,
+  financeOverviewService,
+  type FinanceOverview,
+} from '@/services/finance.service';
+import { INVOICE_STATUS_LABELS, INVOICE_STATUS_TONES, PAYMENT_METHOD_LABELS } from '@/config/labels';
 import { exportToExcel } from '@/utils/excel';
-import { monthlyFinanceSeries, revenueByMethod } from '@/utils/calculations';
-import { formatCompactCurrency, formatCurrency, formatNumber, percent } from '@/utils/format';
-
-const CHART_COLORS = ['#244b3c', '#527663', '#c69b57', '#648a9a'];
+import { formatCompactCurrency, formatCurrency, formatDate, formatNumber } from '@/utils/format';
 
 export function FinanceReportsPage() {
   const version = useDataVersion();
   const toast = useToast();
-  const [payments, setPayments] = useState<Awaited<ReturnType<typeof paymentsService.list>>>([]);
-  const [expenses, setExpenses] = useState<Awaited<ReturnType<typeof expensesService.list>>>([]);
-  const [invoices, setInvoices] = useState<Awaited<ReturnType<typeof invoicesService.list>>>([]);
+  const [years, setYears] = useState<AcademicYear[]>([]);
+  const [terms, setTerms] = useState<Term[]>([]);
+  const [levels, setLevels] = useState<Level[]>([]);
+  const [classes, setClasses] = useState<SchoolClass[]>([]);
+  const [categories, setCategories] = useState<FeeCategory[]>([]);
+  const [report, setReport] = useState<FinanceOverview | null>(null);
   const [loading, setLoading] = useState(true);
-  const [months, setMonths] = useState(12);
-  const [reloadKey, setReloadKey] = useState(0);
+  const [filters, setFilters] = useState({
+    academicYearId: '',
+    termId: '',
+    month: '',
+    levelId: '',
+    classId: '',
+    categoryId: '',
+  });
+
+  useEffect(() => {
+    let active = true;
+    Promise.all([
+      academicsService.listYears(),
+      academicsService.overview(),
+      feeCategoriesService.list(true),
+    ]).then(([yearList, academic, categoryList]) => {
+      if (!active) return;
+      setYears(yearList);
+      setTerms(academic.terms);
+      setLevels(academic.levels);
+      setClasses(academic.classes);
+      setCategories(categoryList);
+      setFilters((current) => ({
+        ...current,
+        academicYearId:
+          current.academicYearId || yearList.find((year) => year.isActive)?.id || yearList[0]?.id || '',
+      }));
+    });
+    return () => {
+      active = false;
+    };
+  }, [version]);
 
   useEffect(() => {
     let active = true;
     setLoading(true);
-    Promise.all([paymentsService.list(), expensesService.list(), invoicesService.list()])
-      .then(([paymentRows, expenseRows, invoiceRows]) => {
-        if (!active) return;
-        setPayments(paymentRows);
-        setExpenses(expenseRows);
-        setInvoices(invoiceRows);
+    financeOverviewService
+      .reports({
+        academicYearId: filters.academicYearId || undefined,
+        termId: filters.termId || undefined,
+        month: filters.month || undefined,
+        levelId: filters.levelId || undefined,
+        classId: filters.classId || undefined,
+        categoryId: filters.categoryId || undefined,
+      })
+      .then((data) => {
+        if (active) setReport(data);
+      })
+      .catch((error) => {
+        if (active) toast.error(error instanceof Error ? error.message : 'Chargement impossible.');
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -53,215 +97,258 @@ export function FinanceReportsPage() {
     return () => {
       active = false;
     };
-  }, [version, reloadKey]);
+  }, [filters, version]);
 
-  const series = useMemo(() => monthlyFinanceSeries(payments, expenses, months), [payments, expenses, months]);
-  const methodSplit = useMemo(() => revenueByMethod(payments), [payments]);
-
-  const totals = useMemo(() => {
-    const revenue = payments.reduce((sum, payment) => sum + payment.amount, 0);
-    const spending = expenses.reduce((sum, expense) => sum + expense.amount, 0);
-    const invoiced = invoices.reduce((sum, row) => sum + row.invoice.amount, 0);
-    const collected = invoices.reduce((sum, row) => sum + row.paid, 0);
-    return {
-      revenue,
-      spending,
-      result: revenue - spending,
-      invoiced,
-      collected,
-      outstanding: invoices.reduce((sum, row) => sum + row.balance, 0),
-      collectionRate: percent(collected, invoiced),
-    };
-  }, [payments, expenses, invoices]);
-
-  const handleExport = () => {
-    if (series.length === 0) {
-      toast.error('Aucune donnée à exporter.');
-      return;
+  const periodLabel = useMemo(() => {
+    if (report?.scope.month) {
+      return new Date(`${report.scope.month}-01`).toLocaleDateString('fr-FR', {
+        month: 'long',
+        year: 'numeric',
+      });
     }
-    exportToExcel(
-      series.map((month) => ({
-        Mois: month.label,
-        Recettes: month.recettes,
-        Dépenses: month.depenses,
-        Solde: month.solde,
-      })),
-      'rapport-financier-eduflow.xlsx',
-      'Rapport',
-    );
-    toast.success('Rapport financier exporté.');
-  };
+    const term = terms.find((item) => item.id === filters.termId);
+    return term ? term.name : report?.scope.academicYearName || 'Toutes les années';
+  }, [report, terms, filters.termId]);
+
+  const totals = report?.totals;
 
   return (
     <>
       <PageHeader
-        eyebrow="Finances"
         title="Rapports financiers"
-        subtitle="Analyse des recettes, des dépenses et du recouvrement sur la période choisie."
+        subtitle="Synthèse de facturation, recouvrement et trésorerie sur une période et un périmètre donnés."
         actions={
           <>
-            <select
-              value={months}
-              onChange={(event) => setMonths(Number(event.target.value))}
-              aria-label="Période d’analyse"
-              className="h-9 rounded-md border border-line bg-white px-3 text-[13px] text-slate-600 focus:border-royal-400 focus:outline-none focus:ring-2 focus:ring-royal-100"
-            >
-              <option value={6}>6 derniers mois</option>
-              <option value={12}>12 derniers mois</option>
-              <option value={24}>24 derniers mois</option>
-            </select>
-            <Button
-              variant="outline"
-              icon={<RefreshCw size={15} className={loading ? 'animate-spin' : ''} />}
-              onClick={() => setReloadKey((key) => key + 1)}
-            >
-              Actualiser
+            <Button variant="secondary" icon={<Printer size={15} />} onClick={() => window.print()}>
+              Imprimer
             </Button>
-            <Button icon={<Download size={15} />} onClick={handleExport}>
+            <Button
+              variant="secondary"
+              icon={<Download size={15} />}
+              disabled={!report}
+              onClick={() => {
+                if (!report) return;
+                const rows = [
+                  { Indicateur: 'Facturé net', Valeur: report.totals.invoiced },
+                  { Indicateur: 'Réductions', Valeur: report.totals.discounts },
+                  { Indicateur: 'Encaissé', Valeur: report.totals.paid },
+                  { Indicateur: 'Restant dû', Valeur: report.totals.outstanding },
+                  { Indicateur: 'Dont échu', Valeur: report.totals.overdue },
+                  { Indicateur: 'Taux de recouvrement (%)', Valeur: report.totals.recoveryRate },
+                  { Indicateur: 'Dépenses', Valeur: report.totals.expenses },
+                  { Indicateur: 'Solde', Valeur: report.totals.balance },
+                  { Indicateur: 'Factures', Valeur: report.totals.invoiceCount },
+                  { Indicateur: 'Élèves', Valeur: report.totals.studentCount },
+                ];
+                exportToExcel(rows, `rapport-financier-${filters.month || report.scope.academicYearId || 'global'}`, 'Synthèse');
+              }}
+            >
               Exporter
             </Button>
           </>
         }
       />
 
-      <div className="mb-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Recettes cumulées" value={formatCurrency(totals.revenue)} icon={<TrendingUp size={18} />} tone="emerald" />
-        <StatCard label="Dépenses cumulées" value={formatCurrency(totals.spending)} icon={<TrendingDown size={18} />} tone="rose" />
-        <StatCard
-          label="Résultat"
-          value={formatCurrency(totals.result)}
-          hint={`${formatNumber(payments.length)} encaissement(s)`}
-          icon={<Wallet size={18} />}
-          tone={totals.result >= 0 ? 'teal' : 'rose'}
-        />
-        <StatCard
-          label="Taux de recouvrement"
-          value={`${totals.collectionRate} %`}
-          hint={`${formatCurrency(totals.outstanding)} restant dû`}
-          icon={<Wallet size={18} />}
-          tone="royal"
-        />
+      <Card className="mb-4 print:hidden">
+        <CardBody className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+          <Select label="Année" value={filters.academicYearId} onChange={(event) => setFilters((f) => ({ ...f, academicYearId: event.target.value }))}>
+            <option value="all">Toutes</option>
+            {years.map((year) => (
+              <option key={year.id} value={year.id}>
+                {year.name}
+              </option>
+            ))}
+          </Select>
+          <Select label="Trimestre" value={filters.termId} onChange={(event) => setFilters((f) => ({ ...f, termId: event.target.value, month: '' }))}>
+            <option value="">Toute l’année</option>
+            {terms.map((term) => (
+              <option key={term.id} value={term.id}>
+                {term.name}
+              </option>
+            ))}
+          </Select>
+          <Select label="Mois" value={filters.month} onChange={(event) => setFilters((f) => ({ ...f, month: event.target.value, termId: '' }))}>
+            <option value="">Tous les mois</option>
+            {Array.from({ length: 12 }).map((_, index) => {
+              const date = new Date();
+              date.setMonth(date.getMonth() - index);
+              const value = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+              return (
+                <option key={value} value={value}>
+                  {date.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })}
+                </option>
+              );
+            })}
+          </Select>
+          <Select label="Niveau" value={filters.levelId} onChange={(event) => setFilters((f) => ({ ...f, levelId: event.target.value, classId: '' }))}>
+            <option value="">Tous</option>
+            {levels.map((level) => (
+              <option key={level.id} value={level.id}>
+                {level.name}
+              </option>
+            ))}
+          </Select>
+          <Select label="Classe" value={filters.classId} onChange={(event) => setFilters((f) => ({ ...f, classId: event.target.value }))}>
+            <option value="">Toutes</option>
+            {classes
+              .filter((schoolClass) => !filters.levelId || schoolClass.levelId === filters.levelId)
+              .map((schoolClass) => (
+                <option key={schoolClass.id} value={schoolClass.id}>
+                  {schoolClass.name}
+                </option>
+              ))}
+          </Select>
+          <Select label="Catégorie" value={filters.categoryId} onChange={(event) => setFilters((f) => ({ ...f, categoryId: event.target.value }))}>
+            <option value="">Toutes</option>
+            {categories.map((category) => (
+              <option key={category.id} value={category.id}>
+                {category.name}
+              </option>
+            ))}
+          </Select>
+        </CardBody>
+      </Card>
+
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 className="text-sm font-semibold text-navy-900">Période : {periodLabel}</h2>
+          <p className="text-2xs text-slate-500">
+            Du {formatDate(report?.scope.from)} au {formatDate(report?.scope.to)}
+          </p>
+        </div>
+        <Badge tone="royal">{report?.scope.academicYearName ?? '—'}</Badge>
       </div>
 
-      <div className="space-y-5">
+      <div className={`grid gap-4 sm:grid-cols-2 xl:grid-cols-4 ${loading ? 'opacity-60' : ''}`}>
+        <StatCard label="Facturé net" value={formatCurrency(totals?.invoiced ?? 0)} icon={<Receipt size={15} />} hint={`${formatNumber(totals?.invoiceCount ?? 0)} facture(s)`} />
+        <StatCard label="Encaissé" value={formatCurrency(totals?.paid ?? 0)} icon={<Banknote size={15} />} tone="emerald" hint={`${totals?.recoveryRate ?? 0} % du facturé`} />
+        <StatCard label="Restant dû" value={formatCurrency(totals?.outstanding ?? 0)} icon={<PiggyBank size={15} />} tone="amber" hint={`Dont échu ${formatCurrency(totals?.overdue ?? 0)}`} />
+        <StatCard label="Solde de trésorerie" value={formatCurrency(totals?.balance ?? 0)} icon={<Wallet size={15} />} tone="royal" hint={`Dépenses ${formatCurrency(totals?.expenses ?? 0)}`} />
+      </div>
+
+      <Card className="mt-4">
+        <CardHeader title="Recettes et dépenses" subtitle="Mois de la période" />
+        <CardBody className="h-72">
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart data={report?.series ?? []} margin={{ top: 4, right: 8, left: -12, bottom: 0 }}>
+              <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
+              <XAxis dataKey="label" tick={{ fontSize: 11, fill: '#64748b' }} axisLine={false} tickLine={false} />
+              <YAxis tickFormatter={(value) => formatCompactCurrency(Number(value))} tick={{ fontSize: 10, fill: '#94a3b8' }} axisLine={false} tickLine={false} />
+              <Tooltip formatter={(value) => formatCurrency(Number(value))} />
+              <Legend wrapperStyle={{ fontSize: 11 }} />
+              <Bar dataKey="recettes" name="Recettes" fill="#244b3c" radius={[3, 3, 0, 0]} />
+              <Bar dataKey="depenses" name="Dépenses" fill="#c59b4a" radius={[3, 3, 0, 0]} />
+            </BarChart>
+          </ResponsiveContainer>
+        </CardBody>
+      </Card>
+
+      <div className="mt-4 grid gap-4 xl:grid-cols-2">
         <Card>
-          <CardHeader
-            title="Recettes et dépenses"
-            subtitle={`Flux financiers sur les ${months} derniers mois`}
-            action={<Badge tone="royal">Solde : {formatCompactCurrency(totals.result)}</Badge>}
-          />
-          <CardBody>
-            <div className="mb-3 flex items-center gap-4 text-xs text-slate-500">
-              <span className="flex items-center gap-1.5">
-                <span className="h-2 w-2 rounded-full bg-royal-500" /> Recettes
-              </span>
-              <span className="flex items-center gap-1.5">
-                <span className="h-2 w-2 rounded-full bg-slate-300" /> Dépenses
-              </span>
-            </div>
-            <div className="h-72 w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={series} margin={{ top: 4, right: 8, left: -6, bottom: 0 }} barGap={4}>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e1dccf" />
-                  <XAxis dataKey="label" tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: '#747b73' }} />
-                  <YAxis
-                    tickLine={false}
-                    axisLine={false}
-                    tick={{ fontSize: 10, fill: '#747b73' }}
-                    tickFormatter={(value: number) =>
-                      value >= 1_000_000 ? `${(value / 1_000_000).toFixed(1)}M` : `${Math.round(value / 1000)}k`
-                    }
-                  />
-                  <Tooltip
-                    cursor={{ fill: '#f3f0e7' }}
-                    contentStyle={{ borderRadius: 6, border: '1px solid #e1dccf', fontSize: 12 }}
-                    formatter={(value, name) => [formatCurrency(Number(value)), name === 'recettes' ? 'Recettes' : 'Dépenses']}
-                  />
-                  <Bar dataKey="recettes" fill="#244b3c" radius={[4, 4, 0, 0]} maxBarSize={28} />
-                  <Bar dataKey="depenses" fill="#d8d2c4" radius={[4, 4, 0, 0]} maxBarSize={28} />
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
+          <CardHeader title="Facturation par catégorie" />
+          <CardBody className="p-0">
+            <DataTable
+              columns={[
+                { key: 'name', header: 'Catégorie' },
+                { key: 'invoiced', header: 'Facturé', align: 'right', render: (row) => formatCurrency(row.invoiced) },
+                { key: 'paid', header: 'Encaissé', align: 'right', render: (row) => formatCurrency(row.paid) },
+                { key: 'balance', header: 'Restant', align: 'right', render: (row) => formatCurrency(row.balance) },
+              ]}
+              data={report?.byCategory ?? []}
+              rowKey={(row) => row.id}
+              compact
+              emptyTitle="Aucune donnée"
+            />
           </CardBody>
         </Card>
 
-        <div className="grid gap-5 lg:grid-cols-3">
-          <Card>
-            <CardHeader title="Modes d’encaissement" subtitle="Répartition des recettes" />
-            <CardBody>
-              {methodSplit.length === 0 ? (
-                <EmptyState title="Aucun paiement" compact />
-              ) : (
-                <div className="flex items-center gap-4">
-                  <div className="h-36 w-36 shrink-0">
-                    <ResponsiveContainer width="100%" height="100%">
-                      <PieChart>
-                        <Pie data={methodSplit} dataKey="value" nameKey="name" innerRadius={36} outerRadius={60} paddingAngle={3} strokeWidth={0}>
-                          {methodSplit.map((entry, index) => (
-                            <Cell key={entry.name} fill={CHART_COLORS[index % CHART_COLORS.length]} />
-                          ))}
-                        </Pie>
-                        <Tooltip
-                          contentStyle={{ borderRadius: 6, border: '1px solid #e1dccf', fontSize: 12 }}
-                          formatter={(value) => formatCurrency(Number(value))}
-                        />
-                      </PieChart>
-                    </ResponsiveContainer>
-                  </div>
-                  <ul className="min-w-0 flex-1 space-y-2">
-                    {methodSplit.map((entry, index) => (
-                      <li key={entry.name} className="flex items-center justify-between gap-2 text-[11px]">
-                        <span className="flex items-center gap-1.5 text-slate-600">
-                          <span
-                            className="h-2 w-2 rounded-full"
-                            style={{ backgroundColor: CHART_COLORS[index % CHART_COLORS.length] }}
-                          />
-                          {entry.name}
-                        </span>
-                        <span className="font-semibold text-slate-700">{formatCompactCurrency(entry.value)}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-            </CardBody>
-          </Card>
-
-          <Card className="lg:col-span-2">
-            <CardHeader title="Détail mensuel" subtitle="Recettes, dépenses et solde par mois" />
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[420px] border-collapse text-left">
-                <thead>
-                  <tr className="border-b border-slate-200 bg-slate-50/70">
-                    <th className="px-4 py-2.5 text-[11px] font-semibold uppercase tracking-wide text-slate-500">Mois</th>
-                    <th className="px-4 py-2.5 text-right text-[11px] font-semibold uppercase tracking-wide text-slate-500">Recettes</th>
-                    <th className="px-4 py-2.5 text-right text-[11px] font-semibold uppercase tracking-wide text-slate-500">Dépenses</th>
-                    <th className="px-4 py-2.5 text-right text-[11px] font-semibold uppercase tracking-wide text-slate-500">Solde</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {series.map((month) => (
-                    <tr key={month.key} className="border-b border-slate-100 last:border-0">
-                      <td className="px-4 py-2.5 text-xs font-medium capitalize text-slate-700">{month.label}</td>
-                      <td className="px-4 py-2.5 text-right text-xs text-emerald-600">{formatCurrency(month.recettes)}</td>
-                      <td className="px-4 py-2.5 text-right text-xs text-rose-600">{formatCurrency(month.depenses)}</td>
-                      <td
-                        className={
-                          month.solde >= 0
-                            ? 'px-4 py-2.5 text-right text-xs font-semibold text-slate-800'
-                            : 'px-4 py-2.5 text-right text-xs font-semibold text-rose-600'
-                        }
-                      >
-                        {formatCurrency(month.solde)}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </Card>
-        </div>
+        <Card>
+          <CardHeader title="Facturation par classe" />
+          <CardBody className="p-0">
+            <DataTable
+              columns={[
+                { key: 'name', header: 'Classe' },
+                { key: 'invoiced', header: 'Facturé', align: 'right', render: (row) => formatCurrency(row.invoiced) },
+                { key: 'paid', header: 'Encaissé', align: 'right', render: (row) => formatCurrency(row.paid) },
+                {
+                  key: 'rate',
+                  header: 'Taux',
+                  align: 'right',
+                  render: (row) => (
+                    <Badge tone={row.rate >= 80 ? 'success' : row.rate >= 50 ? 'warning' : 'danger'}>{row.rate} %</Badge>
+                  ),
+                },
+              ]}
+              data={report?.byClass ?? []}
+              rowKey={(row) => row.id}
+              compact
+              emptyTitle="Aucune donnée"
+            />
+          </CardBody>
+        </Card>
       </div>
+
+      <div className="mt-4 grid gap-4 xl:grid-cols-3">
+        <Card>
+          <CardHeader title="Statuts des factures" />
+          <CardBody className="p-0">
+            <DataTable
+              columns={[
+                {
+                  key: 'status',
+                  header: 'Statut',
+                  render: (row) => (
+                    <Badge tone={INVOICE_STATUS_TONES[row.status]}>{INVOICE_STATUS_LABELS[row.status]}</Badge>
+                  ),
+                },
+                { key: 'count', header: 'Nombre', align: 'right', render: (row) => formatNumber(row.count) },
+                { key: 'balance', header: 'Solde', align: 'right', render: (row) => formatCurrency(row.balance) },
+              ]}
+              data={report?.statusSplit ?? []}
+              rowKey={(row) => row.status}
+              compact
+              emptyTitle="Aucune facture"
+            />
+          </CardBody>
+        </Card>
+
+        <Card>
+          <CardHeader title="Modes de paiement" />
+          <CardBody className="p-0">
+            <DataTable
+              columns={[
+                { key: 'name', header: 'Mode' },
+                { key: 'value', header: 'Montant', align: 'right', render: (row) => formatCurrency(row.value) },
+              ]}
+              data={report?.byMethod ?? []}
+              rowKey={(row) => row.name}
+              compact
+              emptyTitle="Aucun encaissement"
+            />
+          </CardBody>
+        </Card>
+
+        <Card>
+          <CardHeader title="Dépenses par catégorie" />
+          <CardBody className="p-0">
+            <DataTable
+              columns={[
+                { key: 'name', header: 'Catégorie' },
+                { key: 'value', header: 'Montant', align: 'right', render: (row) => formatCurrency(row.value) },
+              ]}
+              data={report?.expensesByCategory ?? []}
+              rowKey={(row) => row.name}
+              compact
+              emptyTitle="Aucune dépense"
+            />
+          </CardBody>
+        </Card>
+      </div>
+
+      <p className="mt-4 text-2xs text-slate-400">
+        {Object.values(PAYMENT_METHOD_LABELS).length} modes de paiement suivis · devise FCFA ·
+        rapport généré le {formatDate(new Date())}
+      </p>
     </>
   );
 }

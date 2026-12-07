@@ -44,7 +44,8 @@ dashboardRouter.get(
     ).length;
 
     const paymentsThisMonth = db.payments.filter(
-      (payment) => monthKey(payment.date) === currentMonth,
+      (payment) =>
+        (payment.status ?? 'valide') === 'valide' && monthKey(payment.date) === currentMonth,
     );
     const expensesThisMonth = db.expenses.filter(
       (expense) => monthKey(expense.date) === currentMonth,
@@ -52,9 +53,14 @@ dashboardRouter.get(
     const monthRevenue = paymentsThisMonth.reduce((sum, payment) => sum + payment.amount, 0);
     const monthExpenses = expensesThisMonth.reduce((sum, expense) => sum + expense.amount, 0);
 
-    const invoiced = db.invoices.reduce((sum, invoice) => sum + invoice.amount, 0);
-    const collected = db.payments.reduce((sum, payment) => sum + payment.amount, 0);
-    const outstanding = db.invoices.reduce(
+    const billedInvoices = db.invoices.filter(
+      (invoice) => invoice.lifecycle !== 'annulee' && invoice.lifecycle !== 'brouillon',
+    );
+    const invoiced = billedInvoices.reduce((sum, invoice) => sum + invoice.amount, 0);
+    const collected = db.payments
+      .filter((payment) => (payment.status ?? 'valide') === 'valide')
+      .reduce((sum, payment) => sum + payment.amount, 0);
+    const outstanding = billedInvoices.reduce(
       (sum, invoice) => sum + Math.max(0, invoice.amount - invoicePaidAmount(invoice.id, db.payments)),
       0,
     );
@@ -64,6 +70,10 @@ dashboardRouter.get(
       limit.setDate(limit.getDate() - 30);
       return record.date >= limit.toISOString().slice(0, 10);
     });
+    const todayAttendance = db.attendance.filter((record) => record.date === today);
+    const todayAttendancePresent = todayAttendance.filter(
+      (record) => record.status === 'present' || record.status === 'justifie',
+    ).length;
 
     const classDistribution = db.classes
       .map((schoolClass) => ({
@@ -73,7 +83,7 @@ dashboardRouter.get(
       }))
       .sort((a, b) => b.effectif - a.effectif);
 
-    const overdueInvoices = db.invoices.filter(
+    const overdueInvoices = billedInvoices.filter(
       (invoice) =>
         invoice.dueDate < today && invoicePaidAmount(invoice.id, db.payments) < invoice.amount,
     );
@@ -191,11 +201,14 @@ dashboardRouter.get(
           (member) => member.role === 'teacher' && member.status === 'actif',
         ).length,
         monthRevenue,
+        totalCollected: collected,
         monthExpenses,
         monthBalance: monthRevenue - monthExpenses,
         outstanding,
         collectionRate: percent(collected, invoiced),
         attendanceRate: attendanceRate(recentAttendance),
+        todayAttendancePresent,
+        todayAttendanceTotal: todayAttendance.length,
       },
       enrollmentSeries: enrollmentSeries(db.students, 6),
       financeSeries: monthlyFinanceSeries(db.payments, db.expenses, 6),

@@ -13,6 +13,7 @@ import { academicsService } from '@/services/academics.service';
 import { paymentsService, type PaymentRow } from '@/services/finance.service';
 import { settingsService } from '@/services/settings.service';
 import { GENDER_LABELS, PAYMENT_METHOD_LABELS } from '@/config/labels';
+import { findCurrentAcademicYear } from '@/utils/academic';
 import { age, formatCurrency, formatDate, formatDateLong, todayIso } from '@/utils/format';
 
 type DocumentType = 'certificat' | 'recu' | 'liste';
@@ -63,7 +64,7 @@ export function DocumentsPage() {
   const schoolClass = classes.find((item) => item.id === student?.classId) ?? null;
   const selectedClass = classes.find((item) => item.id === classId) ?? null;
   const payment = payments.find((item) => item.id === paymentId) ?? null;
-  const activeYear: YearType | null = years.find((year) => year.isActive) ?? years[0] ?? null;
+  const activeYear: YearType | null = findCurrentAcademicYear(years);
 
   const classStudents = useMemo(
     () =>
@@ -94,12 +95,12 @@ export function DocumentsPage() {
     <>
       <div className="print:hidden">
         <PageHeader
-          eyebrow="Administration"
-          title="Documents"
-          subtitle="Générez et imprimez les documents officiels de l’établissement."
+          eyebrow="Administration · documents"
+          title="Documents & impressions"
+          subtitle="Choisissez un document, vérifiez l’aperçu, puis imprimez-le ou enregistrez-le en PDF via la fenêtre d’impression du navigateur."
           actions={
             <Button icon={<Printer size={15} />} onClick={handlePrint} disabled={!canPrint}>
-              Imprimer le document
+              Imprimer / PDF
             </Button>
           }
         />
@@ -121,6 +122,9 @@ export function DocumentsPage() {
                 ]}
               />
               <div className="mt-4 space-y-3">
+                <p className="rounded-xl border border-line bg-slate-50/70 px-3 py-2 text-[11px] leading-relaxed text-slate-500">
+                  1. Choisissez le type de document. 2. Sélectionnez l’élève, le paiement ou la classe. 3. Vérifiez l’aperçu avant impression.
+                </p>
                 {docType === 'certificat' ? (
                   <label className="space-y-1.5">
                     <span className="block text-xs font-medium text-slate-600">Élève</span>

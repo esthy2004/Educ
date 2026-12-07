@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Building2, Download, RefreshCw, Save, Upload, UserRound, Wallet } from 'lucide-react';
 import type { SchoolSettings } from '@/types';
 import { PageHeader } from '@/components/ui/PageHeader';
@@ -20,6 +21,7 @@ export function SettingsPage() {
   const { can } = useAuth();
   const toast = useToast();
   const confirm = useConfirm();
+  const [searchParams] = useSearchParams();
   const fileRef = useRef<HTMLInputElement>(null);
 
   const [form, setForm] = useState<SchoolSettings | null>(null);
@@ -46,6 +48,14 @@ export function SettingsPage() {
       active = false;
     };
   }, []);
+
+  useEffect(() => {
+    if (loading || searchParams.get('section') !== 'sauvegarde') return;
+    const timer = window.setTimeout(() => {
+      document.getElementById('sauvegarde')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 80);
+    return () => window.clearTimeout(timer);
+  }, [loading, searchParams]);
 
   useEffect(() => {
     let active = true;
@@ -282,9 +292,9 @@ export function SettingsPage() {
             </CardBody>
           </Card>
 
-          <Card>
+          <Card id="sauvegarde" className="scroll-mt-24">
             <CardHeader
-              title="Sauvegarde des données"
+              title="Sauvegarde & restauration"
               subtitle="Exportez ou restaurez la base de données de l’application."
               action={<Badge tone="teal"><Wallet size={11} /> {databaseEngine}</Badge>}
             />

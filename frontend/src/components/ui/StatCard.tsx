@@ -24,19 +24,19 @@ interface StatCardProps {
 
 export function StatCard({ label, value, hint, icon, tone = 'royal', trend }: StatCardProps) {
   return (
-    <div className="rounded-lg border border-line bg-white p-4 shadow-card">
+    <div className="group rounded-xl border border-line/90 bg-white p-4 shadow-card transition-shadow duration-200 hover:shadow-raised sm:p-5">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="truncate text-2xs font-semibold uppercase tracking-[0.06em] text-muted">{label}</p>
-          <p className="mt-1.5 truncate text-[22px] font-semibold leading-tight tracking-tight text-navy-900 tabular">
+          <p className="truncate text-2xs font-semibold uppercase tracking-[0.08em] text-muted">{label}</p>
+          <p className="mt-2 truncate text-[26px] font-semibold leading-none tracking-[-0.03em] text-navy-900 tabular">
             {value}
           </p>
         </div>
-        <span className={cn('flex h-8 w-8 shrink-0 items-center justify-center rounded-md border', tones[tone])}>
+        <span className={cn('flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border', tones[tone])}>
           {icon}
         </span>
       </div>
-      <div className="mt-2 flex min-h-[16px] flex-wrap items-center gap-1.5">
+      <div className="mt-3 flex min-h-[18px] flex-wrap items-center gap-1.5">
         {trend ? (
           <span
             className={cn(

@@ -3,7 +3,7 @@ import { cn } from '@/utils/format';
 
 export function Card({ className, children, ...props }: HTMLAttributes<HTMLDivElement>) {
   return (
-    <div className={cn('rounded-lg border border-line bg-white shadow-card', className)} {...props}>
+    <div className={cn('rounded-xl border border-line/90 bg-white shadow-card', className)} {...props}>
       {children}
     </div>
   );
@@ -18,10 +18,10 @@ interface CardHeaderProps {
 
 export function CardHeader({ title, subtitle, action, className }: CardHeaderProps) {
   return (
-    <div className={cn('flex flex-wrap items-start justify-between gap-3 border-b border-line px-4 py-3.5', className)}>
+    <div className={cn('flex flex-wrap items-start justify-between gap-3 border-b border-line/80 px-4 py-4 sm:px-5', className)}>
       <div className="min-w-0">
-        <h2 className="text-[13px] font-semibold text-navy-900">{title}</h2>
-        {subtitle ? <p className="mt-0.5 text-xs text-muted">{subtitle}</p> : null}
+        <h2 className="text-sm font-semibold text-navy-900">{title}</h2>
+        {subtitle ? <p className="mt-1 text-xs leading-relaxed text-muted">{subtitle}</p> : null}
       </div>
       {action}
     </div>
@@ -30,7 +30,7 @@ export function CardHeader({ title, subtitle, action, className }: CardHeaderPro
 
 export function CardBody({ className, children, ...props }: HTMLAttributes<HTMLDivElement>) {
   return (
-    <div className={cn('px-4 py-4', className)} {...props}>
+    <div className={cn('px-4 py-4 sm:px-5 sm:py-5', className)} {...props}>
       {children}
     </div>
   );

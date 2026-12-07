@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
-import { AlertTriangle, Download, RefreshCw, Search, Wallet } from 'lucide-react';
-import type { SchoolClass } from '@/types';
-import { Link } from 'react-router-dom';
+import { AlertTriangle, Bell, Download, PhoneCall, Wallet } from 'lucide-react';
+import type { AcademicYear, Level, SchoolClass } from '@/types';
 import { PageHeader } from '@/components/ui/PageHeader';
-import { Card, CardBody } from '@/components/ui/Card';
+import { Card, CardBody, CardHeader } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
+import { Input, Select, Textarea } from '@/components/ui/Input';
+import { Modal } from '@/components/ui/Modal';
 import { SearchInput } from '@/components/ui/SearchInput';
 import { StatCard } from '@/components/ui/StatCard';
 import { DataTable, type Column } from '@/components/ui/DataTable';
@@ -13,36 +14,69 @@ import { useAuth } from '@/hooks/useAuth';
 import { useDataVersion } from '@/hooks/useDataVersion';
 import { useToast } from '@/hooks/useToast';
 import { academicsService } from '@/services/academics.service';
-import { invoicesService, type InvoiceRow } from '@/services/finance.service';
-import { PaymentModal } from '@/modules/finance/PaymentModal';
-import { INVOICE_STATUS_LABELS, INVOICE_STATUS_TONES } from '@/config/labels';
+import {
+  debtsService,
+  remindersService,
+  type DebtResponse,
+  type DebtRow,
+} from '@/services/finance.service';
+import { REMINDER_CHANNEL_LABELS } from '@/config/labels';
 import { exportToExcel } from '@/utils/excel';
-import { formatCurrency, formatDate, normalize, percent, todayIso } from '@/utils/format';
+import { formatCurrency, formatDate, formatDateTime, formatNumber, todayIso } from '@/utils/format';
+import { PaymentModal } from '@/modules/finance/PaymentModal';
+
+type Channel = 'appel' | 'sms' | 'email' | 'courrier' | 'whatsapp';
 
 export function DebtsPage() {
   const { can } = useAuth();
   const version = useDataVersion();
   const toast = useToast();
-
-  const [rows, setRows] = useState<InvoiceRow[]>([]);
-  const [classes, setClasses] = useState<SchoolClass[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [search, setSearch] = useState('');
-  const [classFilter, setClassFilter] = useState('');
-  const [overdueOnly, setOverdueOnly] = useState(false);
-  const [paymentTarget, setPaymentTarget] = useState<{ studentId: string; invoiceId: string } | null>(null);
-
   const canManage = can('finance.manage');
-  const today = todayIso();
+
+  const [years, setYears] = useState<AcademicYear[]>([]);
+  const [classes, setClasses] = useState<SchoolClass[]>([]);
+  const [levels, setLevels] = useState<Level[]>([]);
+  const [data, setData] = useState<DebtResponse | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [filters, setFilters] = useState({ search: '', academicYearId: '', levelId: '', classId: '', bucket: '' });
+  const [payment, setPayment] = useState<{ studentId: string; invoiceId: string } | null>(null);
+  const [reminding, setReminding] = useState<DebtRow | null>(null);
+  const [channel, setChannel] = useState<Channel>('appel');
+  const [message, setMessage] = useState('');
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    Promise.all([academicsService.listYears(), academicsService.overview()]).then(([yearList, academic]) => {
+      if (!active) return;
+      setYears(yearList);
+      setClasses(academic.classes);
+      setLevels(academic.levels);
+      setFilters((current) => ({
+        ...current,
+        academicYearId: current.academicYearId || yearList.find((year) => year.isActive)?.id || yearList[0]?.id || '',
+      }));
+    });
+    return () => {
+      active = false;
+    };
+  }, [version]);
 
   useEffect(() => {
     let active = true;
     setLoading(true);
-    Promise.all([invoicesService.openInvoices(), academicsService.listClasses()])
-      .then(([invoiceRows, classList]) => {
-        if (!active) return;
-        setRows(invoiceRows);
-        setClasses(classList);
+    debtsService
+      .list({
+        search: filters.search || undefined,
+        academicYearId: filters.academicYearId || undefined,
+        levelId: filters.levelId || undefined,
+        classId: filters.classId || undefined,
+      })
+      .then((response) => {
+        if (active) setData(response);
+      })
+      .catch((error) => {
+        if (active) toast.error(error instanceof Error ? error.message : 'Chargement impossible.');
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -50,231 +84,289 @@ export function DebtsPage() {
     return () => {
       active = false;
     };
-  }, [version]);
+  }, [filters.search, filters.academicYearId, filters.levelId, filters.classId, version]);
 
-  const filtered = useMemo(
-    () =>
-      rows
-        .filter((row) => {
-          if (classFilter && row.student?.classId !== classFilter) return false;
-          if (overdueOnly && row.invoice.dueDate >= today) return false;
-          if (search) {
-            const haystack = normalize(`${row.studentName} ${row.student?.matricule ?? ''} ${row.invoice.label}`);
-            if (!haystack.includes(normalize(search))) return false;
-          }
-          return true;
-        })
-        .sort((a, b) => a.invoice.dueDate.localeCompare(b.invoice.dueDate)),
-    [rows, classFilter, overdueOnly, search, today],
-  );
+  const rows = useMemo(() => {
+    const list = data?.rows ?? [];
+    if (!filters.bucket) return list;
+    const bucket = data?.buckets.find((item) => item.key === filters.bucket);
+    if (!bucket) return list;
+    return list.filter((row) => row.daysLate >= bucket.min && row.daysLate <= bucket.max);
+  }, [data, filters.bucket]);
 
-  const totalDue = rows.reduce((sum, row) => sum + row.balance, 0);
-  const overdueRows = rows.filter((row) => row.invoice.dueDate < today);
-  const overdueTotal = overdueRows.reduce((sum, row) => sum + row.balance, 0);
-  const invoicedTotal = rows.reduce((sum, row) => sum + row.invoice.amount, 0);
-  const recoveryRate = percent(invoicedTotal - totalDue, invoicedTotal);
+  const filteredTotal = useMemo(() => rows.reduce((sum, row) => sum + row.balance, 0), [rows]);
 
-  const handleExport = () => {
-    if (filtered.length === 0) {
-      toast.error('Aucune dette à exporter.');
-      return;
-    }
-    exportToExcel(
-      filtered.map((row) => ({
-        Élève: row.studentName,
-        Matricule: row.student?.matricule ?? '',
-        Classe: row.className,
-        Facture: row.invoice.label,
-        Échéance: formatDate(row.invoice.dueDate),
-        'Montant facturé': row.invoice.amount,
-        Payé: row.paid,
-        Solde: row.balance,
-        Statut: INVOICE_STATUS_LABELS[row.status],
-        Parent: row.student?.parentName ?? '',
-        Téléphone: row.student?.parentPhone ?? '',
-      })),
-      'dettes-eduflow.xlsx',
-      'Dettes',
+  const openReminder = (row: DebtRow) => {
+    setReminding(row);
+    setChannel(row.parentPhone ? 'appel' : 'email');
+    setMessage(
+      `Bonjour ${row.parentName || 'cher parent'}, nous vous rappelons que la scolarité de ${row.studentName} présente un solde impayé de ${formatCurrency(row.balance)} pour « ${row.invoice.label} », échéance du ${formatDate(row.invoice.dueDate)}. Merci de régulariser auprès du secrétariat.`,
     );
-    toast.success(`${filtered.length} dette(s) exportée(s).`);
   };
 
-  const columns: Array<Column<InvoiceRow>> = [
+  const sendReminder = async () => {
+    if (!reminding) return;
+    if (!message.trim()) {
+      toast.error('Le message de relance est obligatoire.');
+      return;
+    }
+    setSaving(true);
+    try {
+      await remindersService.create({
+        studentId: reminding.invoice.studentId,
+        invoiceIds: [reminding.invoice.id],
+        channel,
+        message: message.trim(),
+        date: todayIso(),
+      });
+      toast.success('Relance enregistrée.');
+      setReminding(null);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Enregistrement impossible.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const columns: Array<Column<DebtRow>> = [
     {
       key: 'student',
       header: 'Élève',
       render: (row) => (
-        <div className="min-w-0">
-          <p className="truncate font-medium text-slate-800">{row.studentName}</p>
-          <p className="text-[11px] text-slate-400">
-            {row.student?.matricule ?? '—'} · {row.className}
+        <div>
+          <p className="font-medium text-navy-900">{row.studentName}</p>
+          <p className="text-2xs text-slate-500">
+            {row.matricule} · {row.className}
           </p>
         </div>
       ),
     },
     {
-      key: 'contact',
-      header: 'Parent / tuteur',
+      key: 'parent',
+      header: 'Responsable',
       render: (row) => (
-        <div className="min-w-0">
-          <p className="truncate text-xs text-slate-600">{row.student?.parentName || '—'}</p>
-          <p className="text-[11px] text-slate-400">{row.student?.parentPhone || '—'}</p>
+        <div>
+          <p className="text-slate-700">{row.parentName || '—'}</p>
+          <p className="text-2xs text-slate-500">{row.parentPhone || row.parentEmail || 'Aucun contact'}</p>
         </div>
       ),
     },
     {
       key: 'invoice',
       header: 'Facture',
-      render: (row) => <span className="text-xs text-slate-600">{row.invoice.label}</span>,
-    },
-    {
-      key: 'dueDate',
-      header: 'Échéance',
       render: (row) => (
-        <span className={row.invoice.dueDate < today ? 'text-xs font-semibold text-rose-600' : 'text-xs text-slate-500'}>
-          {formatDate(row.invoice.dueDate)}
-        </span>
+        <div>
+          <p className="max-w-[220px] truncate text-[13px] text-slate-700">{row.invoice.label}</p>
+          <p className="text-2xs text-slate-500">Échéance {formatDate(row.invoice.dueDate)}</p>
+        </div>
       ),
     },
     {
-      key: 'amount',
-      header: 'Facturé',
-      align: 'right',
-      render: (row) => <span className="text-sm text-slate-600">{formatCurrency(row.invoice.amount)}</span>,
-    },
-    {
-      key: 'paid',
-      header: 'Payé',
-      align: 'right',
-      render: (row) => <span className="text-sm text-emerald-600">{formatCurrency(row.paid)}</span>,
-    },
-    {
-      key: 'balance',
-      header: 'Reste dû',
-      align: 'right',
-      render: (row) => <span className="text-sm font-semibold text-rose-600">{formatCurrency(row.balance)}</span>,
-    },
-    {
-      key: 'status',
-      header: 'Statut',
+      key: 'daysLate',
+      header: 'Retard',
+      align: 'center',
       render: (row) => (
-        <Badge tone={INVOICE_STATUS_TONES[row.status]} dot>
-          {INVOICE_STATUS_LABELS[row.status]}
+        <Badge tone={row.daysLate > 60 ? 'danger' : row.daysLate > 30 ? 'warning' : 'neutral'}>
+          {row.daysLate > 0 ? `${formatNumber(row.daysLate)} j` : 'À échoir'}
         </Badge>
       ),
+    },
+    { key: 'amount', header: 'Net', align: 'right', render: (row) => formatCurrency(row.invoice.amount) },
+    { key: 'paid', header: 'Payé', align: 'right', render: (row) => formatCurrency(row.paid) },
+    {
+      key: 'balance',
+      header: 'Solde',
+      align: 'right',
+      render: (row) => <span className="font-semibold text-rose-700">{formatCurrency(row.balance)}</span>,
     },
     {
       key: 'actions',
       header: '',
       align: 'right',
-      render: (row) =>
-        canManage ? (
+      render: (row) => (
+        <div className="flex justify-end gap-1">
+          <Button variant="ghost" size="sm" icon={<Bell size={13} />} disabled={!canManage} onClick={() => openReminder(row)}>
+            Relancer
+          </Button>
           <Button
+            variant="secondary"
             size="sm"
-            variant="outline"
             icon={<Wallet size={13} />}
-            onClick={() => setPaymentTarget({ studentId: row.student?.id ?? row.invoice.studentId, invoiceId: row.invoice.id })}
+            disabled={!canManage}
+            onClick={() => setPayment({ studentId: row.invoice.studentId, invoiceId: row.invoice.id })}
           >
             Encaisser
           </Button>
-        ) : null,
+        </div>
+      ),
     },
   ];
 
   return (
     <>
       <PageHeader
-        eyebrow="Finances"
-        title="Dettes"
-        subtitle="Factures impayées ou partiellement réglées, classées par échéance."
+        title="Dettes et recouvrement"
+        subtitle="Soldes impayés par élève, ancienneté des impayés et historique des relances."
         actions={
-          <>
-            <Link
-              to="/finance"
-              className="inline-flex h-10 items-center justify-center rounded-lg border border-slate-200 bg-white px-4 text-sm font-medium text-slate-700 transition hover:border-slate-300 hover:bg-slate-50"
-            >
-              Toutes les factures
-            </Link>
-            <Button variant="outline" icon={<Download size={15} />} onClick={handleExport}>
-              Exporter
-            </Button>
-          </>
+          <Button
+            variant="secondary"
+            icon={<Download size={15} />}
+            disabled={rows.length === 0}
+            onClick={() =>
+              exportToExcel(
+                rows.map((row) => ({
+                  Élève: row.studentName,
+                  Matricule: row.matricule,
+                  Classe: row.className,
+                  Responsable: row.parentName,
+                  Téléphone: row.parentPhone,
+                  Facture: row.invoice.label,
+                  Échéance: row.invoice.dueDate,
+                  Jours_de_retard: row.daysLate,
+                  Net: row.invoice.amount,
+                  Payé: row.paid,
+                  Solde: row.balance,
+                })),
+                'dettes-eduflow',
+                'Dettes',
+              )
+            }
+          >
+            Exporter
+          </Button>
         }
       />
 
-      <div className="mb-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Total restant dû" value={formatCurrency(totalDue)} icon={<Wallet size={18} />} tone="rose" />
-        <StatCard
-          label="Dont en retard"
-          value={formatCurrency(overdueTotal)}
-          hint={`${overdueRows.length} facture(s)`}
-          icon={<AlertTriangle size={18} />}
-          tone="amber"
-        />
-        <StatCard label="Factures ouvertes" value={String(rows.length)} icon={<Search size={18} />} tone="royal" />
-        <StatCard label="Taux de recouvrement" value={`${recoveryRate} %`} icon={<Wallet size={18} />} tone="emerald" />
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <StatCard label="Encours filtré" value={formatCurrency(filteredTotal)} icon={<AlertTriangle size={15} />} tone="rose" />
+        <StatCard label="Total dettes" value={formatCurrency(data?.total ?? 0)} icon={<AlertTriangle size={15} />} tone="amber" />
+        <StatCard label="Dont échu" value={formatCurrency(data?.overdueTotal ?? 0)} icon={<PhoneCall size={15} />} tone="rose" />
+        <StatCard label="Élèves concernés" value={formatNumber(data?.studentCount ?? 0)} icon={<PhoneCall size={15} />} />
       </div>
 
-      <Card>
-        <CardBody className="grid gap-2.5 border-b border-slate-100 sm:grid-cols-2 lg:grid-cols-4">
-          <SearchInput value={search} onChange={setSearch} placeholder="Élève, matricule, facture…" />
-          <select
-            value={classFilter}
-            onChange={(event) => setClassFilter(event.target.value)}
-            aria-label="Filtrer par classe"
-            className="h-9 rounded-md border border-line bg-white px-3 text-[13px] text-slate-600 focus:border-royal-400 focus:outline-none focus:ring-2 focus:ring-royal-100"
-          >
-            <option value="">Toutes les classes</option>
-            {classes.map((schoolClass) => (
-              <option key={schoolClass.id} value={schoolClass.id}>
-                {schoolClass.name}
-              </option>
+      <Card className="my-4">
+        <CardBody>
+          <div className="mb-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
+            {(data?.buckets ?? []).map((bucket) => (
+              <button
+                key={bucket.key}
+                type="button"
+                onClick={() => setFilters((current) => ({ ...current, bucket: current.bucket === bucket.key ? '' : bucket.key }))}
+                className={`rounded-md border p-3 text-left transition ${
+                  filters.bucket === bucket.key ? 'border-royal-500 bg-royal-50' : 'border-line bg-white hover:border-royal-200'
+                }`}
+              >
+                <p className="text-2xs font-medium uppercase tracking-wide text-slate-500">{bucket.label}</p>
+                <p className="mt-1 text-sm font-semibold text-navy-900">{formatCurrency(bucket.amount)}</p>
+                <p className="text-2xs text-slate-500">{formatNumber(bucket.count)} facture(s)</p>
+              </button>
             ))}
-          </select>
-          <label className="flex h-10 items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-600">
-            <input
-              type="checkbox"
-              checked={overdueOnly}
-              onChange={(event) => setOverdueOnly(event.target.checked)}
-              className="h-4 w-4 rounded border-slate-300 text-royal-600 focus:ring-royal-500"
-            />
-            En retard uniquement
-          </label>
-          <Button
-            variant="outline"
-            icon={<RefreshCw size={15} className={loading ? 'animate-spin' : ''} />}
-            onClick={() => {
-              setSearch('');
-              setClassFilter('');
-              setOverdueOnly(false);
-            }}
-          >
-            Réinitialiser
-          </Button>
+          </div>
+          <div className="grid gap-3 lg:grid-cols-[minmax(220px,1fr)_repeat(3,minmax(140px,0.6fr))]">
+            <SearchInput value={filters.search} onChange={(value) => setFilters((f) => ({ ...f, search: value }))} placeholder="Élève, matricule, responsable…" />
+            <Select label="Année" value={filters.academicYearId} onChange={(event) => setFilters((f) => ({ ...f, academicYearId: event.target.value }))}>
+              <option value="all">Toutes les années</option>
+              {years.map((year) => (
+                <option key={year.id} value={year.id}>
+                  {year.name}
+                </option>
+              ))}
+            </Select>
+            <Select label="Niveau" value={filters.levelId} onChange={(event) => setFilters((f) => ({ ...f, levelId: event.target.value, classId: '' }))}>
+              <option value="">Tous</option>
+              {levels.map((level) => (
+                <option key={level.id} value={level.id}>
+                  {level.name}
+                </option>
+              ))}
+            </Select>
+            <Select label="Classe" value={filters.classId} onChange={(event) => setFilters((f) => ({ ...f, classId: event.target.value }))}>
+              <option value="">Toutes</option>
+              {classes
+                .filter((schoolClass) => !filters.levelId || schoolClass.levelId === filters.levelId)
+                .map((schoolClass) => (
+                  <option key={schoolClass.id} value={schoolClass.id}>
+                    {schoolClass.name}
+                  </option>
+                ))}
+            </Select>
+          </div>
         </CardBody>
-        <div className="flex items-center justify-between border-b border-slate-100 px-4 py-2">
-          <p className="text-[11px] text-slate-400">
-            {filtered.length} facture(s) · {formatCurrency(filtered.reduce((sum, row) => sum + row.balance, 0))} à recouvrer
-          </p>
-          <Badge tone="danger">Relances recommandées pour les échéances dépassées</Badge>
-        </div>
-        <DataTable
-          columns={columns}
-          data={filtered}
-          rowKey={(row) => row.invoice.id}
-          loading={loading}
-          emptyTitle="Aucune dette"
-          emptyDescription="Toutes les factures sont réglées pour les filtres sélectionnés."
-        />
       </Card>
 
-      <PaymentModal
-        open={Boolean(paymentTarget)}
-        onClose={() => setPaymentTarget(null)}
-        onSaved={() => setPaymentTarget(null)}
-        studentId={paymentTarget?.studentId}
-        invoiceId={paymentTarget?.invoiceId}
-      />
+      <Card>
+        <CardBody className="p-0">
+          <DataTable
+            columns={columns}
+            data={rows}
+            rowKey={(row) => row.invoice.id}
+            loading={loading}
+            emptyTitle="Aucune dette"
+            emptyDescription="Toutes les factures échues sont réglées."
+          />
+        </CardBody>
+      </Card>
+
+      <Card className="mt-4">
+        <CardHeader title="Historique des relances" subtitle="Chaque relance est horodatée et conservée." />
+        <CardBody className="p-0">
+          <DataTable
+            columns={[
+              { key: 'date', header: 'Date', render: (row) => formatDateTime(row.date) },
+              { key: 'channel', header: 'Canal', render: (row) => REMINDER_CHANNEL_LABELS[row.channel] },
+              {
+                key: 'message',
+                header: 'Message',
+                render: (row) => <p className="max-w-xl whitespace-pre-line text-2xs text-slate-600">{row.message}</p>,
+              },
+              { key: 'sentBy', header: 'Émis par', render: (row) => row.sentBy },
+            ]}
+            data={data?.reminders ?? []}
+            rowKey={(row) => row.id}
+            compact
+            emptyTitle="Aucune relance"
+          />
+        </CardBody>
+      </Card>
+
+      <Modal
+        open={Boolean(reminding)}
+        onClose={() => setReminding(null)}
+        title="Relancer le responsable"
+        description={reminding ? `${reminding.studentName} — solde ${formatCurrency(reminding.balance)}` : undefined}
+        footer={
+          <>
+            <Button variant="ghost" onClick={() => setReminding(null)}>
+              Annuler
+            </Button>
+            <Button icon={<Bell size={14} />} loading={saving} onClick={() => void sendReminder()}>
+              Enregistrer la relance
+            </Button>
+          </>
+        }
+      >
+        <div className="space-y-3">
+          <Select label="Canal" value={channel} onChange={(event) => setChannel(event.target.value as Channel)}>
+            {Object.entries(REMINDER_CHANNEL_LABELS).map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
+          </Select>
+          <Input label="Date" type="date" value={todayIso()} disabled />
+          <Textarea label="Message" required value={message} onChange={(event) => setMessage(event.target.value)} rows={6} />
+        </div>
+      </Modal>
+
+      {payment ? (
+        <PaymentModal
+          open
+          onClose={() => setPayment(null)}
+          onSaved={() => setPayment(null)}
+          studentId={payment.studentId}
+          invoiceIds={[payment.invoiceId]}
+        />
+      ) : null}
     </>
   );
 }

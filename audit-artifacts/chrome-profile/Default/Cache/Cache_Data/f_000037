@@ -1,0 +1,179 @@
+import { createHotContext as __vite__createHotContext } from "/@vite/client";import.meta.hot = __vite__createHotContext("/src/modules/students/ReEnrollModal.tsx");import __vite__cjsImport0_react_jsxDevRuntime from "/node_modules/.vite/deps/react_jsx-dev-runtime.js?v=8652378c"; const Fragment = __vite__cjsImport0_react_jsxDevRuntime["Fragment"]; const jsxDEV = __vite__cjsImport0_react_jsxDevRuntime["jsxDEV"];
+import * as RefreshRuntime from "/@react-refresh";
+const inWebWorker = typeof WorkerGlobalScope !== "undefined" && self instanceof WorkerGlobalScope;
+let prevRefreshReg;
+let prevRefreshSig;
+if (import.meta.hot && !inWebWorker) {
+  if (!window.$RefreshReg$) {
+    throw new Error(
+      "@vitejs/plugin-react can't detect preamble. Something is wrong."
+    );
+  }
+  prevRefreshReg = window.$RefreshReg$;
+  prevRefreshSig = window.$RefreshSig$;
+  window.$RefreshReg$ = RefreshRuntime.getRefreshReg("D:/Gestion/frontend/src/modules/students/ReEnrollModal.tsx");
+  window.$RefreshSig$ = RefreshRuntime.createSignatureFunctionForTransform;
+}
+var _s = $RefreshSig$();
+import __vite__cjsImport3_react from "/node_modules/.vite/deps/react.js?v=8652378c"; const useEffect = __vite__cjsImport3_react["useEffect"]; const useState = __vite__cjsImport3_react["useState"];
+import { CalendarPlus } from "/node_modules/.vite/deps/lucide-react.js?v=8652378c";
+import { Modal } from "/src/components/ui/Modal.tsx";
+import { Button } from "/src/components/ui/Button.tsx";
+import { Select } from "/src/components/ui/Input.tsx";
+import { useToast } from "/src/hooks/useToast.tsx";
+import { reEnrollStudent } from "/src/services/students.service.ts";
+export function ReEnrollModal({ open, onClose, onSaved, student, years, classes }) {
+  _s();
+  const toast = useToast();
+  const [academicYearId, setAcademicYearId] = useState("");
+  const [classId, setClassId] = useState("");
+  const [saving, setSaving] = useState(false);
+  useEffect(() => {
+    if (!open) return;
+    setAcademicYearId(years.find((year) => year.isActive)?.id ?? years[0]?.id ?? "");
+    setClassId(student.classId ?? "");
+  }, [open, years, student.classId]);
+  const submit = async () => {
+    if (!academicYearId) {
+      toast.error("Sélectionnez l’année de réinscription.");
+      return;
+    }
+    setSaving(true);
+    try {
+      const result = await reEnrollStudent(student.id, {
+        academicYearId,
+        classId: classId || null
+      });
+      toast.success(
+        `Réinscription enregistrée. ${result.invoices} facture(s) générée(s), ${result.fees} tarif(s) appliqué(s).`
+      );
+      onSaved();
+      onClose();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Réinscription impossible.");
+    } finally {
+      setSaving(false);
+    }
+  };
+  return /* @__PURE__ */ jsxDEV(
+    Modal,
+    {
+      open,
+      onClose,
+      title: "Réinscrire l’élève",
+      description: "La réinscription applique automatiquement les tarifs de la nouvelle année et génère les factures correspondantes.",
+      footer: /* @__PURE__ */ jsxDEV(Fragment, { children: [
+        /* @__PURE__ */ jsxDEV(Button, { variant: "ghost", onClick: onClose, children: "Annuler" }, void 0, false, {
+          fileName: "D:/Gestion/frontend/src/modules/students/ReEnrollModal.tsx",
+          lineNumber: 81,
+          columnNumber: 11
+        }, this),
+        /* @__PURE__ */ jsxDEV(Button, { icon: /* @__PURE__ */ jsxDEV(CalendarPlus, { size: 15 }, void 0, false, {
+          fileName: "D:/Gestion/frontend/src/modules/students/ReEnrollModal.tsx",
+          lineNumber: 84,
+          columnNumber: 25
+        }, this), loading: saving, onClick: () => void submit(), children: "Réinscrire" }, void 0, false, {
+          fileName: "D:/Gestion/frontend/src/modules/students/ReEnrollModal.tsx",
+          lineNumber: 84,
+          columnNumber: 11
+        }, this)
+      ] }, void 0, true, {
+        fileName: "D:/Gestion/frontend/src/modules/students/ReEnrollModal.tsx",
+        lineNumber: 80,
+        columnNumber: 7
+      }, this),
+      children: [
+        /* @__PURE__ */ jsxDEV("div", { className: "grid gap-4 sm:grid-cols-2", children: [
+          /* @__PURE__ */ jsxDEV(
+            Select,
+            {
+              label: "Année scolaire",
+              required: true,
+              value: academicYearId,
+              onChange: (event) => setAcademicYearId(event.target.value),
+              children: [
+                /* @__PURE__ */ jsxDEV("option", { value: "", children: "Sélectionner" }, void 0, false, {
+                  fileName: "D:/Gestion/frontend/src/modules/students/ReEnrollModal.tsx",
+                  lineNumber: 97,
+                  columnNumber: 11
+                }, this),
+                years.map(
+                  (year) => /* @__PURE__ */ jsxDEV("option", { value: year.id, children: year.name }, year.id, false, {
+                    fileName: "D:/Gestion/frontend/src/modules/students/ReEnrollModal.tsx",
+                    lineNumber: 99,
+                    columnNumber: 11
+                  }, this)
+                )
+              ]
+            },
+            void 0,
+            true,
+            {
+              fileName: "D:/Gestion/frontend/src/modules/students/ReEnrollModal.tsx",
+              lineNumber: 91,
+              columnNumber: 9
+            },
+            this
+          ),
+          /* @__PURE__ */ jsxDEV(Select, { label: "Classe", value: classId, onChange: (event) => setClassId(event.target.value), children: [
+            /* @__PURE__ */ jsxDEV("option", { value: "", children: "Conserver / non affecté" }, void 0, false, {
+              fileName: "D:/Gestion/frontend/src/modules/students/ReEnrollModal.tsx",
+              lineNumber: 105,
+              columnNumber: 11
+            }, this),
+            classes.map(
+              (schoolClass) => /* @__PURE__ */ jsxDEV("option", { value: schoolClass.id, children: schoolClass.name }, schoolClass.id, false, {
+                fileName: "D:/Gestion/frontend/src/modules/students/ReEnrollModal.tsx",
+                lineNumber: 107,
+                columnNumber: 11
+              }, this)
+            )
+          ] }, void 0, true, {
+            fileName: "D:/Gestion/frontend/src/modules/students/ReEnrollModal.tsx",
+            lineNumber: 104,
+            columnNumber: 9
+          }, this)
+        ] }, void 0, true, {
+          fileName: "D:/Gestion/frontend/src/modules/students/ReEnrollModal.tsx",
+          lineNumber: 90,
+          columnNumber: 7
+        }, this),
+        /* @__PURE__ */ jsxDEV("p", { className: "mt-3 rounded-md bg-emerald-50 p-2.5 text-2xs leading-relaxed text-emerald-800", children: "La réinscription est idempotente : les factures déjà générées pour cette année ne seront pas dupliquées." }, void 0, false, {
+          fileName: "D:/Gestion/frontend/src/modules/students/ReEnrollModal.tsx",
+          lineNumber: 113,
+          columnNumber: 7
+        }, this)
+      ]
+    },
+    void 0,
+    true,
+    {
+      fileName: "D:/Gestion/frontend/src/modules/students/ReEnrollModal.tsx",
+      lineNumber: 74,
+      columnNumber: 5
+    },
+    this
+  );
+}
+_s(ReEnrollModal, "WwgNjQQ1wpidYR9MkyRnPvoYbdg=", false, function() {
+  return [useToast];
+});
+_c = ReEnrollModal;
+var _c;
+$RefreshReg$(_c, "ReEnrollModal");
+if (import.meta.hot && !inWebWorker) {
+  window.$RefreshReg$ = prevRefreshReg;
+  window.$RefreshSig$ = prevRefreshSig;
+}
+if (import.meta.hot && !inWebWorker) {
+  RefreshRuntime.__hmr_import(import.meta.url).then((currentExports) => {
+    RefreshRuntime.registerExportsForReactRefresh("D:/Gestion/frontend/src/modules/students/ReEnrollModal.tsx", currentExports);
+    import.meta.hot.accept((nextExports) => {
+      if (!nextExports) return;
+      const invalidateMessage = RefreshRuntime.validateRefreshBoundaryAndEnqueueUpdate("D:/Gestion/frontend/src/modules/students/ReEnrollModal.tsx", currentExports, nextExports);
+      if (invalidateMessage) import.meta.hot.invalidate(invalidateMessage);
+    });
+  });
+}
+
+//# sourceMappingURL=data:application/json;base64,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O0FBQUE7QUFBQTtBQUFBO0FBQUE7QUFBQTtBQUFBLFVBWUE7QUFBQSxVQUNBLHVCQUFDLFVBQU8sT0FBTSxVQUFTLE9BQU9QLFNBQVMsVUFBVSxDQUFDZ0IsVUFBVWYsV0FBV2UsTUFBTUMsT0FBT0MsS0FBSyxHQUN2RjtBQUFBLG1DQUFDLFlBQU8sT0FBTSxJQUFHLHVDQUFqQjtBQUFBO0FBQUE7QUFBQTtBQUFBLG1CQUF3QztBQUFBLFlBQ3ZDdkIsUUFBUXdCO0FBQUFBLGNBQUksQ0FBQ0UsZ0JBQ1osdUJBQUMsWUFBNEIsT0FBT0EsWUFBWWQsSUFDN0NjLHNCQUFZRCxRQURGQyxZQUFZZCxJQUF6QjtBQUFBO0FBQUE7QUFBQTtBQUFBLHFCQUVBO0FBQUEsWUFDRDtBQUFBLGVBTkg7QUFBQTtBQUFBO0FBQUE7QUFBQSxpQkFPQTtBQUFBLGFBckJGO0FBQUE7QUFBQTtBQUFBO0FBQUEsZUFzQkE7QUFBQSxRQUNBLHVCQUFDLE9BQUUsV0FBVSxpRkFBK0Usd0hBQTVGO0FBQUE7QUFBQTtBQUFBO0FBQUEsZUFHQTtBQUFBO0FBQUE7QUFBQSxJQTFDRjtBQUFBO0FBQUE7QUFBQTtBQUFBO0FBQUE7QUFBQTtBQUFBO0FBQUEsRUEyQ0E7QUFFSjtBQUFDWCxHQWpGZVAsZUFBYTtBQUFBLFVBQ2JGLFFBQVE7QUFBQTtBQUFBLEtBRFJFO0FBQWEsSUFBQWlDO0FBQUEsYUFBQUEsSUFBQSIsIm5hbWVzIjpbInVzZUVmZmVjdCIsInVzZVN0YXRlIiwiQ2FsZW5kYXJQbHVzIiwiTW9kYWwiLCJCdXR0b24iLCJTZWxlY3QiLCJ1c2VUb2FzdCIsInJlRW5yb2xsU3R1ZGVudCIsIlJlRW5yb2xsTW9kYWwiLCJvcGVuIiwib25DbG9zZSIsIm9uU2F2ZWQiLCJzdHVkZW50IiwieWVhcnMiLCJjbGFzc2VzIiwiX3MiLCJ0b2FzdCIsImFjYWRlbWljWWVhcklkIiwic2V0QWNhZGVtaWNZZWFySWQiLCJjbGFzc0lkIiwic2V0Q2xhc3NJZCIsInNhdmluZyIsInNldFNhdmluZyIsImZpbmQiLCJ5ZWFyIiwiaXNBY3RpdmUiLCJpZCIsInN1Ym1pdCIsImVycm9yIiwicmVzdWx0Iiwic3VjY2VzcyIsImludm9pY2VzIiwiZmVlcyIsIkVycm9yIiwibWVzc2FnZSIsImV2ZW50IiwidGFyZ2V0IiwidmFsdWUiLCJtYXAiLCJuYW1lIiwic2Nob29sQ2xhc3MiLCJfYyJdLCJpZ25vcmVMaXN0IjpbXSwic291cmNlcyI6WyJSZUVucm9sbE1vZGFsLnRzeCJdLCJzb3VyY2VzQ29udGVudCI6WyJpbXBvcnQgeyB1c2VFZmZlY3QsIHVzZVN0YXRlIH0gZnJvbSAncmVhY3QnO1xuaW1wb3J0IHsgQ2FsZW5kYXJQbHVzIH0gZnJvbSAnbHVjaWRlLXJlYWN0JztcbmltcG9ydCB0eXBlIHsgQWNhZGVtaWNZZWFyLCBTY2hvb2xDbGFzcywgU3R1ZGVudCB9IGZyb20gJ0AvdHlwZXMnO1xuaW1wb3J0IHsgTW9kYWwgfSBmcm9tICdAL2NvbXBvbmVudHMvdWkvTW9kYWwnO1xuaW1wb3J0IHsgQnV0dG9uIH0gZnJvbSAnQC9jb21wb25lbnRzL3VpL0J1dHRvbic7XG5pbXBvcnQgeyBTZWxlY3QgfSBmcm9tICdAL2NvbXBvbmVudHMvdWkvSW5wdXQnO1xuaW1wb3J0IHsgdXNlVG9hc3QgfSBmcm9tICdAL2hvb2tzL3VzZVRvYXN0JztcbmltcG9ydCB7IHJlRW5yb2xsU3R1ZGVudCB9IGZyb20gJ0Avc2VydmljZXMvc3R1ZGVudHMuc2VydmljZSc7XG5cbmludGVyZmFjZSBSZUVucm9sbE1vZGFsUHJvcHMge1xuICBvcGVuOiBib29sZWFuO1xuICBvbkNsb3NlOiAoKSA9PiB2b2lkO1xuICBvblNhdmVkOiAoKSA9PiB2b2lkO1xuICBzdHVkZW50OiBTdHVkZW50O1xuICB5ZWFyczogQWNhZGVtaWNZZWFyW107XG4gIGNsYXNzZXM6IFNjaG9vbENsYXNzW107XG59XG5cbmV4cG9ydCBmdW5jdGlvbiBSZUVucm9sbE1vZGFsKHsgb3Blbiwgb25DbG9zZSwgb25TYXZlZCwgc3R1ZGVudCwgeWVhcnMsIGNsYXNzZXMgfTogUmVFbnJvbGxNb2RhbFByb3BzKSB7XG4gIGNvbnN0IHRvYXN0ID0gdXNlVG9hc3QoKTtcbiAgY29uc3QgW2FjYWRlbWljWWVhcklkLCBzZXRBY2FkZW1pY1llYXJJZF0gPSB1c2VTdGF0ZSgnJyk7XG4gIGNvbnN0IFtjbGFzc0lkLCBzZXRDbGFzc0lkXSA9IHVzZVN0YXRlKCcnKTtcbiAgY29uc3QgW3NhdmluZywgc2V0U2F2aW5nXSA9IHVzZVN0YXRlKGZhbHNlKTtcblxuICB1c2VFZmZlY3QoKCkgPT4ge1xuICAgIGlmICghb3BlbikgcmV0dXJuO1xuICAgIHNldEFjYWRlbWljWWVhcklkKHllYXJzLmZpbmQoKHllYXIpID0+IHllYXIuaXNBY3RpdmUpPy5pZCA/PyB5ZWFyc1swXT8uaWQgPz8gJycpO1xuICAgIHNldENsYXNzSWQoc3R1ZGVudC5jbGFzc0lkID8/ICcnKTtcbiAgfSwgW29wZW4sIHllYXJzLCBzdHVkZW50LmNsYXNzSWRdKTtcblxuICBjb25zdCBzdWJtaXQgPSBhc3luYyAoKSA9PiB7XG4gICAgaWYgKCFhY2FkZW1pY1llYXJJZCkge1xuICAgICAgdG9hc3QuZXJyb3IoJ1PDqWxlY3Rpb25uZXogbOKAmWFubsOpZSBkZSByw6lpbnNjcmlwdGlvbi4nKTtcbiAgICAgIHJldHVybjtcbiAgICB9XG4gICAgc2V0U2F2aW5nKHRydWUpO1xuICAgIHRyeSB7XG4gICAgICBjb25zdCByZXN1bHQgPSBhd2FpdCByZUVucm9sbFN0dWRlbnQoc3R1ZGVudC5pZCwge1xuICAgICAgICBhY2FkZW1pY1llYXJJZCxcbiAgICAgICAgY2xhc3NJZDogY2xhc3NJZCB8fCBudWxsLFxuICAgICAgfSk7XG4gICAgICB0b2FzdC5zdWNjZXNzKFxuICAgICAgICBgUsOpaW5zY3JpcHRpb24gZW5yZWdpc3Ryw6llLiAke3Jlc3VsdC5pbnZvaWNlc30gZmFjdHVyZShzKSBnw6luw6lyw6llKHMpLCAke3Jlc3VsdC5mZWVzfSB0YXJpZihzKSBhcHBsaXF1w6kocykuYCxcbiAgICAgICk7XG4gICAgICBvblNhdmVkKCk7XG4gICAgICBvbkNsb3NlKCk7XG4gICAgfSBjYXRjaCAoZXJyb3IpIHtcbiAgICAgIHRvYXN0LmVycm9yKGVycm9yIGluc3RhbmNlb2YgRXJyb3IgPyBlcnJvci5tZXNzYWdlIDogJ1LDqWluc2NyaXB0aW9uIGltcG9zc2libGUuJyk7XG4gICAgfSBmaW5hbGx5IHtcbiAgICAgIHNldFNhdmluZyhmYWxzZSk7XG4gICAgfVxuICB9O1xuXG4gIHJldHVybiAoXG4gICAgPE1vZGFsXG4gICAgICBvcGVuPXtvcGVufVxuICAgICAgb25DbG9zZT17b25DbG9zZX1cbiAgICAgIHRpdGxlPVwiUsOpaW5zY3JpcmUgbOKAmcOpbMOodmVcIlxuICAgICAgZGVzY3JpcHRpb249XCJMYSByw6lpbnNjcmlwdGlvbiBhcHBsaXF1ZSBhdXRvbWF0aXF1ZW1lbnQgbGVzIHRhcmlmcyBkZSBsYSBub3V2ZWxsZSBhbm7DqWUgZXQgZ8OpbsOocmUgbGVzIGZhY3R1cmVzIGNvcnJlc3BvbmRhbnRlcy5cIlxuICAgICAgZm9vdGVyPXtcbiAgICAgICAgPD5cbiAgICAgICAgICA8QnV0dG9uIHZhcmlhbnQ9XCJnaG9zdFwiIG9uQ2xpY2s9e29uQ2xvc2V9PlxuICAgICAgICAgICAgQW5udWxlclxuICAgICAgICAgIDwvQnV0dG9uPlxuICAgICAgICAgIDxCdXR0b24gaWNvbj17PENhbGVuZGFyUGx1cyBzaXplPXsxNX0gLz59IGxvYWRpbmc9e3NhdmluZ30gb25DbGljaz17KCkgPT4gdm9pZCBzdWJtaXQoKX0+XG4gICAgICAgICAgICBSw6lpbnNjcmlyZVxuICAgICAgICAgIDwvQnV0dG9uPlxuICAgICAgICA8Lz5cbiAgICAgIH1cbiAgICA+XG4gICAgICA8ZGl2IGNsYXNzTmFtZT1cImdyaWQgZ2FwLTQgc206Z3JpZC1jb2xzLTJcIj5cbiAgICAgICAgPFNlbGVjdFxuICAgICAgICAgIGxhYmVsPVwiQW5uw6llIHNjb2xhaXJlXCJcbiAgICAgICAgICByZXF1aXJlZFxuICAgICAgICAgIHZhbHVlPXthY2FkZW1pY1llYXJJZH1cbiAgICAgICAgICBvbkNoYW5nZT17KGV2ZW50KSA9PiBzZXRBY2FkZW1pY1llYXJJZChldmVudC50YXJnZXQudmFsdWUpfVxuICAgICAgICA+XG4gICAgICAgICAgPG9wdGlvbiB2YWx1ZT1cIlwiPlPDqWxlY3Rpb25uZXI8L29wdGlvbj5cbiAgICAgICAgICB7eWVhcnMubWFwKCh5ZWFyKSA9PiAoXG4gICAgICAgICAgICA8b3B0aW9uIGtleT17eWVhci5pZH0gdmFsdWU9e3llYXIuaWR9PlxuICAgICAgICAgICAgICB7eWVhci5uYW1lfVxuICAgICAgICAgICAgPC9vcHRpb24+XG4gICAgICAgICAgKSl9XG4gICAgICAgIDwvU2VsZWN0PlxuICAgICAgICA8U2VsZWN0IGxhYmVsPVwiQ2xhc3NlXCIgdmFsdWU9e2NsYXNzSWR9IG9uQ2hhbmdlPXsoZXZlbnQpID0+IHNldENsYXNzSWQoZXZlbnQudGFyZ2V0LnZhbHVlKX0+XG4gICAgICAgICAgPG9wdGlvbiB2YWx1ZT1cIlwiPkNvbnNlcnZlciAvIG5vbiBhZmZlY3TDqTwvb3B0aW9uPlxuICAgICAgICAgIHtjbGFzc2VzLm1hcCgoc2Nob29sQ2xhc3MpID0+IChcbiAgICAgICAgICAgIDxvcHRpb24ga2V5PXtzY2hvb2xDbGFzcy5pZH0gdmFsdWU9e3NjaG9vbENsYXNzLmlkfT5cbiAgICAgICAgICAgICAge3NjaG9vbENsYXNzLm5hbWV9XG4gICAgICAgICAgICA8L29wdGlvbj5cbiAgICAgICAgICApKX1cbiAgICAgICAgPC9TZWxlY3Q+XG4gICAgICA8L2Rpdj5cbiAgICAgIDxwIGNsYXNzTmFtZT1cIm10LTMgcm91bmRlZC1tZCBiZy1lbWVyYWxkLTUwIHAtMi41IHRleHQtMnhzIGxlYWRpbmctcmVsYXhlZCB0ZXh0LWVtZXJhbGQtODAwXCI+XG4gICAgICAgIExhIHLDqWluc2NyaXB0aW9uIGVzdCBpZGVtcG90ZW50ZSA6IGxlcyBmYWN0dXJlcyBkw6lqw6AgZ8OpbsOpcsOpZXMgcG91ciBjZXR0ZSBhbm7DqWUgbmUgc2Vyb250IHBhc1xuICAgICAgICBkdXBsaXF1w6llcy5cbiAgICAgIDwvcD5cbiAgICA8L01vZGFsPlxuICApO1xufVxuIl0sImZpbGUiOiJEOi9HZXN0aW9uL2Zyb250ZW5kL3NyYy9tb2R1bGVzL3N0dWRlbnRzL1JlRW5yb2xsTW9kYWwudHN4In0=

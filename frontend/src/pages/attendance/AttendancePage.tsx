@@ -275,9 +275,9 @@ export function AttendancePage() {
   return (
     <>
       <PageHeader
-        eyebrow="Vie scolaire"
+        eyebrow="Scolarité · vie scolaire"
         title="Présences"
-        subtitle="Faites l’appel quotidien par classe et suivez l’assiduité des élèves."
+        subtitle="1. Choisissez la classe. 2. Vérifiez la date. 3. Indiquez le statut de chaque élève, puis enregistrez."
         actions={
           <>
             {tab === 'historique' ? (
@@ -318,11 +318,11 @@ export function AttendancePage() {
           <Card>
             <CardBody className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               <label className="space-y-1.5">
-                <span className="block text-xs font-medium text-slate-600">Classe</span>
+                <span className="block text-xs font-medium text-slate-600">1. Classe à appeler</span>
                 <select
                   value={classId}
                   onChange={(event) => setClassId(event.target.value)}
-                  className="h-9 w-full rounded-md border border-line bg-white px-3 text-[13px] text-slate-600 focus:border-royal-400 focus:outline-none focus:ring-2 focus:ring-royal-100"
+                  className="h-10 w-full rounded-lg border border-line bg-white px-3 text-sm text-slate-600 focus:border-royal-400 focus:outline-none focus:ring-4 focus:ring-royal-100"
                 >
                   {classes.length === 0 ? <option value="">Aucune classe</option> : null}
                   {classes.map((schoolClass) => (
@@ -333,19 +333,19 @@ export function AttendancePage() {
                 </select>
               </label>
               <label className="space-y-1.5">
-                <span className="block text-xs font-medium text-slate-600">Date de l’appel</span>
+                <span className="block text-xs font-medium text-slate-600">2. Date de l’appel</span>
                 <input
                   type="date"
                   value={date}
                   max={todayIso()}
                   onChange={(event) => setDate(event.target.value)}
-                  className="h-9 w-full rounded-md border border-line bg-white px-3 text-[13px] text-slate-600 focus:border-royal-400 focus:outline-none focus:ring-2 focus:ring-royal-100"
+                  className="h-10 w-full rounded-lg border border-line bg-white px-3 text-sm text-slate-600 focus:border-royal-400 focus:outline-none focus:ring-4 focus:ring-royal-100"
                 />
               </label>
               <div className="flex items-end">
-                <div className="w-full rounded-lg bg-slate-50 px-3 py-2">
-                  <p className="text-2xs font-semibold uppercase tracking-[0.06em] text-muted">Taux de présence</p>
-                  <p className="text-lg font-semibold text-navy-900">{attendancePercent} %</p>
+                <div className="w-full rounded-xl border border-line bg-slate-50/80 px-3.5 py-2.5">
+                  <p className="text-2xs font-semibold uppercase tracking-[0.06em] text-muted">3. Taux de présence</p>
+                  <p className="text-xl font-semibold text-navy-900">{attendancePercent} %</p>
                 </div>
               </div>
             </CardBody>
@@ -404,8 +404,8 @@ export function AttendancePage() {
                               }
                               className={
                                 active
-                                  ? `rounded-full border px-2.5 py-1 text-[11px] font-semibold transition ${STATUS_BUTTON_CLASSES[status]}`
-                                  : 'rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-500 transition hover:border-slate-300 disabled:cursor-not-allowed disabled:opacity-60'
+                                  ? `min-w-[74px] rounded-full border px-3 py-2 text-xs font-semibold transition ${STATUS_BUTTON_CLASSES[status]}`
+                                  : 'min-w-[74px] rounded-full border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-500 transition hover:border-slate-300 disabled:cursor-not-allowed disabled:opacity-60'
                               }
                             >
                               {ATTENDANCE_LABELS[status]}
@@ -452,7 +452,7 @@ export function AttendancePage() {
                 value={historyClass}
                 onChange={(event) => setHistoryClass(event.target.value)}
                 aria-label="Filtrer par classe"
-                className="h-9 rounded-md border border-line bg-white px-3 text-[13px] text-slate-600 focus:border-royal-400 focus:outline-none focus:ring-2 focus:ring-royal-100"
+                className="h-10 rounded-lg border border-line bg-white px-3 text-sm text-slate-600 focus:border-royal-400 focus:outline-none focus:ring-4 focus:ring-royal-100"
               >
                 <option value="">Toutes les classes</option>
                 {classes.map((schoolClass) => (
@@ -465,7 +465,7 @@ export function AttendancePage() {
                 value={historyStatus}
                 onChange={(event) => setHistoryStatus(event.target.value as AttendanceStatus | '')}
                 aria-label="Filtrer par statut"
-                className="h-9 rounded-md border border-line bg-white px-3 text-[13px] text-slate-600 focus:border-royal-400 focus:outline-none focus:ring-2 focus:ring-royal-100"
+                className="h-10 rounded-lg border border-line bg-white px-3 text-sm text-slate-600 focus:border-royal-400 focus:outline-none focus:ring-4 focus:ring-royal-100"
               >
                 <option value="">Tous les statuts</option>
                 {STATUS_OPTIONS.map((status) => (
@@ -479,14 +479,14 @@ export function AttendancePage() {
                 value={from}
                 onChange={(event) => setFrom(event.target.value)}
                 aria-label="Date de début"
-                className="h-9 rounded-md border border-line bg-white px-3 text-[13px] text-slate-600 focus:border-royal-400 focus:outline-none focus:ring-2 focus:ring-royal-100"
+                className="h-10 rounded-lg border border-line bg-white px-3 text-sm text-slate-600 focus:border-royal-400 focus:outline-none focus:ring-4 focus:ring-royal-100"
               />
               <input
                 type="date"
                 value={to}
                 onChange={(event) => setTo(event.target.value)}
                 aria-label="Date de fin"
-                className="h-9 rounded-md border border-line bg-white px-3 text-[13px] text-slate-600 focus:border-royal-400 focus:outline-none focus:ring-2 focus:ring-royal-100"
+                className="h-10 rounded-lg border border-line bg-white px-3 text-sm text-slate-600 focus:border-royal-400 focus:outline-none focus:ring-4 focus:ring-royal-100"
               />
             </CardBody>
             <DataTable

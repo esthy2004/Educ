@@ -1,53 +1,68 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Download, Plus, Receipt, RefreshCw, Trash2, TrendingUp, Wallet } from 'lucide-react';
-import type { PaymentMethod, SchoolClass } from '@/types';
+import { Ban, CalendarDays, CheckCircle2, Download, Printer, Wallet } from 'lucide-react';
+import type { AcademicYear, PaymentMethod } from '@/types';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { Card, CardBody } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
-import { Input } from '@/components/ui/Input';
+import { Select, Input } from '@/components/ui/Input';
 import { SearchInput } from '@/components/ui/SearchInput';
 import { StatCard } from '@/components/ui/StatCard';
 import { DataTable, type Column } from '@/components/ui/DataTable';
 import { useAuth } from '@/hooks/useAuth';
-import { useConfirm } from '@/hooks/useConfirm';
 import { useDataVersion } from '@/hooks/useDataVersion';
+import { useSchoolSettings } from '@/hooks/useSchoolSettings';
 import { useToast } from '@/hooks/useToast';
 import { academicsService } from '@/services/academics.service';
-import { paymentsService, type PaymentRow } from '@/services/finance.service';
-import { PaymentModal } from '@/modules/finance/PaymentModal';
+import { paymentsService, type PaymentRowModel } from '@/services/finance.service';
 import { PAYMENT_METHOD_LABELS } from '@/config/labels';
+import { buildReceiptHtml, openPrintWindow } from '@/utils/finance-docs';
 import { exportToExcel } from '@/utils/excel';
-import { formatCurrency, formatDate, normalize, todayIso } from '@/utils/format';
+import { formatCurrency, formatDate, formatNumber } from '@/utils/format';
+import { PaymentModal } from '@/modules/finance/PaymentModal';
+import { CancelReasonModal } from '@/modules/finance/CancelReasonModal';
 
-const METHODS: PaymentMethod[] = ['espece', 'mobile', 'virement', 'cheque'];
+const METHOD_OPTIONS = Object.entries(PAYMENT_METHOD_LABELS) as Array<[PaymentMethod, string]>;
 
 export function PaymentsPage() {
   const { can } = useAuth();
   const version = useDataVersion();
   const toast = useToast();
-  const confirm = useConfirm();
-
-  const [rows, setRows] = useState<PaymentRow[]>([]);
-  const [classes, setClasses] = useState<SchoolClass[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [search, setSearch] = useState('');
-  const [classFilter, setClassFilter] = useState('');
-  const [methodFilter, setMethodFilter] = useState<PaymentMethod | ''>('');
-  const [from, setFrom] = useState('');
-  const [to, setTo] = useState('');
-  const [modalOpen, setModalOpen] = useState(false);
-
+  const settings = useSchoolSettings();
   const canManage = can('finance.manage');
+
+  const [rows, setRows] = useState<PaymentRowModel[]>([]);
+  const [years, setYears] = useState<AcademicYear[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [filters, setFilters] = useState({ search: '', method: '', from: '', to: '' });
+  const [paymentOpen, setPaymentOpen] = useState(false);
+  const [cancelling, setCancelling] = useState<PaymentRowModel | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    academicsService.listYears().then((list) => {
+      if (active) setYears(list);
+    }).catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [version]);
 
   useEffect(() => {
     let active = true;
     setLoading(true);
-    Promise.all([paymentsService.list(), academicsService.listClasses()])
-      .then(([payments, classList]) => {
-        if (!active) return;
-        setRows(payments);
-        setClasses(classList);
+    paymentsService
+      .list({
+        search: filters.search || undefined,
+        method: filters.method || undefined,
+        from: filters.from || undefined,
+        to: filters.to || undefined,
+      })
+      .then((list) => {
+        if (active) setRows(list);
+      })
+      .catch((error) => {
+        if (active) toast.error(error instanceof Error ? error.message : 'Chargement impossible.');
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -55,223 +70,198 @@ export function PaymentsPage() {
     return () => {
       active = false;
     };
-  }, [version]);
+  }, [filters, version]);
 
-  const filtered = useMemo(
-    () =>
-      rows.filter((row) => {
-        if (methodFilter && row.method !== methodFilter) return false;
-        if (classFilter && row.className !== classes.find((item) => item.id === classFilter)?.name) return false;
-        if (from && row.date < from) return false;
-        if (to && row.date > to) return false;
-        if (search) {
-          const haystack = normalize(`${row.studentName} ${row.matricule} ${row.receiptNumber} ${row.invoiceLabel}`);
-          if (!haystack.includes(normalize(search))) return false;
-        }
-        return true;
-      }),
-    [rows, methodFilter, classFilter, from, to, search, classes],
-  );
+  const totals = useMemo(() => {
+    const valid = rows.filter((row) => row.status !== 'annule');
+    return {
+      count: valid.length,
+      amount: valid.reduce((sum, row) => sum + row.amount, 0),
+      today: valid
+        .filter((row) => new Date(row.date).toDateString() === new Date().toDateString())
+        .reduce((sum, row) => sum + row.amount, 0),
+      cancelled: rows.filter((row) => row.status === 'annule').length,
+    };
+  }, [rows]);
 
-  const filteredTotal = filtered.reduce((sum, row) => sum + row.amount, 0);
-  const today = todayIso();
-  const todayTotal = rows.filter((row) => row.date === today).reduce((sum, row) => sum + row.amount, 0);
-  const totalAll = rows.reduce((sum, row) => sum + row.amount, 0);
-
-  const handleDelete = async (row: PaymentRow) => {
-    const confirmed = await confirm({
-      title: 'Annuler ce paiement ?',
-      message: `Le paiement de ${formatCurrency(row.amount)} encaissé pour ${row.studentName} (reçu ${row.receiptNumber}) sera supprimé et la facture redeviendra due.`,
-      confirmLabel: 'Supprimer',
-      danger: true,
-    });
-    if (!confirmed) return;
-    try {
-      await paymentsService.remove(row.id);
-      toast.success('Paiement supprimé.');
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Suppression impossible.');
-    }
-  };
-
-  const handleExport = () => {
-    if (filtered.length === 0) {
-      toast.error('Aucun paiement à exporter.');
+  const printReceipt = (row: PaymentRowModel) => {
+    if (!settings) {
+      toast.error('Paramètres de l’établissement indisponibles.');
       return;
     }
-    exportToExcel(
-      filtered.map((row) => ({
-        Reçu: row.receiptNumber,
-        Élève: row.studentName,
-        Matricule: row.matricule,
-        Classe: row.className,
-        Facture: row.invoiceLabel,
-        Montant: row.amount,
-        'Mode de paiement': PAYMENT_METHOD_LABELS[row.method],
-        Date: formatDate(row.date),
-        Encaissé_par: row.recordedBy,
-        Note: row.note,
-      })),
-      'paiements-eduflow.xlsx',
-      'Paiements',
+    if (row.status === 'annule') {
+      toast.error('Un reçu annulé ne peut pas être réimprimé comme valide.');
+      return;
+    }
+    openPrintWindow(
+      `Reçu ${row.receiptNumber}`,
+      buildReceiptHtml(row, settings, years.find((year) => year.isActive)?.name ?? ''),
     );
-    toast.success(`${filtered.length} paiement(s) exporté(s).`);
   };
 
-  const columns: Array<Column<PaymentRow>> = [
+  const columns: Array<Column<PaymentRowModel>> = [
     {
       key: 'receipt',
       header: 'Reçu',
       render: (row) => (
-        <span className="font-mono text-[11px] font-semibold text-royal-700">{row.receiptNumber}</span>
+        <div>
+          <p className="font-medium text-navy-900">{row.receiptNumber}</p>
+          {row.status === 'annule' ? <Badge tone="danger">Annulé</Badge> : null}
+        </div>
       ),
     },
+    { key: 'date', header: 'Date', render: (row) => formatDate(row.date) },
     {
       key: 'student',
       header: 'Élève',
       render: (row) => (
-        <div className="min-w-0">
-          <p className="truncate font-medium text-slate-800">{row.studentName}</p>
-          <p className="text-[11px] text-slate-400">
+        <div>
+          <p className="font-medium text-navy-900">{row.studentName}</p>
+          <p className="text-2xs text-slate-500">
             {row.matricule} · {row.className}
           </p>
         </div>
       ),
     },
     {
-      key: 'invoice',
-      header: 'Facture',
-      render: (row) => <span className="text-xs text-slate-600">{row.invoiceLabel}</span>,
+      key: 'invoices',
+      header: 'Imputation',
+      render: (row) =>
+        row.allocationsDetailed.length > 0 ? (
+          <div className="space-y-0.5">
+            {row.allocationsDetailed.map((allocation) => (
+              <p key={allocation.invoiceId} className="max-w-[220px] truncate text-2xs text-slate-600">
+                {allocation.label} · {formatCurrency(allocation.amount)}
+              </p>
+            ))}
+          </div>
+        ) : (
+          <span className="text-2xs text-slate-400">{row.invoiceLabel || '—'}</span>
+        ),
     },
+    { key: 'method', header: 'Mode', render: (row) => row.methodLabel },
     {
       key: 'amount',
       header: 'Montant',
       align: 'right',
-      render: (row) => <span className="text-sm font-semibold text-emerald-600">{formatCurrency(row.amount)}</span>,
-    },
-    {
-      key: 'method',
-      header: 'Mode',
-      render: (row) => <Badge tone="neutral">{PAYMENT_METHOD_LABELS[row.method]}</Badge>,
-    },
-    {
-      key: 'date',
-      header: 'Date',
-      render: (row) => <span className="text-xs text-slate-500">{formatDate(row.date)}</span>,
-    },
-    {
-      key: 'recordedBy',
-      header: 'Encaissé par',
-      render: (row) => <span className="text-xs text-slate-500">{row.recordedBy}</span>,
+      render: (row) => (
+        <span className={row.status === 'annule' ? 'text-slate-400 line-through' : 'font-semibold text-navy-900'}>
+          {formatCurrency(row.amount)}
+        </span>
+      ),
     },
     {
       key: 'actions',
       header: '',
       align: 'right',
-      render: (row) =>
-        canManage ? (
-          <button
-            type="button"
-            onClick={() => void handleDelete(row)}
-            className="rounded-md p-1.5 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600"
-            aria-label="Supprimer le paiement"
-            title="Supprimer"
-          >
-            <Trash2 size={15} />
-          </button>
-        ) : null,
+      render: (row) => (
+        <div className="flex items-center justify-end gap-1">
+          <Button variant="ghost" size="icon" title="Imprimer le reçu" onClick={() => printReceipt(row)}>
+            <Printer size={14} />
+          </Button>
+          {canManage && row.status !== 'annule' ? (
+            <Button variant="ghost" size="icon" title="Annuler le paiement" onClick={() => setCancelling(row)}>
+              <Ban size={14} />
+            </Button>
+          ) : null}
+        </div>
+      ),
     },
   ];
 
   return (
     <>
       <PageHeader
-        eyebrow="Finances"
-        title="Paiements"
-        subtitle="Encaissez les versements, générez les reçus et suivez les modes de règlement."
+        title="Paiements et encaissements"
+        subtitle="Chaque paiement est imputé aux factures, conserve un reçu et ne peut jamais être supprimé."
         actions={
           <>
-            <Button variant="outline" icon={<Download size={15} />} onClick={handleExport}>
+            <Button
+              variant="secondary"
+              icon={<Download size={15} />}
+              disabled={rows.length === 0}
+              onClick={() =>
+                exportToExcel(
+                  rows.map((row) => ({
+                    Reçu: row.receiptNumber,
+                    Date: row.date,
+                    Élève: row.studentName,
+                    Matricule: row.matricule,
+                    Classe: row.className,
+                    Imputation: row.allocationsDetailed.map((a) => `${a.label} (${a.amount})`).join(' | '),
+                    Mode: row.methodLabel,
+                    Montant: row.amount,
+                    Statut: row.status,
+                    Motif: row.cancelReason ?? '',
+                  })),
+                  'paiements-eduflow',
+                  'Paiements',
+                )
+              }
+            >
               Exporter
             </Button>
-            {canManage ? (
-              <Button icon={<Plus size={15} />} onClick={() => setModalOpen(true)}>
-                Encaisser un paiement
-              </Button>
-            ) : null}
+            <Button icon={<Wallet size={15} />} onClick={() => setPaymentOpen(true)} disabled={!canManage}>
+              Encaisser un paiement
+            </Button>
           </>
         }
       />
 
-      <div className="mb-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Encaissé aujourd’hui" value={formatCurrency(todayTotal)} icon={<Wallet size={18} />} tone="emerald" />
-        <StatCard label="Total des recettes" value={formatCurrency(totalAll)} icon={<TrendingUp size={18} />} tone="royal" />
-        <StatCard label="Paiements affichés" value={formatCurrency(filteredTotal)} icon={<Receipt size={18} />} tone="teal" />
-        <StatCard label="Nombre de reçus" value={String(filtered.length)} icon={<Receipt size={18} />} tone="violet" />
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <StatCard label="Paiements valides" value={formatNumber(totals.count)} icon={<Wallet size={15} />} />
+        <StatCard label="Total encaissé" value={formatCurrency(totals.amount)} icon={<CheckCircle2 size={15} />} tone="emerald" />
+        <StatCard label="Encaissé aujourd’hui" value={formatCurrency(totals.today)} icon={<CalendarDays size={15} />} tone="teal" />
+        <StatCard label="Paiements annulés" value={formatNumber(totals.cancelled)} icon={<Ban size={15} />} tone="rose" hint="Conservés pour audit" />
       </div>
 
-      <Card>
-        <CardBody className="grid gap-2.5 border-b border-slate-100 sm:grid-cols-2 lg:grid-cols-6">
-          <SearchInput value={search} onChange={setSearch} placeholder="Élève, reçu, facture…" className="lg:col-span-2" />
-          <select
-            value={classFilter}
-            onChange={(event) => setClassFilter(event.target.value)}
-            aria-label="Filtrer par classe"
-            className="h-9 rounded-md border border-line bg-white px-3 text-[13px] text-slate-600 focus:border-royal-400 focus:outline-none focus:ring-2 focus:ring-royal-100"
-          >
-            <option value="">Toutes les classes</option>
-            {classes.map((schoolClass) => (
-              <option key={schoolClass.id} value={schoolClass.id}>
-                {schoolClass.name}
-              </option>
-            ))}
-          </select>
-          <select
-            value={methodFilter}
-            onChange={(event) => setMethodFilter(event.target.value as PaymentMethod | '')}
-            aria-label="Filtrer par mode de paiement"
-            className="h-9 rounded-md border border-line bg-white px-3 text-[13px] text-slate-600 focus:border-royal-400 focus:outline-none focus:ring-2 focus:ring-royal-100"
-          >
+      <Card className="my-4">
+        <CardBody className="grid gap-3 lg:grid-cols-[minmax(220px,1fr)_minmax(150px,0.6fr)_minmax(150px,0.5fr)_minmax(150px,0.5fr)]">
+          <SearchInput value={filters.search} onChange={(value) => setFilters((f) => ({ ...f, search: value }))} placeholder="Élève, reçu, matricule…" />
+          <Select label="Mode" value={filters.method} onChange={(event) => setFilters((f) => ({ ...f, method: event.target.value }))}>
             <option value="">Tous les modes</option>
-            {METHODS.map((method) => (
-              <option key={method} value={method}>
-                {PAYMENT_METHOD_LABELS[method]}
+            {METHOD_OPTIONS.map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
               </option>
             ))}
-          </select>
-          <Input type="date" aria-label="Date de début" value={from} onChange={(event) => setFrom(event.target.value)} />
-          <Input type="date" aria-label="Date de fin" value={to} onChange={(event) => setTo(event.target.value)} />
+          </Select>
+          <Input label="Du" type="date" value={filters.from} onChange={(event) => setFilters((f) => ({ ...f, from: event.target.value }))} />
+          <Input label="Au" type="date" value={filters.to} onChange={(event) => setFilters((f) => ({ ...f, to: event.target.value }))} />
         </CardBody>
-        <div className="flex items-center justify-between border-b border-slate-100 px-4 py-2">
-          <p className="text-[11px] text-slate-400">
-            {filtered.length} paiement(s) · total affiché {formatCurrency(filteredTotal)}
-          </p>
-          <Button
-            variant="ghost"
-            size="sm"
-            icon={<RefreshCw size={13} className={loading ? 'animate-spin' : ''} />}
-            onClick={() => {
-              setSearch('');
-              setClassFilter('');
-              setMethodFilter('');
-              setFrom('');
-              setTo('');
-            }}
-          >
-            Réinitialiser
-          </Button>
-        </div>
-        <DataTable
-          columns={columns}
-          data={filtered}
-          rowKey={(row) => row.id}
-          loading={loading}
-          emptyTitle="Aucun paiement"
-          emptyDescription="Aucun encaissement ne correspond aux filtres sélectionnés."
-        />
       </Card>
 
-      <PaymentModal open={modalOpen} onClose={() => setModalOpen(false)} onSaved={() => undefined} />
+      <Card>
+        <CardBody className="p-0">
+          <DataTable
+            columns={columns}
+            data={rows}
+            rowKey={(row) => row.id}
+            loading={loading}
+            emptyTitle="Aucun paiement"
+            emptyDescription="Les encaissements enregistrés apparaîtront ici avec leur reçu."
+          />
+        </CardBody>
+      </Card>
+
+      <PaymentModal open={paymentOpen} onClose={() => setPaymentOpen(false)} onSaved={() => undefined} />
+      <CancelReasonModal
+        open={Boolean(cancelling)}
+        title="Annuler le paiement"
+        description={cancelling ? `Reçu ${cancelling.receiptNumber} — ${cancelling.studentName} (${formatCurrency(cancelling.amount)})` : undefined}
+        confirmLabel="Annuler le paiement"
+        onClose={() => setCancelling(null)}
+        onConfirm={async (reason) => {
+          if (!cancelling) return;
+          try {
+            await paymentsService.cancel(cancelling.id, reason);
+            toast.success('Paiement annulé. Les soldes des factures ont été recalculés.');
+          } catch (error) {
+            toast.error(error instanceof Error ? error.message : 'Annulation impossible.');
+            throw error;
+          }
+        }}
+      />
     </>
   );
 }

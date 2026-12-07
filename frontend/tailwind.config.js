@@ -125,8 +125,8 @@ export default {
           900: '#283d34',
         },
         // Ivoire principal pour le fond applicatif.
-        surface: '#f3f0e7',
-        canvas: '#f3f0e7',
+        surface: '#f6f5f0',
+        canvas: '#f6f5f0',
         // Beige de séparation, plus doux que le gris.
         line: '#e1dccf',
         ink: '#303832',
@@ -145,12 +145,13 @@ export default {
         ],
       },
       boxShadow: {
-        card: '0 1px 2px rgba(36, 75, 60, 0.05)',
-        pop: '0 8px 24px -10px rgba(36, 75, 60, 0.22)',
-        raised: '0 1px 2px rgba(36, 75, 60, 0.06), 0 4px 12px -6px rgba(36, 75, 60, 0.14)',
+        card: '0 1px 2px rgba(36, 75, 60, 0.04), 0 8px 24px -18px rgba(36, 75, 60, 0.18)',
+        pop: '0 16px 40px -18px rgba(24, 51, 39, 0.32)',
+        raised: '0 1px 2px rgba(36, 75, 60, 0.06), 0 12px 28px -16px rgba(36, 75, 60, 0.22)',
+        focus: '0 0 0 4px rgba(53, 95, 75, 0.12)',
       },
       borderRadius: {
-        xl2: '0.625rem',
+        xl2: '0.75rem',
       },
       fontSize: {
         '2xs': ['0.6875rem', { lineHeight: '1rem' }],

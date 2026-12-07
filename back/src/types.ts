@@ -22,7 +22,7 @@ export type StaffRole =
 
 export type AttendanceStatus = 'present' | 'absent' | 'retard' | 'justifie';
 
-export type PaymentMethod = 'espece' | 'mobile' | 'virement' | 'cheque';
+export type PaymentMethod = 'espece' | 'mobile' | 'virement' | 'cheque' | 'autre';
 
 export type DisciplineType = 'incident' | 'sanction' | 'observation';
 
@@ -198,35 +198,205 @@ export interface AttendanceRecord {
 // Finances
 // ---------------------------------------------------------------------------
 
+export type FeePeriodicity = 'unique' | 'mensuel' | 'trimestriel' | 'annuel';
+
+export type InvoiceLifecycle = 'brouillon' | 'emise' | 'annulee';
+
+export type ComputedInvoiceStatus =
+  | 'brouillon'
+  | 'emise'
+  | 'partielle'
+  | 'payee'
+  | 'retard'
+  | 'annulee';
+
+/** Catégorie de frais librement créée par l'établissement. */
+export interface FeeCategory {
+  id: string;
+  name: string;
+  description: string;
+  defaultPeriodicity: FeePeriodicity;
+  active: boolean;
+  createdAt: string;
+}
+
+/**
+ * Modèle tarifaire applicable à un niveau, une classe ou tout l'établissement.
+ * Les factures réellement dues par un élève sont des `StudentFee`.
+ */
 export interface FeeStructure {
   id: string;
-  levelId: string;
+  categoryId: string;
   academicYearId: string;
+  levelId: string | null;
+  classId: string | null;
+  label: string;
+  amount: number;
+  periodicity: FeePeriodicity;
+  installments: number;
+  firstDueDate: string;
+  mandatory: boolean;
+  active: boolean;
+  createdAt: string;
+}
+
+/** Tarification individuelle d'un élève pour une année scolaire (instantané). */
+export interface StudentFee {
+  id: string;
+  studentId: string;
+  academicYearId: string;
+  feeStructureId: string | null;
+  categoryId: string;
+  label: string;
+  amount: number;
+  periodicity: FeePeriodicity;
+  installments: number;
+  firstDueDate: string;
+  mandatory: boolean;
+  createdAt: string;
+  updatedAt: string;
+  updatedBy: string;
+}
+
+/** Réduction, bourse ou exonération accordée à un élève. */
+export interface Discount {
+  id: string;
+  studentId: string;
+  academicYearId: string;
+  categoryId: string | null;
+  feeStructureId: string | null;
+  type: 'pourcentage' | 'montant' | 'bourse' | 'exoneration';
+  value: number;
+  amount: number;
+  reason: string;
+  grantedBy: string;
+  validFrom: string;
+  validTo: string;
+  createdAt: string;
+}
+
+/** Échéancier de règlement d'une dette existante. */
+export interface InstallmentPlan {
+  id: string;
+  studentId: string;
+  academicYearId: string;
+  label: string;
+  totalAmount: number;
+  installments: number;
+  createdBy: string;
+  note: string;
+  createdAt: string;
+  status: 'actif' | 'termine' | 'annule';
+  cancelledAt?: string;
+  cancelledBy?: string;
+  cancelReason?: string;
+}
+
+export interface Installment {
+  id: string;
+  planId: string;
+  studentId: string;
+  academicYearId: string;
+  number: number;
   label: string;
   amount: number;
   dueDate: string;
+  invoiceId: string;
+}
+
+export interface InvoiceLine {
+  label: string;
+  amount: number;
 }
 
 export interface Invoice {
   id: string;
   studentId: string;
+  /** Instantané : l'historique reste lisible après suppression de l'élève. */
+  studentName: string;
+  matricule: string;
   academicYearId: string;
+  categoryId: string | null;
+  feeStructureId: string | null;
+  planId: string | null;
+  installmentId: string | null;
   label: string;
+  lines: InvoiceLine[];
+  /** Montant brut avant réductions. */
+  grossAmount: number;
+  discountAmount: number;
+  /** Montant net réellement dû. */
   amount: number;
+  periodicity: FeePeriodicity;
+  periodLabel: string;
+  /** Clé de déduplication (frais + période). */
+  periodKey: string;
   dueDate: string;
+  lifecycle: InvoiceLifecycle;
+  issuedAt: string;
   createdAt: string;
+  cancelledAt?: string;
+  cancelledBy?: string;
+  cancelReason?: string;
+}
+
+export interface PaymentAllocation {
+  invoiceId: string;
+  amount: number;
 }
 
 export interface Payment {
   id: string;
   studentId: string;
+  studentName: string;
+  matricule: string;
+  /** Première facture réglée : conservé pour la compatibilité d'affichage. */
   invoiceId: string;
   amount: number;
   date: string;
   method: PaymentMethod;
+  methodLabel: string;
   receiptNumber: string;
   recordedBy: string;
   note: string;
+  allocations: PaymentAllocation[];
+  status: 'valide' | 'annule';
+  cancelledAt?: string;
+  cancelledBy?: string;
+  cancelReason?: string;
+}
+
+/** Relance manuelle adressée aux responsables d'un élève. */
+export interface Reminder {
+  id: string;
+  studentId: string;
+  invoiceIds: string[];
+  channel: 'appel' | 'sms' | 'email' | 'courrier' | 'whatsapp';
+  message: string;
+  date: string;
+  sentBy: string;
+}
+
+/** Journal financier immuable (jamais tronqué). */
+export interface FinancialActivity {
+  id: string;
+  type:
+    | 'facture'
+    | 'paiement'
+    | 'annulation'
+    | 'reduction'
+    | 'echeancier'
+    | 'depense'
+    | 'tarif'
+    | 'ajustement';
+  title: string;
+  description: string;
+  amount: number;
+  date: string;
+  actor: string;
+  studentId: string | null;
+  invoiceId: string | null;
+  paymentId: string | null;
 }
 
 export interface Expense {
@@ -236,6 +406,7 @@ export interface Expense {
   amount: number;
   date: string;
   method: PaymentMethod;
+  methodLabel: string;
   recordedBy: string;
   note: string;
 }
@@ -332,9 +503,16 @@ export interface Database {
   users: UserAccount[];
   grades: Grade[];
   attendance: AttendanceRecord[];
+  feeCategories: FeeCategory[];
   feeStructures: FeeStructure[];
+  studentFees: StudentFee[];
   invoices: Invoice[];
   payments: Payment[];
+  discounts: Discount[];
+  installmentPlans: InstallmentPlan[];
+  installments: Installment[];
+  reminders: Reminder[];
+  financialActivities: FinancialActivity[];
   expenses: Expense[];
   timetable: TimetableSlot[];
   discipline: DisciplineRecord[];

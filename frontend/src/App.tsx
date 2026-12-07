@@ -1,34 +1,40 @@
-import type { ReactNode } from 'react';
+import { Suspense, lazy, type ReactNode } from 'react';
 import { Link, Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import { ShieldX } from 'lucide-react';
 import type { PermissionKey } from '@/types';
 import { useAuth } from '@/hooks/useAuth';
 import { AppLayout } from '@/layouts/AppLayout';
-import { LoginPage } from '@/pages/auth/LoginPage';
-import { DashboardPage } from '@/pages/dashboard/DashboardPage';
-import { StudentsPage } from '@/pages/students/StudentsPage';
-import { StudentDetailPage } from '@/pages/students/StudentDetailPage';
-import { StaffPage } from '@/pages/staff/StaffPage';
-import { AcademicsPage } from '@/pages/academics/AcademicsPage';
-import { GradesPage } from '@/pages/academics/GradesPage';
-import { RankingsPage } from '@/pages/academics/RankingsPage';
-import { ReportCardsPage } from '@/pages/academics/ReportCardsPage';
-import { AttendancePage } from '@/pages/attendance/AttendancePage';
-import { TimetablePage } from '@/pages/timetable/TimetablePage';
-import { DisciplinePage } from '@/pages/discipline/DisciplinePage';
-import { FinancePage } from '@/pages/finance/FinancePage';
-import { PaymentsPage } from '@/pages/finance/PaymentsPage';
-import { DebtsPage } from '@/pages/finance/DebtsPage';
-import { ExpensesPage } from '@/pages/finance/ExpensesPage';
-import { CashPage } from '@/pages/finance/CashPage';
-import { FinanceReportsPage } from '@/pages/finance/FinanceReportsPage';
-import { DocumentsPage } from '@/pages/documents/DocumentsPage';
-import { SettingsPage } from '@/pages/settings/SettingsPage';
-import { UsersPage } from '@/pages/settings/UsersPage';
-import { RolesPage } from '@/pages/settings/RolesPage';
-import { PrintingPage } from '@/pages/settings/PrintingPage';
-import { EstablishmentsPage } from '@/pages/platform/EstablishmentsPage';
-import { NotFoundPage } from '@/pages/NotFoundPage';
+
+const LoginPage = lazy(() => import('@/pages/auth/LoginPage').then((module) => ({ default: module.LoginPage })));
+const DashboardPage = lazy(() => import('@/pages/dashboard/DashboardPage').then((module) => ({ default: module.DashboardPage })));
+const StudentsPage = lazy(() => import('@/pages/students/StudentsPage').then((module) => ({ default: module.StudentsPage })));
+const StudentDetailPage = lazy(() => import('@/pages/students/StudentDetailPage').then((module) => ({ default: module.StudentDetailPage })));
+const StaffPage = lazy(() => import('@/pages/staff/StaffPage').then((module) => ({ default: module.StaffPage })));
+const AcademicsPage = lazy(() => import('@/pages/academics/AcademicsPage').then((module) => ({ default: module.AcademicsPage })));
+const GradesPage = lazy(() => import('@/pages/academics/GradesPage').then((module) => ({ default: module.GradesPage })));
+const RankingsPage = lazy(() => import('@/pages/academics/RankingsPage').then((module) => ({ default: module.RankingsPage })));
+const ReportCardsPage = lazy(() => import('@/pages/academics/ReportCardsPage').then((module) => ({ default: module.ReportCardsPage })));
+const AttendancePage = lazy(() => import('@/pages/attendance/AttendancePage').then((module) => ({ default: module.AttendancePage })));
+const TimetablePage = lazy(() => import('@/pages/timetable/TimetablePage').then((module) => ({ default: module.TimetablePage })));
+const DisciplinePage = lazy(() => import('@/pages/discipline/DisciplinePage').then((module) => ({ default: module.DisciplinePage })));
+const FinancePage = lazy(() => import('@/pages/finance/FinancePage').then((module) => ({ default: module.FinancePage })));
+const BillingPage = lazy(() => import('@/pages/finance/BillingPage').then((module) => ({ default: module.BillingPage })));
+const ReceiptsPage = lazy(() => import('@/pages/finance/ReceiptsPage').then((module) => ({ default: module.ReceiptsPage })));
+const PricingPage = lazy(() => import('@/pages/finance/PricingPage').then((module) => ({ default: module.PricingPage })));
+const InstallmentsPage = lazy(() => import('@/pages/finance/InstallmentsPage').then((module) => ({ default: module.InstallmentsPage })));
+const DiscountsPage = lazy(() => import('@/pages/finance/DiscountsPage').then((module) => ({ default: module.DiscountsPage })));
+const PaymentsPage = lazy(() => import('@/pages/finance/PaymentsPage').then((module) => ({ default: module.PaymentsPage })));
+const DebtsPage = lazy(() => import('@/pages/finance/DebtsPage').then((module) => ({ default: module.DebtsPage })));
+const ExpensesPage = lazy(() => import('@/pages/finance/ExpensesPage').then((module) => ({ default: module.ExpensesPage })));
+const CashPage = lazy(() => import('@/pages/finance/CashPage').then((module) => ({ default: module.CashPage })));
+const FinanceReportsPage = lazy(() => import('@/pages/finance/FinanceReportsPage').then((module) => ({ default: module.FinanceReportsPage })));
+const DocumentsPage = lazy(() => import('@/pages/documents/DocumentsPage').then((module) => ({ default: module.DocumentsPage })));
+const SettingsPage = lazy(() => import('@/pages/settings/SettingsPage').then((module) => ({ default: module.SettingsPage })));
+const UsersPage = lazy(() => import('@/pages/settings/UsersPage').then((module) => ({ default: module.UsersPage })));
+const RolesPage = lazy(() => import('@/pages/settings/RolesPage').then((module) => ({ default: module.RolesPage })));
+const PrintingPage = lazy(() => import('@/pages/settings/PrintingPage').then((module) => ({ default: module.PrintingPage })));
+const EstablishmentsPage = lazy(() => import('@/pages/platform/EstablishmentsPage').then((module) => ({ default: module.EstablishmentsPage })));
+const NotFoundPage = lazy(() => import('@/pages/NotFoundPage').then((module) => ({ default: module.NotFoundPage })));
 
 function RequireAuth() {
   const { user } = useAuth();
@@ -86,7 +92,14 @@ function RequirePermission({ permission, children }: { permission: PermissionKey
 
 export function App() {
   return (
-    <Routes>
+    <Suspense
+      fallback={
+        <div className="flex min-h-[60vh] items-center justify-center" role="status" aria-label="Chargement de la page">
+          <span className="h-8 w-8 animate-spin rounded-full border-2 border-slate-200 border-t-royal-600" />
+        </div>
+      }
+    >
+      <Routes>
       <Route path="/login" element={<LoginPage />} />
 
       <Route element={<RequireAuth />}>
@@ -189,6 +202,46 @@ export function App() {
             }
           />
           <Route
+            path="finance/facturation"
+            element={
+              <RequirePermission permission="finance.view">
+                <BillingPage />
+              </RequirePermission>
+            }
+          />
+          <Route
+            path="finance/recus"
+            element={
+              <RequirePermission permission="finance.view">
+                <ReceiptsPage />
+              </RequirePermission>
+            }
+          />
+          <Route
+            path="finance/tarification"
+            element={
+              <RequirePermission permission="finance.view">
+                <PricingPage />
+              </RequirePermission>
+            }
+          />
+          <Route
+            path="finance/echeanciers"
+            element={
+              <RequirePermission permission="finance.view">
+                <InstallmentsPage />
+              </RequirePermission>
+            }
+          />
+          <Route
+            path="finance/reductions"
+            element={
+              <RequirePermission permission="finance.view">
+                <DiscountsPage />
+              </RequirePermission>
+            }
+          />
+          <Route
             path="finance/paiements"
             element={
               <RequirePermission permission="finance.view">
@@ -273,6 +326,7 @@ export function App() {
       </Route>
 
       <Route path="*" element={<NotFoundPage />} />
-    </Routes>
+      </Routes>
+    </Suspense>
   );
 }

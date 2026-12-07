@@ -8,6 +8,8 @@ import { useToast } from '@/hooks/useToast';
 import { academicsService } from '@/services/academics.service';
 import type { StaffDirectoryEntry } from '@/services/staff.service';
 import { CYCLE_LABELS } from '@/config/labels';
+import { currentSchoolYearRange, findCurrentAcademicYear } from '@/utils/academic';
+import { DEFAULT_CLASS_SECTIONS } from '@/data/defaults';
 import { cn } from '@/utils/format';
 
 interface BaseModalProps {
@@ -30,10 +32,12 @@ export function YearFormModal({ open, onClose, onSaved, year }: BaseModalProps &
 
   useEffect(() => {
     if (!open) return;
-    setName(year?.name ?? '');
-    setStartDate(year?.startDate ?? `${new Date().getFullYear()}-09-01`);
-    setEndDate(year?.endDate ?? `${new Date().getFullYear() + 1}-06-30`);
-    setIsActive(year?.isActive ?? false);
+    // Une nouvelle année reprend par défaut la période de la rentrée en cours.
+    const range = currentSchoolYearRange();
+    setName(year?.name ?? range.name);
+    setStartDate(year?.startDate ?? range.startDate);
+    setEndDate(year?.endDate ?? range.endDate);
+    setIsActive(year?.isActive ?? true);
   }, [open, year]);
 
   const submit = async (event: React.FormEvent) => {
@@ -107,7 +111,7 @@ export function TermFormModal({
   useEffect(() => {
     if (!open) return;
     setName(term?.name ?? '');
-    setYearId(term?.academicYearId ?? years.find((year) => year.isActive)?.id ?? years[0]?.id ?? '');
+    setYearId(term?.academicYearId ?? findCurrentAcademicYear(years)?.id ?? '');
     setStartDate(term?.startDate ?? '');
     setEndDate(term?.endDate ?? '');
     setOrder(String(term?.order ?? 1));
@@ -218,7 +222,14 @@ export function LevelFormModal({ open, onClose, onSaved, level }: BaseModalProps
       }
     >
       <form id="level-form" onSubmit={submit} className="space-y-4" noValidate>
-        <Input label="Nom du niveau" required value={name} onChange={(event) => setName(event.target.value)} placeholder="6ème" />
+        <Input
+          label="Nom du niveau"
+          required
+          value={name}
+          onChange={(event) => setName(event.target.value)}
+          placeholder="6ème"
+          hint="Un niveau est une étape du cursus (CP1, 6ème, Terminale). Les classes et les matières s’y rattachent."
+        />
         <Select label="Cycle" value={cycle} onChange={(event) => setCycle(event.target.value as Cycle)}>
           {Object.entries(CYCLE_LABELS).map(([value, label]) => (
             <option key={value} value={value}>{label}</option>
@@ -262,12 +273,17 @@ export function ClassFormModal({
     if (!open) return;
     setName(schoolClass?.name ?? '');
     setLevelId(schoolClass?.levelId ?? levels[0]?.id ?? '');
-    setYearId(schoolClass?.academicYearId ?? years.find((year) => year.isActive)?.id ?? years[0]?.id ?? '');
+    setYearId(schoolClass?.academicYearId ?? findCurrentAcademicYear(years)?.id ?? '');
     setMainTeacherId(schoolClass?.mainTeacherId ?? '');
     setRoom(schoolClass?.room ?? '');
     setCapacity(String(schoolClass?.capacity ?? 30));
     setTuitionFee(String(schoolClass?.tuitionFee ?? 200000));
   }, [open, schoolClass, levels, years]);
+
+  const selectedLevel = levels.find((level) => level.id === levelId);
+  const classPresets = selectedLevel
+    ? DEFAULT_CLASS_SECTIONS.map((section) => `${selectedLevel.name} ${section}`)
+    : [];
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -313,7 +329,20 @@ export function ClassFormModal({
     >
       <form id="class-form" onSubmit={submit} className="space-y-4" noValidate>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Input label="Nom de la classe" required value={name} onChange={(event) => setName(event.target.value)} placeholder="6ème A" />
+          <Input
+            label="Nom de la classe"
+            required
+            list="class-name-options"
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+            placeholder="6ème A"
+            hint="Une classe regroupe des élèves d’un niveau pour une année. Choisissez un nom prédéfini ou saisissez le vôtre."
+          />
+          <datalist id="class-name-options">
+            {classPresets.map((preset) => (
+              <option key={preset} value={preset} />
+            ))}
+          </datalist>
           <Select label="Niveau" required value={levelId} onChange={(event) => setLevelId(event.target.value)}>
             <option value="">Sélectionner…</option>
             {levels.map((level) => (

@@ -1,0 +1,17 @@
+2026/12/03-13:36:54.916 24dc Creating DB D:\Gestion\audit-artifacts\chrome-profile\Default\Local Storage\leveldb since it was missing.
+2026/12/03-13:36:54.940 24dc Reusing MANIFEST D:\Gestion\audit-artifacts\chrome-profile\Default\Local Storage\leveldb/MANIFEST-000001
+2026/12/03-14:12:51.788 adc Level-0 table #5: started
+2026/12/03-14:12:51.793 adc Level-0 table #5: 18171 bytes OK
+2026/12/03-14:12:51.796 adc Delete type=0 #3
+2026/12/03-14:18:00.373 adc Level-0 table #7: started
+2026/12/03-14:18:00.377 adc Level-0 table #7: 18618 bytes OK
+2026/12/03-14:18:00.380 adc Delete type=0 #4
+2026/12/03-14:22:19.362 adc Level-0 table #9: started
+2026/12/03-14:22:19.366 adc Level-0 table #9: 18623 bytes OK
+2026/12/03-14:22:19.369 adc Delete type=0 #6
+2026/12/03-15:20:59.548 adc Level-0 table #11: started
+2026/12/03-15:20:59.555 adc Level-0 table #11: 18604 bytes OK
+2026/12/03-15:20:59.560 adc Delete type=0 #8
+2026/12/03-15:30:27.304 adc Level-0 table #13: started
+2026/12/03-15:30:27.308 adc Level-0 table #13: 18256 bytes OK
+2026/12/03-15:30:27.311 adc Delete type=0 #10

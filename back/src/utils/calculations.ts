@@ -92,8 +92,19 @@ export function computeClassRanking(
 
 export function invoicePaidAmount(invoiceId: string, payments: Payment[]): number {
   return payments
-    .filter((payment) => payment.invoiceId === invoiceId)
-    .reduce((sum, payment) => sum + payment.amount, 0);
+    .filter((payment) => (payment.status ?? 'valide') === 'valide')
+    .reduce(
+      (sum, payment) =>
+        sum +
+        (payment.allocations && payment.allocations.length > 0
+          ? payment.allocations
+              .filter((allocation) => allocation.invoiceId === invoiceId)
+              .reduce((total, allocation) => total + allocation.amount, 0)
+          : payment.invoiceId === invoiceId
+            ? payment.amount
+            : 0),
+      0,
+    );
 }
 
 export function studentFinance(
@@ -101,12 +112,15 @@ export function studentFinance(
   invoices: Invoice[],
   payments: Payment[],
 ): { invoiced: number; paid: number; balance: number } {
-  const studentInvoices = invoices.filter((invoice) => invoice.studentId === studentId);
+  const studentInvoices = invoices.filter(
+    (invoice) => invoice.studentId === studentId && invoice.lifecycle !== 'annulee',
+  );
   const invoiced = studentInvoices.reduce((sum, invoice) => sum + invoice.amount, 0);
-  const paid = payments
-    .filter((payment) => payment.studentId === studentId)
-    .reduce((sum, payment) => sum + payment.amount, 0);
-  return { invoiced, paid, balance: invoiced - paid };
+  const paid = studentInvoices.reduce(
+    (sum, invoice) => sum + invoicePaidAmount(invoice.id, payments),
+    0,
+  );
+  return { invoiced, paid, balance: Math.max(0, invoiced - paid) };
 }
 
 export function classFilledRate(classItem: SchoolClass, students: Student[]): number {
@@ -131,7 +145,9 @@ export function monthlyFinanceSeries(
   for (let index = monthsBack - 1; index >= 0; index -= 1) {
     const date = new Date(today.getFullYear(), today.getMonth() - index, 1);
     const key = monthKey(date);
-    const recettes = payments.filter((p) => monthKey(p.date) === key).reduce((s, p) => s + p.amount, 0);
+    const recettes = payments
+      .filter((p) => (p.status ?? 'valide') === 'valide' && monthKey(p.date) === key)
+      .reduce((s, p) => s + p.amount, 0);
     const depenses = expenses.filter((e) => monthKey(e.date) === key).reduce((s, e) => s + e.amount, 0);
     months.push({
       key,
@@ -169,11 +185,17 @@ export function revenueByMethod(payments: Payment[]): Array<{ name: string; valu
     mobile: 'Mobile money',
     virement: 'Virement',
     cheque: 'Chèque',
+    autre: 'Autre',
   };
   return Object.entries(labels)
     .map(([key, name]) => ({
       name,
-      value: payments.filter((payment) => payment.method === key).reduce((sum, p) => sum + p.amount, 0),
+      value: payments
+        .filter(
+          (payment) =>
+            (payment.status ?? 'valide') === 'valide' && payment.method === key,
+        )
+        .reduce((sum, p) => sum + p.amount, 0),
     }))
     .filter((entry) => entry.value > 0);
 }

@@ -214,3 +214,14 @@ const remoteStudentsService: typeof localStudentsService = {
 };
 
 export const studentsService = remoteFirst(remoteStudentsService, localStudentsService);
+
+/** Réinscrit un élève dans une année et génère sa facturation (serveur uniquement). */
+export async function reEnrollStudent(
+  id: string,
+  input: { academicYearId: string; classId?: string | null },
+): Promise<{ student: Student; fees: number; invoices: number }> {
+  return apiMutate<{ student: Student; fees: number; invoices: number }>(
+    `/students/${encodeURIComponent(id)}/re-enroll`,
+    { method: 'POST', body: JSON.stringify(input) },
+  );
+}

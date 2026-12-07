@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict';
 
 const BASE = process.env.API_BASE || 'http://localhost:3000/api';
+const LOGIN_USERNAME = process.env.SMOKE_USERNAME || 'admin';
+const LOGIN_PASSWORD = process.env.SMOKE_PASSWORD || 'admin123';
+const ACCOUNTANT_USERNAME = process.env.SMOKE_ACCOUNTANT_USERNAME || 'comptable';
+const ACCOUNTANT_PASSWORD = process.env.SMOKE_ACCOUNTANT_PASSWORD || 'demo123';
 const RESTORE = process.env.EDUFLOW_SMOKE_RESTORE === '1';
 const uniq = `SMOKE-${Date.now()}`;
 let adminToken = '';
@@ -98,7 +102,7 @@ async function cleanup() {
 }
 
 try {
-  const login = await post('/auth/login', { username: 'admin', password: 'admin123' }, '');
+  const login = await post('/auth/login', { username: LOGIN_USERNAME, password: LOGIN_PASSWORD }, '');
   adminToken = login.token;
   assert(adminToken, 'login token missing');
   console.log('PASS login admin');
@@ -118,11 +122,19 @@ try {
     overview.classes.length > 0 && overview.subjects.length > 0 && overview.terms.length > 0,
     'academic data missing',
   );
-  const classId = overview.classes.find((schoolClass) => schoolClass.name.includes('6'))?.id ?? overview.classes[0].id;
+  let classId = '';
+  let students = [];
+  for (const schoolClass of overview.classes) {
+    const candidates = await get(`/students?classId=${encodeURIComponent(schoolClass.id)}`);
+    if (candidates.length > 0) {
+      classId = schoolClass.id;
+      students = candidates;
+      break;
+    }
+  }
+  assert(classId && students.length > 0, 'class students missing');
   const subjectId = overview.subjects[0].id;
   const termId = overview.terms[0].id;
-  const students = await get(`/students?classId=${encodeURIComponent(classId)}`);
-  assert(students.length > 0, 'class students missing');
   const sampleStudent = students[0];
 
   const endpoints = [
@@ -159,7 +171,7 @@ try {
   for (const endpoint of endpoints) await raw('GET', endpoint);
   console.log(`PASS ${endpoints.length} endpoints GET`);
 
-  const accountant = await post('/auth/login', { username: 'comptable', password: 'demo123' }, '');
+  const accountant = await post('/auth/login', { username: ACCOUNTANT_USERNAME, password: ACCOUNTANT_PASSWORD }, '');
   await raw('POST', '/students', {
     token: accountant.token,
     body: { firstName: 'X', lastName: 'Y', gender: 'F' },

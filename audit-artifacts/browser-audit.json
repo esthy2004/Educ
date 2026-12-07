@@ -1,0 +1,3969 @@
+{
+  "startedAt": "2026-12-03T14:28:39.644Z",
+  "screenshots": [],
+  "routes": [
+    {
+      "route": "/",
+      "width": 1440,
+      "height": 1000,
+      "path": "/",
+      "title": "EDUFLOW — Gestion scolaire",
+      "h1": "Bon après-midi, Administrateur",
+      "overflowX": false,
+      "pageHeight": 2386,
+      "offenders": [
+        {
+          "tag": "div",
+          "text": "",
+          "left": 1208,
+          "right": 1464,
+          "width": 256,
+          "className": "pointer-events-none absolute -right-16 -top-24 h-64 w-64 rounded-full bg-royal-400/10 blur-2xl"
+        }
+      ],
+      "scrollOffenders": [],
+      "smallButtons": [],
+      "tinyText": [
+        {
+          "text": "Année scolaire 2026-2027",
+          "size": "10px"
+        },
+        {
+          "text": "Ctrl K",
+          "size": "10px"
+        },
+        {
+          "text": "2",
+          "size": "9px"
+        },
+        {
+          "text": "Administrateur",
+          "size": "10px"
+        },
+        {
+          "text": "0k",
+          "size": "10px"
+        },
+        {
+          "text": "0k",
+          "size": "10px"
+        },
+        {
+          "text": "15k",
+          "size": "10px"
+        },
+        {
+          "text": "15k",
+          "size": "10px"
+        },
+        {
+          "text": "30k",
+          "size": "10px"
+        },
+        {
+          "text": "30k",
+          "size": "10px"
+        },
+        {
+          "text": "45k",
+          "size": "10px"
+        },
+        {
+          "text": "45k",
+          "size": "10px"
+        }
+      ],
+      "activeNav": [
+        "Tableau de bord"
+      ],
+      "dialogs": 0,
+      "bodyStart": "EDUFLOW GESTION SCOLAIRE École Audit Phase 2 02817 Cotonou ACCUEIL Tableau de bord SCOLARITÉ Élèves Personnel Structure académique Notes & bulletins Présences Emploi du temps Discipline FINANCES Tableau de bord financier Encaisser un paiement Facturation Impayés à recouvrer Gestion avancée DOCUMENTS Documents & impressions ADMINISTRATION Paramètres Serveur connecté Données synchronisées avec le serveur. v1.0 · prêt É",
+      "screenshot": "1440-dashboard.png"
+    },
+    {
+      "route": "/students",
+      "width": 1440,
+      "height": 1000,
+      "path": "/students",
+      "title": "EDUFLOW — Gestion scolaire",
+      "h1": "Gestion des élèves",
+      "overflowX": false,
+      "pageHeight": 1468,
+      "offenders": [],
+      "scrollOffenders": [],
+      "smallButtons": [
+        {
+          "text": "Voir la fiche",
+          "height": 31
+        },
+        {
+          "text": "Modifier le dossier",
+          "height": 28
+        },
+        {
+          "text": "Supprimer",
+          "height": 28
+        },
+        {
+          "text": "Voir la fiche",
+          "height": 31
+        },
+        {
+          "text": "Modifier le dossier",
+          "height": 28
+        },
+        {
+          "text": "Supprimer",
+          "height": 28
+        },
+        {
+          "text": "Voir la fiche",
+          "height": 31
+        },
+        {
+          "text": "Modifier le dossier",
+          "height": 28
+        },
+        {
+          "text": "Supprimer",
+          "height": 28
+        },
+        {
+          "text": "Voir la fiche",
+          "height": 31
+        }
+      ],
+      "tinyText": [
+        {
+          "text": "Année scolaire 2026-2027",
+          "size": "10px"
+        },
+        {
+          "text": "Ctrl K",
+          "size": "10px"
+        },
+        {
+          "text": "2",
+          "size": "9px"
+        },
+        {
+          "text": "Administrateur",
+          "size": "10px"
+        },
+        {
+          "text": "Plus d’actions",
+          "size": "10px"
+        },
+        {
+          "text": "Changer de classe",
+          "size": "10px"
+        },
+        {
+          "text": "Modifier le dossier",
+          "size": "10px"
+        },
+        {
+          "text": "Supprimer",
+          "size": "10px"
+        },
+        {
+          "text": "Plus d’actions",
+          "size": "10px"
+        },
+        {
+          "text": "Changer de classe",
+          "size": "10px"
+        },
+        {
+          "text": "Modifier le dossier",
+          "size": "10px"
+        },
+        {
+          "text": "Supprimer",
+          "size": "10px"
+        }
+      ],
+      "activeNav": [
+        "Élèves"
+      ],
+      "dialogs": 0,
+      "bodyStart": "EDUFLOW GESTION SCOLAIRE École Audit Phase 2 02817 Cotonou ACCUEIL Tableau de bord SCOLARITÉ Élèves Personnel Structure académique Notes & bulletins Présences Emploi du temps Discipline FINANCES Tableau de bord financier Encaisser un paiement Facturation Impayés à recouvrer Gestion avancée DOCUMENTS Documents & impressions ADMINISTRATION Paramètres Serveur connecté Données synchronisées avec le serveur. v1.0 · prêt É",
+      "screenshot": "1440-students.png"
+    },
+    {
+      "route": "/students?new=1",
+      "width": 1440,
+      "height": 1000,
+      "path": "/students",
+      "title": "EDUFLOW — Gestion scolaire",
+      "h1": "Gestion des élèves",
+      "overflowX": false,
+      "pageHeight": 1468,
+      "offenders": [],
+      "scrollOffenders": [],
+      "smallButtons": [
+        {
+          "text": "Voir la fiche",
+          "height": 31
+        },
+        {
+          "text": "Modifier le dossier",
+          "height": 28
+        },
+        {
+          "text": "Supprimer",
+          "height": 28
+        },
+        {
+          "text": "Voir la fiche",
+          "height": 31
+        },
+        {
+          "text": "Modifier le dossier",
+          "height": 28
+        },
+        {
+          "text": "Supprimer",
+          "height": 28
+        },
+        {
+          "text": "Voir la fiche",
+          "height": 31
+        },
+        {
+          "text": "Modifier le dossier",
+          "height": 28
+        },
+        {
+          "text": "Supprimer",
+          "height": 28
+        },
+        {
+          "text": "Voir la fiche",
+          "height": 31
+        }
+      ],
+      "tinyText": [
+        {
+          "text": "Année scolaire 2026-2027",
+          "size": "10px"
+        },
+        {
+          "text": "Ctrl K",
+          "size": "10px"
+        },
+        {
+          "text": "2",
+          "size": "9px"
+        },
+        {
+          "text": "Administrateur",
+          "size": "10px"
+        },
+        {
+          "text": "Plus d’actions",
+          "size": "10px"
+        },
+        {
+          "text": "Changer de classe",
+          "size": "10px"
+        },
+        {
+          "text": "Modifier le dossier",
+          "size": "10px"
+        },
+        {
+          "text": "Supprimer",
+          "size": "10px"
+        },
+        {
+          "text": "Plus d’actions",
+          "size": "10px"
+        },
+        {
+          "text": "Changer de classe",
+          "size": "10px"
+        },
+        {
+          "text": "Modifier le dossier",
+          "size": "10px"
+        },
+        {
+          "text": "Supprimer",
+          "size": "10px"
+        }
+      ],
+      "activeNav": [
+        "Élèves"
+      ],
+      "dialogs": 1,
+      "bodyStart": "EDUFLOW GESTION SCOLAIRE École Audit Phase 2 02817 Cotonou ACCUEIL Tableau de bord SCOLARITÉ Élèves Personnel Structure académique Notes & bulletins Présences Emploi du temps Discipline FINANCES Tableau de bord financier Encaisser un paiement Facturation Impayés à recouvrer Gestion avancée DOCUMENTS Documents & impressions ADMINISTRATION Paramètres Serveur connecté Données synchronisées avec le serveur. v1.0 · prêt É",
+      "screenshot": "1440-student-form.png"
+    },
+    {
+      "route": "/staff",
+      "width": 1440,
+      "height": 1000,
+      "path": "/staff",
+      "title": "EDUFLOW — Gestion scolaire",
+      "h1": "Gestion du personnel",
+      "overflowX": false,
+      "pageHeight": 1000,
+      "offenders": [],
+      "scrollOffenders": [],
+      "smallButtons": [],
+      "tinyText": [
+        {
+          "text": "Année scolaire 2026-2027",
+          "size": "10px"
+        },
+        {
+          "text": "Ctrl K",
+          "size": "10px"
+        },
+        {
+          "text": "2",
+          "size": "9px"
+        },
+        {
+          "text": "Administrateur",
+          "size": "10px"
+        }
+      ],
+      "activeNav": [
+        "Personnel"
+      ],
+      "dialogs": 0,
+      "bodyStart": "EDUFLOW GESTION SCOLAIRE École Audit Phase 2 02817 Cotonou ACCUEIL Tableau de bord SCOLARITÉ Élèves Personnel Structure académique Notes & bulletins Présences Emploi du temps Discipline FINANCES Tableau de bord financier Encaisser un paiement Facturation Impayés à recouvrer Gestion avancée DOCUMENTS Documents & impressions ADMINISTRATION Paramètres Serveur connecté Données synchronisées avec le serveur. v1.0 · prêt É",
+      "screenshot": "1440-staff.png"
+    },
+    {
+      "route": "/academics",
+      "width": 1440,
+      "height": 1000,
+      "path": "/academics",
+      "title": "EDUFLOW — Gestion scolaire",
+      "h1": "Structure académique",
+      "overflowX": false,
+      "pageHeight": 1424,
+      "offenders": [],
+      "scrollOffenders": [],
+      "smallButtons": [
+        {
+          "text": "",
+          "height": 27
+        },
+        {
+          "text": "",
+          "height": 27
+        },
+        {
+          "text": "",
+          "height": 27
+        },
+        {
+          "text": "",
+          "height": 27
+        },
+        {
+          "text": "",
+          "height": 27
+        },
+        {
+          "text": "",
+          "height": 27
+        },
+        {
+          "text": "",
+          "height": 27
+        },
+        {
+          "text": "",
+          "height": 27
+        },
+        {
+          "text": "",
+          "height": 27
+        },
+        {
+          "text": "",
+          "height": 27
+        }
+      ],
+      "tinyText": [
+        {
+          "text": "Année scolaire 2026-2027",
+          "size": "10px"
+        },
+        {
+          "text": "Ctrl K",
+          "size": "10px"
+        },
+        {
+          "text": "2",
+          "size": "9px"
+        },
+        {
+          "text": "Administrateur",
+          "size": "10px"
+        }
+      ],
+      "activeNav": [
+        "Classes",
+        "Niveaux",
+        "Matières",
+        "Années & trimestres"
+      ],
+      "dialogs": 0,
+      "bodyStart": "EDUFLOW GESTION SCOLAIRE École Audit Phase 2 02817 Cotonou ACCUEIL Tableau de bord SCOLARITÉ Élèves Personnel Structure académique Classes Niveaux Matières Années & trimestres Notes & bulletins Présences Emploi du temps Discipline FINANCES Tableau de bord financier Encaisser un paiement Facturation Impayés à recouvrer Gestion avancée DOCUMENTS Documents & impressions ADMINISTRATION Paramètres Serveur connecté Données",
+      "screenshot": "1440-academics.png"
+    },
+    {
+      "route": "/academics/grades",
+      "width": 1440,
+      "height": 1000,
+      "path": "/academics/grades",
+      "title": "EDUFLOW — Gestion scolaire",
+      "h1": "Saisie des notes",
+      "overflowX": false,
+      "pageHeight": 1340,
+      "offenders": [],
+      "scrollOffenders": [],
+      "smallButtons": [],
+      "tinyText": [
+        {
+          "text": "Année scolaire 2026-2027",
+          "size": "10px"
+        },
+        {
+          "text": "Ctrl K",
+          "size": "10px"
+        },
+        {
+          "text": "2",
+          "size": "9px"
+        },
+        {
+          "text": "Administrateur",
+          "size": "10px"
+        },
+        {
+          "text": "KA",
+          "size": "10px"
+        },
+        {
+          "text": "ELV-2026-002",
+          "size": "10px"
+        },
+        {
+          "text": "TA",
+          "size": "10px"
+        },
+        {
+          "text": "ELV-2026-011",
+          "size": "10px"
+        },
+        {
+          "text": "TA",
+          "size": "10px"
+        },
+        {
+          "text": "ELV-2026-010",
+          "size": "10px"
+        },
+        {
+          "text": "TA",
+          "size": "10px"
+        },
+        {
+          "text": "ELV-2026-009",
+          "size": "10px"
+        }
+      ],
+      "activeNav": [
+        "Classes",
+        "Niveaux",
+        "Matières",
+        "Années & trimestres",
+        "Saisie des notes"
+      ],
+      "dialogs": 0,
+      "bodyStart": "EDUFLOW GESTION SCOLAIRE École Audit Phase 2 02817 Cotonou ACCUEIL Tableau de bord SCOLARITÉ Élèves Personnel Structure académique Classes Niveaux Matières Années & trimestres Notes & bulletins Saisie des notes Classements Bulletins scolaires Présences Emploi du temps Discipline FINANCES Tableau de bord financier Encaisser un paiement Facturation Impayés à recouvrer Gestion avancée DOCUMENTS Documents & impressions A",
+      "screenshot": "1440-grades.png"
+    },
+    {
+      "route": "/academics/rankings",
+      "width": 1440,
+      "height": 1000,
+      "path": "/academics/rankings",
+      "title": "EDUFLOW — Gestion scolaire",
+      "h1": "Classements",
+      "overflowX": false,
+      "pageHeight": 1125,
+      "offenders": [],
+      "scrollOffenders": [],
+      "smallButtons": [],
+      "tinyText": [
+        {
+          "text": "Année scolaire 2026-2027",
+          "size": "10px"
+        },
+        {
+          "text": "Ctrl K",
+          "size": "10px"
+        },
+        {
+          "text": "2",
+          "size": "9px"
+        },
+        {
+          "text": "Administrateur",
+          "size": "10px"
+        },
+        {
+          "text": "1",
+          "size": "10px"
+        },
+        {
+          "text": "2",
+          "size": "10px"
+        },
+        {
+          "text": "2",
+          "size": "10px"
+        },
+        {
+          "text": "IL",
+          "size": "10px"
+        },
+        {
+          "text": "CH",
+          "size": "10px"
+        },
+        {
+          "text": "KA",
+          "size": "10px"
+        },
+        {
+          "text": "MK",
+          "size": "10px"
+        },
+        {
+          "text": "NS",
+          "size": "10px"
+        }
+      ],
+      "activeNav": [
+        "Classes",
+        "Niveaux",
+        "Matières",
+        "Années & trimestres",
+        "Classements"
+      ],
+      "dialogs": 0,
+      "bodyStart": "EDUFLOW GESTION SCOLAIRE École Audit Phase 2 02817 Cotonou ACCUEIL Tableau de bord SCOLARITÉ Élèves Personnel Structure académique Classes Niveaux Matières Années & trimestres Notes & bulletins Saisie des notes Classements Bulletins scolaires Présences Emploi du temps Discipline FINANCES Tableau de bord financier Encaisser un paiement Facturation Impayés à recouvrer Gestion avancée DOCUMENTS Documents & impressions A",
+      "screenshot": "1440-rankings.png"
+    },
+    {
+      "route": "/academics/report-cards",
+      "width": 1440,
+      "height": 1000,
+      "path": "/academics/report-cards",
+      "title": "EDUFLOW — Gestion scolaire",
+      "h1": "Bulletins scolaires",
+      "overflowX": false,
+      "pageHeight": 7405,
+      "offenders": [],
+      "scrollOffenders": [],
+      "smallButtons": [],
+      "tinyText": [
+        {
+          "text": "Année scolaire 2026-2027",
+          "size": "10px"
+        },
+        {
+          "text": "Ctrl K",
+          "size": "10px"
+        },
+        {
+          "text": "2",
+          "size": "9px"
+        },
+        {
+          "text": "Administrateur",
+          "size": "10px"
+        },
+        {
+          "text": "Élève",
+          "size": "10px"
+        },
+        {
+          "text": "Matricule",
+          "size": "10px"
+        },
+        {
+          "text": "Classe",
+          "size": "10px"
+        },
+        {
+          "text": "Professeur principal",
+          "size": "10px"
+        },
+        {
+          "text": "Moyenne générale",
+          "size": "10px"
+        },
+        {
+          "text": "Rang",
+          "size": "10px"
+        },
+        {
+          "text": "Assiduité",
+          "size": "10px"
+        },
+        {
+          "text": "1 absence(s)",
+          "size": "10px"
+        }
+      ],
+      "activeNav": [
+        "Classes",
+        "Niveaux",
+        "Matières",
+        "Années & trimestres",
+        "Bulletins scolaires"
+      ],
+      "dialogs": 0,
+      "bodyStart": "EDUFLOW GESTION SCOLAIRE École Audit Phase 2 02817 Cotonou ACCUEIL Tableau de bord SCOLARITÉ Élèves Personnel Structure académique Classes Niveaux Matières Années & trimestres Notes & bulletins Saisie des notes Classements Bulletins scolaires Présences Emploi du temps Discipline FINANCES Tableau de bord financier Encaisser un paiement Facturation Impayés à recouvrer Gestion avancée DOCUMENTS Documents & impressions A",
+      "screenshot": "1440-report-cards.png"
+    },
+    {
+      "route": "/attendance",
+      "width": 1440,
+      "height": 1000,
+      "path": "/attendance",
+      "title": "EDUFLOW — Gestion scolaire",
+      "h1": "Présences",
+      "overflowX": false,
+      "pageHeight": 1445,
+      "offenders": [],
+      "scrollOffenders": [],
+      "smallButtons": [],
+      "tinyText": [
+        {
+          "text": "Année scolaire 2026-2027",
+          "size": "10px"
+        },
+        {
+          "text": "Ctrl K",
+          "size": "10px"
+        },
+        {
+          "text": "2",
+          "size": "9px"
+        },
+        {
+          "text": "Administrateur",
+          "size": "10px"
+        }
+      ],
+      "activeNav": [
+        "Présences"
+      ],
+      "dialogs": 0,
+      "bodyStart": "EDUFLOW GESTION SCOLAIRE École Audit Phase 2 02817 Cotonou ACCUEIL Tableau de bord SCOLARITÉ Élèves Personnel Structure académique Notes & bulletins Présences Emploi du temps Discipline FINANCES Tableau de bord financier Encaisser un paiement Facturation Impayés à recouvrer Gestion avancée DOCUMENTS Documents & impressions ADMINISTRATION Paramètres Serveur connecté Données synchronisées avec le serveur. v1.0 · prêt É",
+      "screenshot": "1440-attendance.png"
+    },
+    {
+      "route": "/finance",
+      "width": 1440,
+      "height": 1000,
+      "path": "/finance",
+      "title": "EDUFLOW — Gestion scolaire",
+      "h1": "Tableau de bord financier",
+      "overflowX": false,
+      "pageHeight": 3624,
+      "offenders": [],
+      "scrollOffenders": [],
+      "smallButtons": [],
+      "tinyText": [
+        {
+          "text": "Année scolaire 2026-2027",
+          "size": "10px"
+        },
+        {
+          "text": "Ctrl K",
+          "size": "10px"
+        },
+        {
+          "text": "2",
+          "size": "9px"
+        },
+        {
+          "text": "Administrateur",
+          "size": "10px"
+        },
+        {
+          "text": "0 FCFA",
+          "size": "10px"
+        },
+        {
+          "text": "0 FCFA",
+          "size": "10px"
+        },
+        {
+          "text": "15 KFCFA",
+          "size": "10px"
+        },
+        {
+          "text": "15 K",
+          "size": "10px"
+        },
+        {
+          "text": "FCFA",
+          "size": "10px"
+        },
+        {
+          "text": "30 KFCFA",
+          "size": "10px"
+        },
+        {
+          "text": "30 K",
+          "size": "10px"
+        },
+        {
+          "text": "FCFA",
+          "size": "10px"
+        }
+      ],
+      "activeNav": [
+        "Tableau de bord financier"
+      ],
+      "dialogs": 0,
+      "bodyStart": "EDUFLOW GESTION SCOLAIRE École Audit Phase 2 02817 Cotonou ACCUEIL Tableau de bord SCOLARITÉ Élèves Personnel Structure académique Notes & bulletins Présences Emploi du temps Discipline FINANCES Tableau de bord financier Encaisser un paiement Facturation Impayés à recouvrer Gestion avancée DOCUMENTS Documents & impressions ADMINISTRATION Paramètres Serveur connecté Données synchronisées avec le serveur. v1.0 · prêt É",
+      "screenshot": "1440-finance.png"
+    },
+    {
+      "route": "/finance/paiements",
+      "width": 1440,
+      "height": 1000,
+      "path": "/finance/paiements",
+      "title": "EDUFLOW — Gestion scolaire",
+      "h1": "Paiements et encaissements",
+      "overflowX": false,
+      "pageHeight": 1004,
+      "offenders": [],
+      "scrollOffenders": [],
+      "smallButtons": [],
+      "tinyText": [
+        {
+          "text": "Année scolaire 2026-2027",
+          "size": "10px"
+        },
+        {
+          "text": "Ctrl K",
+          "size": "10px"
+        },
+        {
+          "text": "2",
+          "size": "9px"
+        },
+        {
+          "text": "Administrateur",
+          "size": "10px"
+        }
+      ],
+      "activeNav": [
+        "Encaisser un paiement"
+      ],
+      "dialogs": 0,
+      "bodyStart": "EDUFLOW GESTION SCOLAIRE École Audit Phase 2 02817 Cotonou ACCUEIL Tableau de bord SCOLARITÉ Élèves Personnel Structure académique Notes & bulletins Présences Emploi du temps Discipline FINANCES Tableau de bord financier Encaisser un paiement Facturation Impayés à recouvrer Gestion avancée DOCUMENTS Documents & impressions ADMINISTRATION Paramètres Serveur connecté Données synchronisées avec le serveur. v1.0 · prêt É",
+      "screenshot": "1440-payments.png"
+    },
+    {
+      "route": "/finance/facturation",
+      "width": 1440,
+      "height": 1000,
+      "path": "/finance/facturation",
+      "title": "EDUFLOW — Gestion scolaire",
+      "h1": "Facturation",
+      "overflowX": false,
+      "pageHeight": 1000,
+      "offenders": [],
+      "scrollOffenders": [],
+      "smallButtons": [],
+      "tinyText": [
+        {
+          "text": "Année scolaire 2026-2027",
+          "size": "10px"
+        },
+        {
+          "text": "Ctrl K",
+          "size": "10px"
+        },
+        {
+          "text": "2",
+          "size": "9px"
+        },
+        {
+          "text": "Administrateur",
+          "size": "10px"
+        }
+      ],
+      "activeNav": [
+        "Facturation"
+      ],
+      "dialogs": 0,
+      "bodyStart": "EDUFLOW GESTION SCOLAIRE École Audit Phase 2 02817 Cotonou ACCUEIL Tableau de bord SCOLARITÉ Élèves Personnel Structure académique Notes & bulletins Présences Emploi du temps Discipline FINANCES Tableau de bord financier Encaisser un paiement Facturation Impayés à recouvrer Gestion avancée DOCUMENTS Documents & impressions ADMINISTRATION Paramètres Serveur connecté Données synchronisées avec le serveur. v1.0 · prêt É",
+      "screenshot": "1440-billing.png"
+    },
+    {
+      "route": "/finance/dettes",
+      "width": 1440,
+      "height": 1000,
+      "path": "/finance/dettes",
+      "title": "EDUFLOW — Gestion scolaire",
+      "h1": "Dettes et recouvrement",
+      "overflowX": false,
+      "pageHeight": 1439,
+      "offenders": [],
+      "scrollOffenders": [],
+      "smallButtons": [],
+      "tinyText": [
+        {
+          "text": "Année scolaire 2026-2027",
+          "size": "10px"
+        },
+        {
+          "text": "Ctrl K",
+          "size": "10px"
+        },
+        {
+          "text": "2",
+          "size": "9px"
+        },
+        {
+          "text": "Administrateur",
+          "size": "10px"
+        }
+      ],
+      "activeNav": [
+        "Impayés à recouvrer"
+      ],
+      "dialogs": 0,
+      "bodyStart": "EDUFLOW GESTION SCOLAIRE École Audit Phase 2 02817 Cotonou ACCUEIL Tableau de bord SCOLARITÉ Élèves Personnel Structure académique Notes & bulletins Présences Emploi du temps Discipline FINANCES Tableau de bord financier Encaisser un paiement Facturation Impayés à recouvrer Gestion avancée DOCUMENTS Documents & impressions ADMINISTRATION Paramètres Serveur connecté Données synchronisées avec le serveur. v1.0 · prêt É",
+      "screenshot": "1440-debts.png"
+    },
+    {
+      "route": "/documents",
+      "width": 1440,
+      "height": 1000,
+      "path": "/documents",
+      "title": "EDUFLOW — Gestion scolaire",
+      "h1": "Documents & impressions",
+      "overflowX": false,
+      "pageHeight": 1093,
+      "offenders": [],
+      "scrollOffenders": [],
+      "smallButtons": [],
+      "tinyText": [
+        {
+          "text": "Année scolaire 2026-2027",
+          "size": "10px"
+        },
+        {
+          "text": "Ctrl K",
+          "size": "10px"
+        },
+        {
+          "text": "2",
+          "size": "9px"
+        },
+        {
+          "text": "Administrateur",
+          "size": "10px"
+        },
+        {
+          "text": "·",
+          "size": "10px"
+        },
+        {
+          "text": "·  · Tél.",
+          "size": "10px"
+        }
+      ],
+      "activeNav": [
+        "Documents & impressions"
+      ],
+      "dialogs": 0,
+      "bodyStart": "EDUFLOW GESTION SCOLAIRE École Audit Phase 2 02817 Cotonou ACCUEIL Tableau de bord SCOLARITÉ Élèves Personnel Structure académique Notes & bulletins Présences Emploi du temps Discipline FINANCES Tableau de bord financier Encaisser un paiement Facturation Impayés à recouvrer Gestion avancée DOCUMENTS Documents & impressions ADMINISTRATION Paramètres Serveur connecté Données synchronisées avec le serveur. v1.0 · prêt É",
+      "screenshot": "1440-documents.png"
+    },
+    {
+      "route": "/settings",
+      "width": 1440,
+      "height": 1000,
+      "path": "/settings",
+      "title": "EDUFLOW — Gestion scolaire",
+      "h1": "Établissement",
+      "overflowX": false,
+      "pageHeight": 1460,
+      "offenders": [],
+      "scrollOffenders": [],
+      "smallButtons": [
+        {
+          "text": "",
+          "height": 20
+        }
+      ],
+      "tinyText": [
+        {
+          "text": "Année scolaire 2026-2027",
+          "size": "10px"
+        },
+        {
+          "text": "Ctrl K",
+          "size": "10px"
+        },
+        {
+          "text": "2",
+          "size": "9px"
+        },
+        {
+          "text": "Administrateur",
+          "size": "10px"
+        }
+      ],
+      "activeNav": [
+        "Établissement",
+        "Sauvegarde & restauration"
+      ],
+      "dialogs": 0,
+      "bodyStart": "EDUFLOW GESTION SCOLAIRE École Audit Phase 2 02817 Cotonou ACCUEIL Tableau de bord SCOLARITÉ Élèves Personnel Structure académique Notes & bulletins Présences Emploi du temps Discipline FINANCES Tableau de bord financier Encaisser un paiement Facturation Impayés à recouvrer Gestion avancée DOCUMENTS Documents & impressions ADMINISTRATION Paramètres Établissement Utilisateurs Rôles & permissions Impression Sauvegarde ",
+      "screenshot": "1440-settings.png"
+    },
+    {
+      "route": "/settings/utilisateurs",
+      "width": 1440,
+      "height": 1000,
+      "path": "/settings/utilisateurs",
+      "title": "EDUFLOW — Gestion scolaire",
+      "h1": "Utilisateurs",
+      "overflowX": false,
+      "pageHeight": 1000,
+      "offenders": [],
+      "scrollOffenders": [],
+      "smallButtons": [
+        {
+          "text": "",
+          "height": 27
+        },
+        {
+          "text": "",
+          "height": 27
+        },
+        {
+          "text": "",
+          "height": 27
+        },
+        {
+          "text": "",
+          "height": 27
+        },
+        {
+          "text": "",
+          "height": 27
+        },
+        {
+          "text": "",
+          "height": 27
+        },
+        {
+          "text": "",
+          "height": 27
+        },
+        {
+          "text": "",
+          "height": 27
+        },
+        {
+          "text": "",
+          "height": 27
+        },
+        {
+          "text": "",
+          "height": 27
+        }
+      ],
+      "tinyText": [
+        {
+          "text": "Année scolaire 2026-2027",
+          "size": "10px"
+        },
+        {
+          "text": "Ctrl K",
+          "size": "10px"
+        },
+        {
+          "text": "2",
+          "size": "9px"
+        },
+        {
+          "text": "Administrateur",
+          "size": "10px"
+        },
+        {
+          "text": "AA",
+          "size": "10px"
+        },
+        {
+          "text": "Administrateur",
+          "size": "10px"
+        },
+        {
+          "text": "AA",
+          "size": "10px"
+        },
+        {
+          "text": "Comptable",
+          "size": "10px"
+        },
+        {
+          "text": "AD",
+          "size": "10px"
+        },
+        {
+          "text": "Directeur",
+          "size": "10px"
+        },
+        {
+          "text": "AS",
+          "size": "10px"
+        },
+        {
+          "text": "Secrétaire",
+          "size": "10px"
+        }
+      ],
+      "activeNav": [
+        "Établissement",
+        "Utilisateurs",
+        "Sauvegarde & restauration"
+      ],
+      "dialogs": 0,
+      "bodyStart": "EDUFLOW GESTION SCOLAIRE École Audit Phase 2 02817 Cotonou ACCUEIL Tableau de bord SCOLARITÉ Élèves Personnel Structure académique Notes & bulletins Présences Emploi du temps Discipline FINANCES Tableau de bord financier Encaisser un paiement Facturation Impayés à recouvrer Gestion avancée DOCUMENTS Documents & impressions ADMINISTRATION Paramètres Établissement Utilisateurs Rôles & permissions Impression Sauvegarde ",
+      "screenshot": "1440-users.png"
+    },
+    {
+      "route": "/settings/roles",
+      "width": 1440,
+      "height": 1000,
+      "path": "/settings/roles",
+      "title": "EDUFLOW — Gestion scolaire",
+      "h1": "Rôles & permissions",
+      "overflowX": false,
+      "pageHeight": 1673,
+      "offenders": [],
+      "scrollOffenders": [],
+      "smallButtons": [],
+      "tinyText": [
+        {
+          "text": "Année scolaire 2026-2027",
+          "size": "10px"
+        },
+        {
+          "text": "Ctrl K",
+          "size": "10px"
+        },
+        {
+          "text": "2",
+          "size": "9px"
+        },
+        {
+          "text": "Administrateur",
+          "size": "10px"
+        },
+        {
+          "text": "dashboard.view",
+          "size": "10px"
+        },
+        {
+          "text": "students.view",
+          "size": "10px"
+        },
+        {
+          "text": "students.manage",
+          "size": "10px"
+        },
+        {
+          "text": "staff.view",
+          "size": "10px"
+        },
+        {
+          "text": "staff.manage",
+          "size": "10px"
+        },
+        {
+          "text": "academics.view",
+          "size": "10px"
+        },
+        {
+          "text": "academics.manage",
+          "size": "10px"
+        },
+        {
+          "text": "grades.manage",
+          "size": "10px"
+        }
+      ],
+      "activeNav": [
+        "Établissement",
+        "Rôles & permissions",
+        "Sauvegarde & restauration"
+      ],
+      "dialogs": 0,
+      "bodyStart": "EDUFLOW GESTION SCOLAIRE École Audit Phase 2 02817 Cotonou ACCUEIL Tableau de bord SCOLARITÉ Élèves Personnel Structure académique Notes & bulletins Présences Emploi du temps Discipline FINANCES Tableau de bord financier Encaisser un paiement Facturation Impayés à recouvrer Gestion avancée DOCUMENTS Documents & impressions ADMINISTRATION Paramètres Établissement Utilisateurs Rôles & permissions Impression Sauvegarde ",
+      "screenshot": "1440-roles.png"
+    },
+    {
+      "route": "/settings/impression",
+      "width": 1440,
+      "height": 1000,
+      "path": "/settings/impression",
+      "title": "EDUFLOW — Gestion scolaire",
+      "h1": "Impression",
+      "overflowX": false,
+      "pageHeight": 1000,
+      "offenders": [],
+      "scrollOffenders": [],
+      "smallButtons": [
+        {
+          "text": "",
+          "height": 20
+        }
+      ],
+      "tinyText": [
+        {
+          "text": "Année scolaire 2026-2027",
+          "size": "10px"
+        },
+        {
+          "text": "Ctrl K",
+          "size": "10px"
+        },
+        {
+          "text": "2",
+          "size": "9px"
+        },
+        {
+          "text": "Administrateur",
+          "size": "10px"
+        },
+        {
+          "text": "Bénin · Primaire et secondaire",
+          "size": "9px"
+        },
+        {
+          "text": "En-tête non défini",
+          "size": "9px"
+        },
+        {
+          "text": "Quartier de test · Cotonou · Tél. +229 90 00 00 00",
+          "size": "9px"
+        },
+        {
+          "text": "Pied de page non défini",
+          "size": "9px"
+        }
+      ],
+      "activeNav": [
+        "Établissement",
+        "Impression",
+        "Sauvegarde & restauration"
+      ],
+      "dialogs": 0,
+      "bodyStart": "EDUFLOW GESTION SCOLAIRE École Audit Phase 2 02817 Cotonou ACCUEIL Tableau de bord SCOLARITÉ Élèves Personnel Structure académique Notes & bulletins Présences Emploi du temps Discipline FINANCES Tableau de bord financier Encaisser un paiement Facturation Impayés à recouvrer Gestion avancée DOCUMENTS Documents & impressions ADMINISTRATION Paramètres Établissement Utilisateurs Rôles & permissions Impression Sauvegarde ",
+      "screenshot": "1440-printing.png"
+    },
+    {
+      "route": "/",
+      "width": 390,
+      "height": 844,
+      "path": "/",
+      "title": "EDUFLOW — Gestion scolaire",
+      "h1": "Bon après-midi, Administrateur",
+      "overflowX": false,
+      "pageHeight": 4811,
+      "offenders": [
+        {
+          "tag": "div",
+          "text": "",
+          "left": 182,
+          "right": 438,
+          "width": 256,
+          "className": "pointer-events-none absolute -right-16 -top-24 h-64 w-64 rounded-full bg-royal-400/10 blur-2xl"
+        }
+      ],
+      "scrollOffenders": [],
+      "smallButtons": [],
+      "tinyText": [
+        {
+          "text": "2",
+          "size": "9px"
+        },
+        {
+          "text": "0k",
+          "size": "10px"
+        },
+        {
+          "text": "0k",
+          "size": "10px"
+        },
+        {
+          "text": "15k",
+          "size": "10px"
+        },
+        {
+          "text": "15k",
+          "size": "10px"
+        },
+        {
+          "text": "30k",
+          "size": "10px"
+        },
+        {
+          "text": "30k",
+          "size": "10px"
+        },
+        {
+          "text": "45k",
+          "size": "10px"
+        },
+        {
+          "text": "45k",
+          "size": "10px"
+        },
+        {
+          "text": "60k",
+          "size": "10px"
+        },
+        {
+          "text": "60k",
+          "size": "10px"
+        },
+        {
+          "text": "1",
+          "size": "10px"
+        }
+      ],
+      "activeNav": [
+        "Tableau de bord"
+      ],
+      "dialogs": 0,
+      "bodyStart": "2 AA ACCUEIL Bon après-midi, Administrateur Bienvenue dans votre espace de gestion scolaire. Retrouvez ici l’essentiel de la journée du 3 décembre 2026. EDUFLOW Année scolaire 2026-2027 Actualiser Gérer les élèves ÉLÈVES INSCRITS 11 +11 ce mois 13 classes · 0 enseignants TOTAL ENCAISSÉ 60 000 FCFA Ce mois : 60 K FCFA FACTURES EN ATTENTE 300 000 FCFA Recouvrement : 17 % PRÉSENCES DU JOUR 9 / 11 82 % de présence Action",
+      "screenshot": "390-dashboard.png"
+    },
+    {
+      "route": "/students",
+      "width": 390,
+      "height": 844,
+      "path": "/students",
+      "title": "EDUFLOW — Gestion scolaire",
+      "h1": "Gestion des élèves",
+      "overflowX": false,
+      "pageHeight": 3693,
+      "offenders": [],
+      "scrollOffenders": [],
+      "smallButtons": [
+        {
+          "text": "Voir la fiche",
+          "height": 30
+        },
+        {
+          "text": "Modifier le dossier",
+          "height": 28
+        },
+        {
+          "text": "Supprimer",
+          "height": 28
+        },
+        {
+          "text": "Voir la fiche",
+          "height": 30
+        },
+        {
+          "text": "Modifier le dossier",
+          "height": 28
+        },
+        {
+          "text": "Supprimer",
+          "height": 28
+        },
+        {
+          "text": "Voir la fiche",
+          "height": 30
+        },
+        {
+          "text": "Modifier le dossier",
+          "height": 28
+        },
+        {
+          "text": "Supprimer",
+          "height": 28
+        },
+        {
+          "text": "Voir la fiche",
+          "height": 30
+        }
+      ],
+      "tinyText": [
+        {
+          "text": "2",
+          "size": "9px"
+        },
+        {
+          "text": "Plus d’actions",
+          "size": "10px"
+        },
+        {
+          "text": "Changer de classe",
+          "size": "10px"
+        },
+        {
+          "text": "Modifier le dossier",
+          "size": "10px"
+        },
+        {
+          "text": "Supprimer",
+          "size": "10px"
+        },
+        {
+          "text": "Plus d’actions",
+          "size": "10px"
+        },
+        {
+          "text": "Changer de classe",
+          "size": "10px"
+        },
+        {
+          "text": "Modifier le dossier",
+          "size": "10px"
+        },
+        {
+          "text": "Supprimer",
+          "size": "10px"
+        },
+        {
+          "text": "Plus d’actions",
+          "size": "10px"
+        },
+        {
+          "text": "Changer de classe",
+          "size": "10px"
+        },
+        {
+          "text": "Modifier le dossier",
+          "size": "10px"
+        }
+      ],
+      "activeNav": [
+        "Élèves"
+      ],
+      "dialogs": 0,
+      "bodyStart": "2 AA SCOLARITÉ Gestion des élèves Inscrivez, recherchez et suivez les dossiers des élèves de l’établissement. Inscrire un élève Exporter Importer Filtres Actualiser 11 élèves sur 11 dossiers 11 actifs 3 filles KA Adjovi Koffi ELV-2026-002 · Masculin CLASSE CP1 A PARENT / TUTEUR Koffi Parent +229 97 00 00 00 STATUT Actif INSCRIPTION 03/12/2026 ACTIONS Voir la fiche Plus d’actions TA AuditPhase2 TestUI ELV-2026-011 · M",
+      "screenshot": "390-students.png"
+    },
+    {
+      "route": "/students?new=1",
+      "width": 390,
+      "height": 844,
+      "path": "/students",
+      "title": "EDUFLOW — Gestion scolaire",
+      "h1": "Gestion des élèves",
+      "overflowX": false,
+      "pageHeight": 3693,
+      "offenders": [],
+      "scrollOffenders": [],
+      "smallButtons": [
+        {
+          "text": "Voir la fiche",
+          "height": 30
+        },
+        {
+          "text": "Modifier le dossier",
+          "height": 28
+        },
+        {
+          "text": "Supprimer",
+          "height": 28
+        },
+        {
+          "text": "Voir la fiche",
+          "height": 30
+        },
+        {
+          "text": "Modifier le dossier",
+          "height": 28
+        },
+        {
+          "text": "Supprimer",
+          "height": 28
+        },
+        {
+          "text": "Voir la fiche",
+          "height": 30
+        },
+        {
+          "text": "Modifier le dossier",
+          "height": 28
+        },
+        {
+          "text": "Supprimer",
+          "height": 28
+        },
+        {
+          "text": "Voir la fiche",
+          "height": 30
+        }
+      ],
+      "tinyText": [
+        {
+          "text": "2",
+          "size": "9px"
+        },
+        {
+          "text": "Plus d’actions",
+          "size": "10px"
+        },
+        {
+          "text": "Changer de classe",
+          "size": "10px"
+        },
+        {
+          "text": "Modifier le dossier",
+          "size": "10px"
+        },
+        {
+          "text": "Supprimer",
+          "size": "10px"
+        },
+        {
+          "text": "Plus d’actions",
+          "size": "10px"
+        },
+        {
+          "text": "Changer de classe",
+          "size": "10px"
+        },
+        {
+          "text": "Modifier le dossier",
+          "size": "10px"
+        },
+        {
+          "text": "Supprimer",
+          "size": "10px"
+        },
+        {
+          "text": "Plus d’actions",
+          "size": "10px"
+        },
+        {
+          "text": "Changer de classe",
+          "size": "10px"
+        },
+        {
+          "text": "Modifier le dossier",
+          "size": "10px"
+        }
+      ],
+      "activeNav": [
+        "Élèves"
+      ],
+      "dialogs": 1,
+      "bodyStart": "2 AA SCOLARITÉ Gestion des élèves Inscrivez, recherchez et suivez les dossiers des élèves de l’établissement. Inscrire un élève Exporter Importer Filtres Actualiser 11 élèves sur 11 dossiers 11 actifs 3 filles KA Adjovi Koffi ELV-2026-002 · Masculin CLASSE CP1 A PARENT / TUTEUR Koffi Parent +229 97 00 00 00 STATUT Actif INSCRIPTION 03/12/2026 ACTIONS Voir la fiche Plus d’actions TA AuditPhase2 TestUI ELV-2026-011 · M",
+      "screenshot": "390-student-form.png"
+    },
+    {
+      "route": "/academics/grades",
+      "width": 390,
+      "height": 844,
+      "path": "/academics/grades",
+      "title": "EDUFLOW — Gestion scolaire",
+      "h1": "Saisie des notes",
+      "overflowX": false,
+      "pageHeight": 2730,
+      "offenders": [],
+      "scrollOffenders": [],
+      "smallButtons": [],
+      "tinyText": [
+        {
+          "text": "2",
+          "size": "9px"
+        },
+        {
+          "text": "KA",
+          "size": "10px"
+        },
+        {
+          "text": "Moyenne",
+          "size": "10px"
+        },
+        {
+          "text": "TA",
+          "size": "10px"
+        },
+        {
+          "text": "Moyenne",
+          "size": "10px"
+        },
+        {
+          "text": "TA",
+          "size": "10px"
+        },
+        {
+          "text": "Moyenne",
+          "size": "10px"
+        },
+        {
+          "text": "TA",
+          "size": "10px"
+        },
+        {
+          "text": "Moyenne",
+          "size": "10px"
+        },
+        {
+          "text": "TA",
+          "size": "10px"
+        },
+        {
+          "text": "Moyenne",
+          "size": "10px"
+        },
+        {
+          "text": "TA",
+          "size": "10px"
+        }
+      ],
+      "activeNav": [
+        "Classes",
+        "Niveaux",
+        "Matières",
+        "Années & trimestres",
+        "Saisie des notes"
+      ],
+      "dialogs": 0,
+      "bodyStart": "2 AA ÉVALUATION Saisie des notes Devoirs et compositions par classe, matière et trimestre. La composition compte double. Bulletins Enregistrer Année scolaire 2026-2027 Sélectionnez la classe, le trimestre et la matière avant de saisir les notes. 1. Classe Sélectionner une classe CP1 A CP2 A CE1 A CE2 A CM1 A CM2 A 6ème A 5ème A 4ème A 3ème A 2nde A 1ère A Terminale A 2. Trimestre Sélectionner un trimestre Trimestre 1",
+      "screenshot": "390-grades.png"
+    },
+    {
+      "route": "/academics/report-cards",
+      "width": 390,
+      "height": 844,
+      "path": "/academics/report-cards",
+      "title": "EDUFLOW — Gestion scolaire",
+      "h1": "Bulletins scolaires",
+      "overflowX": false,
+      "pageHeight": 10694,
+      "offenders": [],
+      "scrollOffenders": [],
+      "smallButtons": [],
+      "tinyText": [
+        {
+          "text": "2",
+          "size": "9px"
+        },
+        {
+          "text": "Élève",
+          "size": "10px"
+        },
+        {
+          "text": "Matricule",
+          "size": "10px"
+        },
+        {
+          "text": "Classe",
+          "size": "10px"
+        },
+        {
+          "text": "Professeur principal",
+          "size": "10px"
+        },
+        {
+          "text": "Moyenne générale",
+          "size": "10px"
+        },
+        {
+          "text": "Rang",
+          "size": "10px"
+        },
+        {
+          "text": "Assiduité",
+          "size": "10px"
+        },
+        {
+          "text": "1 absence(s)",
+          "size": "10px"
+        },
+        {
+          "text": "Mention",
+          "size": "10px"
+        },
+        {
+          "text": "Appréciation du conseil de classe",
+          "size": "10px"
+        },
+        {
+          "text": "Édité le 03/12/2026",
+          "size": "10px"
+        }
+      ],
+      "activeNav": [
+        "Classes",
+        "Niveaux",
+        "Matières",
+        "Années & trimestres",
+        "Bulletins scolaires"
+      ],
+      "dialogs": 0,
+      "bodyStart": "2 AA ÉVALUATION Bulletins scolaires Générez et imprimez les bulletins trimestriels individuels ou de toute une classe. Imprimer les bulletins Toute la classe Classe CP1 A CP2 A CE1 A CE2 A CM1 A CM2 A 6ème A 5ème A 4ème A 3ème A 2nde A 1ère A Terminale A Trimestre Trimestre 1 Trimestre 2 Trimestre 3 Élève Toute la classe (11) Adjovi Koffi AuditPhase2 TestUI AuditPhase2 TestUI AuditPhase2 TestUI AuditPhase2 TestUI Aud",
+      "screenshot": "390-report-cards.png"
+    },
+    {
+      "route": "/attendance",
+      "width": 390,
+      "height": 844,
+      "path": "/attendance",
+      "title": "EDUFLOW — Gestion scolaire",
+      "h1": "Présences",
+      "overflowX": false,
+      "pageHeight": 2645,
+      "offenders": [],
+      "scrollOffenders": [],
+      "smallButtons": [],
+      "tinyText": [
+        {
+          "text": "2",
+          "size": "9px"
+        }
+      ],
+      "activeNav": [
+        "Présences"
+      ],
+      "dialogs": 0,
+      "bodyStart": "2 AA SCOLARITÉ · VIE SCOLAIRE Présences 1. Choisissez la classe. 2. Vérifiez la date. 3. Indiquez le statut de chaque élève, puis enregistrez. Enregistrer l’appel Appel du jour Historique 0 1. Classe à appeler CP1 A CP2 A CE1 A CE2 A CM1 A CM2 A 6ème A 5ème A 4ème A 3ème A 2nde A 1ère A Terminale A 2. Date de l’appel 3. TAUX DE PRÉSENCE 82 % PRÉSENTS 8 ABSENTS 1 RETARDS 1 JUSTIFIÉS 1 Liste d’appel · CP1 A 03/12/2026 ",
+      "screenshot": "390-attendance.png"
+    },
+    {
+      "route": "/finance",
+      "width": 390,
+      "height": 844,
+      "path": "/finance",
+      "title": "EDUFLOW — Gestion scolaire",
+      "h1": "Tableau de bord financier",
+      "overflowX": false,
+      "pageHeight": 7265,
+      "offenders": [],
+      "scrollOffenders": [],
+      "smallButtons": [],
+      "tinyText": [
+        {
+          "text": "2",
+          "size": "9px"
+        },
+        {
+          "text": "0 FCFA",
+          "size": "10px"
+        },
+        {
+          "text": "0 FCFA",
+          "size": "10px"
+        },
+        {
+          "text": "15 KFCFA",
+          "size": "10px"
+        },
+        {
+          "text": "15 K",
+          "size": "10px"
+        },
+        {
+          "text": "FCFA",
+          "size": "10px"
+        },
+        {
+          "text": "30 KFCFA",
+          "size": "10px"
+        },
+        {
+          "text": "30 K",
+          "size": "10px"
+        },
+        {
+          "text": "FCFA",
+          "size": "10px"
+        },
+        {
+          "text": "45 KFCFA",
+          "size": "10px"
+        },
+        {
+          "text": "45 K",
+          "size": "10px"
+        },
+        {
+          "text": "FCFA",
+          "size": "10px"
+        }
+      ],
+      "activeNav": [
+        "Tableau de bord financier"
+      ],
+      "dialogs": 0,
+      "bodyStart": "2 AA Tableau de bord financier Facturation, encaissements, recouvrement et trésorerie de l’établissement. Générer la facturation Facture individuelle Encaisser Année Toutes les années 2026-2027 Trimestre Toute l’année Trimestre 1 Trimestre 2 Trimestre 3 Mois Tous les mois décembre 2026 novembre 2026 octobre 2026 septembre 2026 août 2026 juillet 2026 juin 2026 mai 2026 avril 2026 mars 2026 février 2026 janvier 2026 Ni",
+      "screenshot": "390-finance.png"
+    },
+    {
+      "route": "/finance/paiements",
+      "width": 390,
+      "height": 844,
+      "path": "/finance/paiements",
+      "title": "EDUFLOW — Gestion scolaire",
+      "h1": "Paiements et encaissements",
+      "overflowX": false,
+      "pageHeight": 2527,
+      "offenders": [],
+      "scrollOffenders": [],
+      "smallButtons": [],
+      "tinyText": [
+        {
+          "text": "2",
+          "size": "9px"
+        }
+      ],
+      "activeNav": [
+        "Encaisser un paiement"
+      ],
+      "dialogs": 0,
+      "bodyStart": "2 AA Paiements et encaissements Chaque paiement est imputé aux factures, conserve un reçu et ne peut jamais être supprimé. Exporter Encaisser un paiement PAIEMENTS VALIDES 5 TOTAL ENCAISSÉ 60 000 FCFA ENCAISSÉ AUJOURD’HUI 60 000 FCFA PAIEMENTS ANNULÉS 1 Conservés pour audit Mode Tous les modes Espèces Mobile money Virement bancaire Chèque Autre moyen Du Au REC-2026-0006 Annulé DATE 21/09/2099 ÉLÈVE Awa Diop ELV-2026-",
+      "screenshot": "390-payments.png"
+    },
+    {
+      "route": "/documents",
+      "width": 390,
+      "height": 844,
+      "path": "/documents",
+      "title": "EDUFLOW — Gestion scolaire",
+      "h1": "Documents & impressions",
+      "overflowX": false,
+      "pageHeight": 1808,
+      "offenders": [],
+      "scrollOffenders": [],
+      "smallButtons": [],
+      "tinyText": [
+        {
+          "text": "2",
+          "size": "9px"
+        },
+        {
+          "text": "·",
+          "size": "10px"
+        },
+        {
+          "text": "·  · Tél.",
+          "size": "10px"
+        }
+      ],
+      "activeNav": [
+        "Documents & impressions"
+      ],
+      "dialogs": 0,
+      "bodyStart": "2 AA ADMINISTRATION · DOCUMENTS Documents & impressions Choisissez un document, vérifiez l’aperçu, puis imprimez-le ou enregistrez-le en PDF via la fenêtre d’impression du navigateur. Imprimer / PDF Certificat Reçu Liste 1. Choisissez le type de document. 2. Sélectionnez l’élève, le paiement ou la classe. 3. Vérifiez l’aperçu avant impression. Élève Adjovi Koffi — ELV-2026-002 AuditPhase2 TestUI — ELV-2026-011 AuditP",
+      "screenshot": "390-documents.png"
+    },
+    {
+      "route": "/settings",
+      "width": 390,
+      "height": 844,
+      "path": "/settings",
+      "title": "EDUFLOW — Gestion scolaire",
+      "h1": "Établissement",
+      "overflowX": false,
+      "pageHeight": 2377,
+      "offenders": [],
+      "scrollOffenders": [],
+      "smallButtons": [
+        {
+          "text": "",
+          "height": 20
+        }
+      ],
+      "tinyText": [
+        {
+          "text": "2",
+          "size": "9px"
+        }
+      ],
+      "activeNav": [
+        "Établissement",
+        "Sauvegarde & restauration"
+      ],
+      "dialogs": 0,
+      "bodyStart": "2 AA ADMINISTRATION Établissement Identité, coordonnées et préférences générales utilisées dans toute l’application. Enregistrer Identité de l’établissement Ces informations apparaissent sur les documents officiels. AUD202817 Nom complet* Sigle / nom court* Type d’établissement Devise / slogan Coordonnées Contact et localisation de l’établissement. Adresse Ville Pays Téléphone E-mail Site web Direction & préférences ",
+      "screenshot": "390-settings.png"
+    },
+    {
+      "route": "/students",
+      "width": 768,
+      "height": 1024,
+      "path": "/students",
+      "title": "EDUFLOW — Gestion scolaire",
+      "h1": "Gestion des élèves",
+      "overflowX": false,
+      "pageHeight": 1699,
+      "offenders": [],
+      "scrollOffenders": [],
+      "smallButtons": [
+        {
+          "text": "Supprimer",
+          "height": 28
+        },
+        {
+          "text": "Supprimer",
+          "height": 28
+        },
+        {
+          "text": "Supprimer",
+          "height": 28
+        },
+        {
+          "text": "Supprimer",
+          "height": 28
+        },
+        {
+          "text": "Supprimer",
+          "height": 28
+        },
+        {
+          "text": "Supprimer",
+          "height": 28
+        },
+        {
+          "text": "Supprimer",
+          "height": 28
+        },
+        {
+          "text": "Supprimer",
+          "height": 28
+        },
+        {
+          "text": "Supprimer",
+          "height": 28
+        },
+        {
+          "text": "Supprimer",
+          "height": 28
+        }
+      ],
+      "tinyText": [
+        {
+          "text": "Ctrl K",
+          "size": "10px"
+        },
+        {
+          "text": "2",
+          "size": "9px"
+        },
+        {
+          "text": "Administrateur",
+          "size": "10px"
+        },
+        {
+          "text": "Plus d’actions",
+          "size": "10px"
+        },
+        {
+          "text": "Changer de classe",
+          "size": "10px"
+        },
+        {
+          "text": "Modifier le dossier",
+          "size": "10px"
+        },
+        {
+          "text": "Supprimer",
+          "size": "10px"
+        },
+        {
+          "text": "Plus d’actions",
+          "size": "10px"
+        },
+        {
+          "text": "Changer de classe",
+          "size": "10px"
+        },
+        {
+          "text": "Modifier le dossier",
+          "size": "10px"
+        },
+        {
+          "text": "Supprimer",
+          "size": "10px"
+        },
+        {
+          "text": "Plus d’actions",
+          "size": "10px"
+        }
+      ],
+      "activeNav": [
+        "Élèves"
+      ],
+      "dialogs": 0,
+      "bodyStart": "Ctrl K Serveur connecté 2 AA Administrateur Audit Administrateur SCOLARITÉ Gestion des élèves Inscrivez, recherchez et suivez les dossiers des élèves de l’établissement. Inscrire un élève Exporter Importer Filtres Actualiser 11 élèves sur 11 dossiers 11 actifs 3 filles ÉLÈVE CLASSE PARENT / TUTEUR STATUT INSCRIPTION ACTIONS KA Adjovi Koffi ELV-2026-002 · Masculin CP1 A Koffi Parent +229 97 00 00 00 Actif 03/12/2026 V",
+      "screenshot": "768-students.png"
+    },
+    {
+      "route": "/academics/grades",
+      "width": 768,
+      "height": 1024,
+      "path": "/academics/grades",
+      "title": "EDUFLOW — Gestion scolaire",
+      "h1": "Saisie des notes",
+      "overflowX": false,
+      "pageHeight": 1458,
+      "offenders": [],
+      "scrollOffenders": [],
+      "smallButtons": [],
+      "tinyText": [
+        {
+          "text": "Ctrl K",
+          "size": "10px"
+        },
+        {
+          "text": "2",
+          "size": "9px"
+        },
+        {
+          "text": "Administrateur",
+          "size": "10px"
+        },
+        {
+          "text": "KA",
+          "size": "10px"
+        },
+        {
+          "text": "ELV-2026-002",
+          "size": "10px"
+        },
+        {
+          "text": "TA",
+          "size": "10px"
+        },
+        {
+          "text": "ELV-2026-011",
+          "size": "10px"
+        },
+        {
+          "text": "TA",
+          "size": "10px"
+        },
+        {
+          "text": "ELV-2026-010",
+          "size": "10px"
+        },
+        {
+          "text": "TA",
+          "size": "10px"
+        },
+        {
+          "text": "ELV-2026-009",
+          "size": "10px"
+        },
+        {
+          "text": "TA",
+          "size": "10px"
+        }
+      ],
+      "activeNav": [
+        "Classes",
+        "Niveaux",
+        "Matières",
+        "Années & trimestres",
+        "Saisie des notes"
+      ],
+      "dialogs": 0,
+      "bodyStart": "Ctrl K Serveur connecté 2 AA Administrateur Audit Administrateur ÉVALUATION Saisie des notes Devoirs et compositions par classe, matière et trimestre. La composition compte double. Bulletins Enregistrer Année scolaire 2026-2027 Sélectionnez la classe, le trimestre et la matière avant de saisir les notes. 1. Classe Sélectionner une classe CP1 A CP2 A CE1 A CE2 A CM1 A CM2 A 6ème A 5ème A 4ème A 3ème A 2nde A 1ère A Te",
+      "screenshot": "768-grades.png"
+    },
+    {
+      "route": "/academics/report-cards",
+      "width": 768,
+      "height": 1024,
+      "path": "/academics/report-cards",
+      "title": "EDUFLOW — Gestion scolaire",
+      "h1": "Bulletins scolaires",
+      "overflowX": false,
+      "pageHeight": 7449,
+      "offenders": [],
+      "scrollOffenders": [],
+      "smallButtons": [],
+      "tinyText": [
+        {
+          "text": "Ctrl K",
+          "size": "10px"
+        },
+        {
+          "text": "2",
+          "size": "9px"
+        },
+        {
+          "text": "Administrateur",
+          "size": "10px"
+        },
+        {
+          "text": "Élève",
+          "size": "10px"
+        },
+        {
+          "text": "Matricule",
+          "size": "10px"
+        },
+        {
+          "text": "Classe",
+          "size": "10px"
+        },
+        {
+          "text": "Professeur principal",
+          "size": "10px"
+        },
+        {
+          "text": "Moyenne générale",
+          "size": "10px"
+        },
+        {
+          "text": "Rang",
+          "size": "10px"
+        },
+        {
+          "text": "Assiduité",
+          "size": "10px"
+        },
+        {
+          "text": "1 absence(s)",
+          "size": "10px"
+        },
+        {
+          "text": "Mention",
+          "size": "10px"
+        }
+      ],
+      "activeNav": [
+        "Classes",
+        "Niveaux",
+        "Matières",
+        "Années & trimestres",
+        "Bulletins scolaires"
+      ],
+      "dialogs": 0,
+      "bodyStart": "Ctrl K Serveur connecté 2 AA Administrateur Audit Administrateur ÉVALUATION Bulletins scolaires Générez et imprimez les bulletins trimestriels individuels ou de toute une classe. Imprimer les bulletins Toute la classe Classe CP1 A CP2 A CE1 A CE2 A CM1 A CM2 A 6ème A 5ème A 4ème A 3ème A 2nde A 1ère A Terminale A Trimestre Trimestre 1 Trimestre 2 Trimestre 3 Élève Toute la classe (11) Adjovi Koffi AuditPhase2 TestUI ",
+      "screenshot": "768-report-cards.png"
+    },
+    {
+      "route": "/finance",
+      "width": 768,
+      "height": 1024,
+      "path": "/finance",
+      "title": "EDUFLOW — Gestion scolaire",
+      "h1": "Tableau de bord financier",
+      "overflowX": false,
+      "pageHeight": 4607,
+      "offenders": [],
+      "scrollOffenders": [],
+      "smallButtons": [],
+      "tinyText": [
+        {
+          "text": "Ctrl K",
+          "size": "10px"
+        },
+        {
+          "text": "2",
+          "size": "9px"
+        },
+        {
+          "text": "Administrateur",
+          "size": "10px"
+        },
+        {
+          "text": "0 FCFA",
+          "size": "10px"
+        },
+        {
+          "text": "0 FCFA",
+          "size": "10px"
+        },
+        {
+          "text": "15 KFCFA",
+          "size": "10px"
+        },
+        {
+          "text": "15 K",
+          "size": "10px"
+        },
+        {
+          "text": "FCFA",
+          "size": "10px"
+        },
+        {
+          "text": "30 KFCFA",
+          "size": "10px"
+        },
+        {
+          "text": "30 K",
+          "size": "10px"
+        },
+        {
+          "text": "FCFA",
+          "size": "10px"
+        },
+        {
+          "text": "45 KFCFA",
+          "size": "10px"
+        }
+      ],
+      "activeNav": [
+        "Tableau de bord financier"
+      ],
+      "dialogs": 0,
+      "bodyStart": "Ctrl K Serveur connecté 2 AA Administrateur Audit Administrateur Tableau de bord financier Facturation, encaissements, recouvrement et trésorerie de l’établissement. Générer la facturation Facture individuelle Encaisser Année Toutes les années 2026-2027 Trimestre Toute l’année Trimestre 1 Trimestre 2 Trimestre 3 Mois Tous les mois décembre 2026 novembre 2026 octobre 2026 septembre 2026 août 2026 juillet 2026 juin 202",
+      "screenshot": "768-finance.png"
+    },
+    {
+      "route": "/",
+      "width": 1366,
+      "height": 768,
+      "path": "/",
+      "title": "EDUFLOW — Gestion scolaire",
+      "h1": "Bon après-midi, Administrateur",
+      "overflowX": false,
+      "pageHeight": 2403,
+      "offenders": [
+        {
+          "tag": "div",
+          "text": "",
+          "left": 1134,
+          "right": 1390,
+          "width": 256,
+          "className": "pointer-events-none absolute -right-16 -top-24 h-64 w-64 rounded-full bg-royal-400/10 blur-2xl"
+        }
+      ],
+      "scrollOffenders": [],
+      "smallButtons": [],
+      "tinyText": [
+        {
+          "text": "Année scolaire 2026-2027",
+          "size": "10px"
+        },
+        {
+          "text": "Ctrl K",
+          "size": "10px"
+        },
+        {
+          "text": "2",
+          "size": "9px"
+        },
+        {
+          "text": "Administrateur",
+          "size": "10px"
+        },
+        {
+          "text": "0k",
+          "size": "10px"
+        },
+        {
+          "text": "0k",
+          "size": "10px"
+        },
+        {
+          "text": "15k",
+          "size": "10px"
+        },
+        {
+          "text": "15k",
+          "size": "10px"
+        },
+        {
+          "text": "30k",
+          "size": "10px"
+        },
+        {
+          "text": "30k",
+          "size": "10px"
+        },
+        {
+          "text": "45k",
+          "size": "10px"
+        },
+        {
+          "text": "45k",
+          "size": "10px"
+        }
+      ],
+      "activeNav": [
+        "Tableau de bord"
+      ],
+      "dialogs": 0,
+      "bodyStart": "EDUFLOW GESTION SCOLAIRE École Audit Phase 2 02817 Cotonou ACCUEIL Tableau de bord SCOLARITÉ Élèves Personnel Structure académique Notes & bulletins Présences Emploi du temps Discipline FINANCES Tableau de bord financier Encaisser un paiement Facturation Impayés à recouvrer Gestion avancée DOCUMENTS Documents & impressions ADMINISTRATION Paramètres Serveur connecté Données synchronisées avec le serveur. v1.0 · prêt É",
+      "screenshot": "1366-dashboard.png"
+    },
+    {
+      "route": "/students",
+      "width": 1366,
+      "height": 768,
+      "path": "/students",
+      "title": "EDUFLOW — Gestion scolaire",
+      "h1": "Gestion des élèves",
+      "overflowX": false,
+      "pageHeight": 1468,
+      "offenders": [],
+      "scrollOffenders": [],
+      "smallButtons": [
+        {
+          "text": "Voir la fiche",
+          "height": 31
+        },
+        {
+          "text": "Modifier le dossier",
+          "height": 28
+        },
+        {
+          "text": "Supprimer",
+          "height": 28
+        },
+        {
+          "text": "Voir la fiche",
+          "height": 31
+        },
+        {
+          "text": "Modifier le dossier",
+          "height": 28
+        },
+        {
+          "text": "Supprimer",
+          "height": 28
+        },
+        {
+          "text": "Voir la fiche",
+          "height": 31
+        },
+        {
+          "text": "Modifier le dossier",
+          "height": 28
+        },
+        {
+          "text": "Supprimer",
+          "height": 28
+        },
+        {
+          "text": "Voir la fiche",
+          "height": 31
+        }
+      ],
+      "tinyText": [
+        {
+          "text": "Année scolaire 2026-2027",
+          "size": "10px"
+        },
+        {
+          "text": "Ctrl K",
+          "size": "10px"
+        },
+        {
+          "text": "2",
+          "size": "9px"
+        },
+        {
+          "text": "Administrateur",
+          "size": "10px"
+        },
+        {
+          "text": "Plus d’actions",
+          "size": "10px"
+        },
+        {
+          "text": "Changer de classe",
+          "size": "10px"
+        },
+        {
+          "text": "Modifier le dossier",
+          "size": "10px"
+        },
+        {
+          "text": "Supprimer",
+          "size": "10px"
+        },
+        {
+          "text": "Plus d’actions",
+          "size": "10px"
+        },
+        {
+          "text": "Changer de classe",
+          "size": "10px"
+        },
+        {
+          "text": "Modifier le dossier",
+          "size": "10px"
+        },
+        {
+          "text": "Supprimer",
+          "size": "10px"
+        }
+      ],
+      "activeNav": [
+        "Élèves"
+      ],
+      "dialogs": 0,
+      "bodyStart": "EDUFLOW GESTION SCOLAIRE École Audit Phase 2 02817 Cotonou ACCUEIL Tableau de bord SCOLARITÉ Élèves Personnel Structure académique Notes & bulletins Présences Emploi du temps Discipline FINANCES Tableau de bord financier Encaisser un paiement Facturation Impayés à recouvrer Gestion avancée DOCUMENTS Documents & impressions ADMINISTRATION Paramètres Serveur connecté Données synchronisées avec le serveur. v1.0 · prêt É",
+      "screenshot": "1366-students.png"
+    },
+    {
+      "route": "/finance",
+      "width": 1366,
+      "height": 768,
+      "path": "/finance",
+      "title": "EDUFLOW — Gestion scolaire",
+      "h1": "Tableau de bord financier",
+      "overflowX": false,
+      "pageHeight": 3624,
+      "offenders": [],
+      "scrollOffenders": [],
+      "smallButtons": [],
+      "tinyText": [
+        {
+          "text": "Année scolaire 2026-2027",
+          "size": "10px"
+        },
+        {
+          "text": "Ctrl K",
+          "size": "10px"
+        },
+        {
+          "text": "2",
+          "size": "9px"
+        },
+        {
+          "text": "Administrateur",
+          "size": "10px"
+        },
+        {
+          "text": "0 FCFA",
+          "size": "10px"
+        },
+        {
+          "text": "0 FCFA",
+          "size": "10px"
+        },
+        {
+          "text": "15 KFCFA",
+          "size": "10px"
+        },
+        {
+          "text": "15 K",
+          "size": "10px"
+        },
+        {
+          "text": "FCFA",
+          "size": "10px"
+        },
+        {
+          "text": "30 KFCFA",
+          "size": "10px"
+        },
+        {
+          "text": "30 K",
+          "size": "10px"
+        },
+        {
+          "text": "FCFA",
+          "size": "10px"
+        }
+      ],
+      "activeNav": [
+        "Tableau de bord financier"
+      ],
+      "dialogs": 0,
+      "bodyStart": "EDUFLOW GESTION SCOLAIRE École Audit Phase 2 02817 Cotonou ACCUEIL Tableau de bord SCOLARITÉ Élèves Personnel Structure académique Notes & bulletins Présences Emploi du temps Discipline FINANCES Tableau de bord financier Encaisser un paiement Facturation Impayés à recouvrer Gestion avancée DOCUMENTS Documents & impressions ADMINISTRATION Paramètres Serveur connecté Données synchronisées avec le serveur. v1.0 · prêt É",
+      "screenshot": "1366-finance.png"
+    },
+    {
+      "route": "/students",
+      "width": 360,
+      "height": 800,
+      "path": "/students",
+      "title": "EDUFLOW — Gestion scolaire",
+      "h1": "Gestion des élèves",
+      "overflowX": false,
+      "pageHeight": 3786,
+      "offenders": [],
+      "scrollOffenders": [],
+      "smallButtons": [
+        {
+          "text": "Voir la fiche",
+          "height": 30
+        },
+        {
+          "text": "Modifier le dossier",
+          "height": 28
+        },
+        {
+          "text": "Supprimer",
+          "height": 28
+        },
+        {
+          "text": "Voir la fiche",
+          "height": 30
+        },
+        {
+          "text": "Modifier le dossier",
+          "height": 28
+        },
+        {
+          "text": "Supprimer",
+          "height": 28
+        },
+        {
+          "text": "Voir la fiche",
+          "height": 30
+        },
+        {
+          "text": "Modifier le dossier",
+          "height": 28
+        },
+        {
+          "text": "Supprimer",
+          "height": 28
+        },
+        {
+          "text": "Voir la fiche",
+          "height": 30
+        }
+      ],
+      "tinyText": [
+        {
+          "text": "2",
+          "size": "9px"
+        },
+        {
+          "text": "Plus d’actions",
+          "size": "10px"
+        },
+        {
+          "text": "Changer de classe",
+          "size": "10px"
+        },
+        {
+          "text": "Modifier le dossier",
+          "size": "10px"
+        },
+        {
+          "text": "Supprimer",
+          "size": "10px"
+        },
+        {
+          "text": "Plus d’actions",
+          "size": "10px"
+        },
+        {
+          "text": "Changer de classe",
+          "size": "10px"
+        },
+        {
+          "text": "Modifier le dossier",
+          "size": "10px"
+        },
+        {
+          "text": "Supprimer",
+          "size": "10px"
+        },
+        {
+          "text": "Plus d’actions",
+          "size": "10px"
+        },
+        {
+          "text": "Changer de classe",
+          "size": "10px"
+        },
+        {
+          "text": "Modifier le dossier",
+          "size": "10px"
+        }
+      ],
+      "activeNav": [
+        "Élèves"
+      ],
+      "dialogs": 0,
+      "bodyStart": "2 AA SCOLARITÉ Gestion des élèves Inscrivez, recherchez et suivez les dossiers des élèves de l’établissement. Inscrire un élève Exporter Importer Filtres Actualiser 11 élèves sur 11 dossiers 11 actifs 3 filles KA Adjovi Koffi ELV-2026-002 · Masculin CLASSE CP1 A PARENT / TUTEUR Koffi Parent +229 97 00 00 00 STATUT Actif INSCRIPTION 03/12/2026 ACTIONS Voir la fiche Plus d’actions TA AuditPhase2 TestUI ELV-2026-011 · M",
+      "screenshot": "360-students.png"
+    },
+    {
+      "route": "/academics/report-cards",
+      "width": 360,
+      "height": 800,
+      "path": "/academics/report-cards",
+      "title": "EDUFLOW — Gestion scolaire",
+      "h1": "Bulletins scolaires",
+      "overflowX": false,
+      "pageHeight": 10975,
+      "offenders": [],
+      "scrollOffenders": [],
+      "smallButtons": [],
+      "tinyText": [
+        {
+          "text": "2",
+          "size": "9px"
+        },
+        {
+          "text": "Élève",
+          "size": "10px"
+        },
+        {
+          "text": "Matricule",
+          "size": "10px"
+        },
+        {
+          "text": "Classe",
+          "size": "10px"
+        },
+        {
+          "text": "Professeur principal",
+          "size": "10px"
+        },
+        {
+          "text": "Moyenne générale",
+          "size": "10px"
+        },
+        {
+          "text": "Rang",
+          "size": "10px"
+        },
+        {
+          "text": "Assiduité",
+          "size": "10px"
+        },
+        {
+          "text": "1 absence(s)",
+          "size": "10px"
+        },
+        {
+          "text": "Mention",
+          "size": "10px"
+        },
+        {
+          "text": "Appréciation du conseil de classe",
+          "size": "10px"
+        },
+        {
+          "text": "Édité le 03/12/2026",
+          "size": "10px"
+        }
+      ],
+      "activeNav": [
+        "Classes",
+        "Niveaux",
+        "Matières",
+        "Années & trimestres",
+        "Bulletins scolaires"
+      ],
+      "dialogs": 0,
+      "bodyStart": "2 AA ÉVALUATION Bulletins scolaires Générez et imprimez les bulletins trimestriels individuels ou de toute une classe. Imprimer les bulletins Toute la classe Classe CP1 A CP2 A CE1 A CE2 A CM1 A CM2 A 6ème A 5ème A 4ème A 3ème A 2nde A 1ère A Terminale A Trimestre Trimestre 1 Trimestre 2 Trimestre 3 Élève Toute la classe (11) Adjovi Koffi AuditPhase2 TestUI AuditPhase2 TestUI AuditPhase2 TestUI AuditPhase2 TestUI Aud",
+      "screenshot": "360-report-cards.png"
+    }
+  ],
+  "navigation": [
+    {
+      "href": "/",
+      "path": "/",
+      "h1": "Bon après-midi, Administrateur",
+      "active": [
+        "Tableau de bord"
+      ],
+      "unauthorized": false
+    },
+    {
+      "href": "/students",
+      "path": "/students",
+      "h1": "Gestion des élèves",
+      "active": [
+        "Élèves"
+      ],
+      "unauthorized": false
+    },
+    {
+      "href": "/staff",
+      "path": "/staff",
+      "h1": "Gestion du personnel",
+      "active": [
+        "Personnel"
+      ],
+      "unauthorized": false
+    },
+    {
+      "href": "/academics?tab=classes",
+      "path": "/academics?tab=classes",
+      "h1": "Structure académique",
+      "active": [
+        "Classes",
+        "Niveaux",
+        "Matières",
+        "Années & trimestres"
+      ],
+      "unauthorized": false
+    },
+    {
+      "href": "/academics?tab=levels",
+      "path": "/academics?tab=levels",
+      "h1": "Structure académique",
+      "active": [
+        "Classes",
+        "Niveaux",
+        "Matières",
+        "Années & trimestres"
+      ],
+      "unauthorized": false
+    },
+    {
+      "href": "/academics?tab=subjects",
+      "path": "/academics?tab=subjects",
+      "h1": "Structure académique",
+      "active": [
+        "Classes",
+        "Niveaux",
+        "Matières",
+        "Années & trimestres"
+      ],
+      "unauthorized": false
+    },
+    {
+      "href": "/academics?tab=years",
+      "path": "/academics?tab=years",
+      "h1": "Structure académique",
+      "active": [
+        "Classes",
+        "Niveaux",
+        "Matières",
+        "Années & trimestres"
+      ],
+      "unauthorized": false
+    },
+    {
+      "href": "/academics/grades",
+      "path": "/academics/grades",
+      "h1": "Saisie des notes",
+      "active": [
+        "Classes",
+        "Niveaux",
+        "Matières",
+        "Années & trimestres",
+        "Saisie des notes"
+      ],
+      "unauthorized": false
+    },
+    {
+      "href": "/academics/rankings",
+      "path": "/academics/rankings",
+      "h1": "Classements",
+      "active": [
+        "Classes",
+        "Niveaux",
+        "Matières",
+        "Années & trimestres",
+        "Classements"
+      ],
+      "unauthorized": false
+    },
+    {
+      "href": "/academics/report-cards",
+      "path": "/academics/report-cards",
+      "h1": "Bulletins scolaires",
+      "active": [
+        "Classes",
+        "Niveaux",
+        "Matières",
+        "Années & trimestres",
+        "Bulletins scolaires"
+      ],
+      "unauthorized": false
+    },
+    {
+      "href": "/attendance",
+      "path": "/attendance",
+      "h1": "Présences",
+      "active": [
+        "Présences"
+      ],
+      "unauthorized": false
+    },
+    {
+      "href": "/timetable",
+      "path": "/timetable",
+      "h1": "Emploi du temps",
+      "active": [
+        "Emploi du temps"
+      ],
+      "unauthorized": false
+    },
+    {
+      "href": "/discipline",
+      "path": "/discipline",
+      "h1": "Discipline",
+      "active": [
+        "Discipline"
+      ],
+      "unauthorized": false
+    },
+    {
+      "href": "/finance",
+      "path": "/finance",
+      "h1": "Tableau de bord financier",
+      "active": [
+        "Tableau de bord financier"
+      ],
+      "unauthorized": false
+    },
+    {
+      "href": "/finance/paiements",
+      "path": "/finance/paiements",
+      "h1": "Paiements et encaissements",
+      "active": [
+        "Encaisser un paiement"
+      ],
+      "unauthorized": false
+    },
+    {
+      "href": "/finance/facturation",
+      "path": "/finance/facturation",
+      "h1": "Facturation",
+      "active": [
+        "Facturation"
+      ],
+      "unauthorized": false
+    },
+    {
+      "href": "/finance/dettes",
+      "path": "/finance/dettes",
+      "h1": "Dettes et recouvrement",
+      "active": [
+        "Impayés à recouvrer"
+      ],
+      "unauthorized": false
+    },
+    {
+      "href": "/finance/recus",
+      "path": "/finance/recus",
+      "h1": "Reçus",
+      "active": [
+        "Reçus"
+      ],
+      "unauthorized": false
+    },
+    {
+      "href": "/finance/tarification",
+      "path": "/finance/tarification",
+      "h1": "Tarification",
+      "active": [
+        "Tarification"
+      ],
+      "unauthorized": false
+    },
+    {
+      "href": "/finance/echeanciers",
+      "path": "/finance/echeanciers",
+      "h1": "Échéanciers",
+      "active": [
+        "Échéanciers"
+      ],
+      "unauthorized": false
+    },
+    {
+      "href": "/finance/reductions",
+      "path": "/finance/reductions",
+      "h1": "Réductions et bourses",
+      "active": [
+        "Réductions"
+      ],
+      "unauthorized": false
+    },
+    {
+      "href": "/finance/depenses",
+      "path": "/finance/depenses",
+      "h1": "Dépenses",
+      "active": [
+        "Dépenses"
+      ],
+      "unauthorized": false
+    },
+    {
+      "href": "/finance/caisse",
+      "path": "/finance/caisse",
+      "h1": "Caisse",
+      "active": [
+        "Caisse"
+      ],
+      "unauthorized": false
+    },
+    {
+      "href": "/finance/rapports",
+      "path": "/finance/rapports",
+      "h1": "Rapports financiers",
+      "active": [
+        "Rapports financiers"
+      ],
+      "unauthorized": false
+    },
+    {
+      "href": "/documents",
+      "path": "/documents",
+      "h1": "Documents & impressions",
+      "active": [
+        "Documents & impressions"
+      ],
+      "unauthorized": false
+    },
+    {
+      "href": "/settings?section=etablissement",
+      "path": "/settings?section=etablissement",
+      "h1": "Établissement",
+      "active": [
+        "Établissement",
+        "Sauvegarde & restauration"
+      ],
+      "unauthorized": false
+    },
+    {
+      "href": "/settings/utilisateurs",
+      "path": "/settings/utilisateurs",
+      "h1": "Utilisateurs",
+      "active": [
+        "Établissement",
+        "Utilisateurs",
+        "Sauvegarde & restauration"
+      ],
+      "unauthorized": false
+    },
+    {
+      "href": "/settings/roles",
+      "path": "/settings/roles",
+      "h1": "Rôles & permissions",
+      "active": [
+        "Établissement",
+        "Rôles & permissions",
+        "Sauvegarde & restauration"
+      ],
+      "unauthorized": false
+    },
+    {
+      "href": "/settings/impression",
+      "path": "/settings/impression",
+      "h1": "Impression",
+      "active": [
+        "Établissement",
+        "Impression",
+        "Sauvegarde & restauration"
+      ],
+      "unauthorized": false
+    },
+    {
+      "href": "/settings?section=sauvegarde",
+      "path": "/settings?section=sauvegarde",
+      "h1": "Établissement",
+      "active": [
+        "Établissement",
+        "Sauvegarde & restauration"
+      ],
+      "unauthorized": false
+    }
+  ],
+  "roles": {
+    "admin": {
+      "nav": {
+        "groups": [
+          "Accueil",
+          "Scolarité",
+          "Finances",
+          "Documents",
+          "Administration"
+        ],
+        "links": [
+          {
+            "text": "Tableau de bord",
+            "href": "/"
+          },
+          {
+            "text": "Élèves",
+            "href": "/students"
+          },
+          {
+            "text": "Personnel",
+            "href": "/staff"
+          },
+          {
+            "text": "Classes",
+            "href": "/academics?tab=classes"
+          },
+          {
+            "text": "Niveaux",
+            "href": "/academics?tab=levels"
+          },
+          {
+            "text": "Matières",
+            "href": "/academics?tab=subjects"
+          },
+          {
+            "text": "Années & trimestres",
+            "href": "/academics?tab=years"
+          },
+          {
+            "text": "Saisie des notes",
+            "href": "/academics/grades"
+          },
+          {
+            "text": "Classements",
+            "href": "/academics/rankings"
+          },
+          {
+            "text": "Bulletins scolaires",
+            "href": "/academics/report-cards"
+          },
+          {
+            "text": "Présences",
+            "href": "/attendance"
+          },
+          {
+            "text": "Emploi du temps",
+            "href": "/timetable"
+          },
+          {
+            "text": "Discipline",
+            "href": "/discipline"
+          },
+          {
+            "text": "Tableau de bord financier",
+            "href": "/finance"
+          },
+          {
+            "text": "Encaisser un paiement",
+            "href": "/finance/paiements"
+          },
+          {
+            "text": "Facturation",
+            "href": "/finance/facturation"
+          },
+          {
+            "text": "Impayés à recouvrer",
+            "href": "/finance/dettes"
+          },
+          {
+            "text": "Reçus",
+            "href": "/finance/recus"
+          },
+          {
+            "text": "Tarification",
+            "href": "/finance/tarification"
+          },
+          {
+            "text": "Échéanciers",
+            "href": "/finance/echeanciers"
+          },
+          {
+            "text": "Réductions",
+            "href": "/finance/reductions"
+          },
+          {
+            "text": "Dépenses",
+            "href": "/finance/depenses"
+          },
+          {
+            "text": "Caisse",
+            "href": "/finance/caisse"
+          },
+          {
+            "text": "Rapports financiers",
+            "href": "/finance/rapports"
+          },
+          {
+            "text": "Documents & impressions",
+            "href": "/documents"
+          },
+          {
+            "text": "Établissement",
+            "href": "/settings?section=etablissement"
+          },
+          {
+            "text": "Utilisateurs",
+            "href": "/settings/utilisateurs"
+          },
+          {
+            "text": "Rôles & permissions",
+            "href": "/settings/roles"
+          },
+          {
+            "text": "Impression",
+            "href": "/settings/impression"
+          },
+          {
+            "text": "Sauvegarde & restauration",
+            "href": "/settings?section=sauvegarde"
+          }
+        ],
+        "bodyStart": "EDUFLOW GESTION SCOLAIRE École Audit Phase 2 02817 Cotonou ACCUEIL Tableau de bord SCOLARITÉ Élèves Personnel Structure académique Classes Niveaux Matières Années & trimestres Notes & bulletins Saisie des notes Classements Bulletins scolaires Présences Emploi du temps Discipline "
+      },
+      "checks": {
+        "settings": {
+          "expected": true,
+          "allowed": true,
+          "denied": false,
+          "h1": "Établissement",
+          "path": "/settings"
+        },
+        "users": {
+          "expected": true,
+          "allowed": true,
+          "denied": false,
+          "h1": "Utilisateurs",
+          "path": "/settings/utilisateurs"
+        },
+        "finance": {
+          "expected": true,
+          "allowed": true,
+          "denied": false,
+          "h1": "Tableau de bord financier",
+          "path": "/finance"
+        },
+        "academics": {
+          "expected": true,
+          "allowed": true,
+          "denied": false,
+          "h1": "Structure académique",
+          "path": "/academics"
+        },
+        "staff": {
+          "expected": true,
+          "allowed": true,
+          "denied": false,
+          "h1": "Gestion du personnel",
+          "path": "/staff"
+        }
+      }
+    },
+    "director": {
+      "nav": {
+        "groups": [
+          "Accueil",
+          "Scolarité",
+          "Finances",
+          "Documents",
+          "Administration"
+        ],
+        "links": [
+          {
+            "text": "Tableau de bord",
+            "href": "/"
+          },
+          {
+            "text": "Élèves",
+            "href": "/students"
+          },
+          {
+            "text": "Personnel",
+            "href": "/staff"
+          },
+          {
+            "text": "Classes",
+            "href": "/academics?tab=classes"
+          },
+          {
+            "text": "Niveaux",
+            "href": "/academics?tab=levels"
+          },
+          {
+            "text": "Matières",
+            "href": "/academics?tab=subjects"
+          },
+          {
+            "text": "Années & trimestres",
+            "href": "/academics?tab=years"
+          },
+          {
+            "text": "Saisie des notes",
+            "href": "/academics/grades"
+          },
+          {
+            "text": "Classements",
+            "href": "/academics/rankings"
+          },
+          {
+            "text": "Bulletins scolaires",
+            "href": "/academics/report-cards"
+          },
+          {
+            "text": "Présences",
+            "href": "/attendance"
+          },
+          {
+            "text": "Emploi du temps",
+            "href": "/timetable"
+          },
+          {
+            "text": "Discipline",
+            "href": "/discipline"
+          },
+          {
+            "text": "Tableau de bord financier",
+            "href": "/finance"
+          },
+          {
+            "text": "Encaisser un paiement",
+            "href": "/finance/paiements"
+          },
+          {
+            "text": "Facturation",
+            "href": "/finance/facturation"
+          },
+          {
+            "text": "Impayés à recouvrer",
+            "href": "/finance/dettes"
+          },
+          {
+            "text": "Reçus",
+            "href": "/finance/recus"
+          },
+          {
+            "text": "Tarification",
+            "href": "/finance/tarification"
+          },
+          {
+            "text": "Échéanciers",
+            "href": "/finance/echeanciers"
+          },
+          {
+            "text": "Réductions",
+            "href": "/finance/reductions"
+          },
+          {
+            "text": "Dépenses",
+            "href": "/finance/depenses"
+          },
+          {
+            "text": "Caisse",
+            "href": "/finance/caisse"
+          },
+          {
+            "text": "Rapports financiers",
+            "href": "/finance/rapports"
+          },
+          {
+            "text": "Documents & impressions",
+            "href": "/documents"
+          },
+          {
+            "text": "Établissement",
+            "href": "/settings?section=etablissement"
+          },
+          {
+            "text": "Rôles & permissions",
+            "href": "/settings/roles"
+          },
+          {
+            "text": "Impression",
+            "href": "/settings/impression"
+          }
+        ],
+        "bodyStart": "EDUFLOW GESTION SCOLAIRE École Audit Phase 2 02817 Cotonou ACCUEIL Tableau de bord SCOLARITÉ Élèves Personnel Structure académique Classes Niveaux Matières Années & trimestres Notes & bulletins Saisie des notes Classements Bulletins scolaires Présences Emploi du temps Discipline "
+      },
+      "checks": {
+        "settings": {
+          "expected": true,
+          "allowed": true,
+          "denied": false,
+          "h1": "Établissement",
+          "path": "/settings"
+        },
+        "users": {
+          "expected": false,
+          "allowed": false,
+          "denied": true,
+          "h1": "Accès non autorisé",
+          "path": "/settings/utilisateurs"
+        },
+        "finance": {
+          "expected": true,
+          "allowed": true,
+          "denied": false,
+          "h1": "Tableau de bord financier",
+          "path": "/finance"
+        },
+        "academics": {
+          "expected": true,
+          "allowed": true,
+          "denied": false,
+          "h1": "Structure académique",
+          "path": "/academics"
+        },
+        "staff": {
+          "expected": true,
+          "allowed": true,
+          "denied": false,
+          "h1": "Gestion du personnel",
+          "path": "/staff"
+        }
+      }
+    },
+    "secretary": {
+      "nav": {
+        "groups": [
+          "Accueil",
+          "Scolarité",
+          "Finances",
+          "Documents"
+        ],
+        "links": [
+          {
+            "text": "Tableau de bord",
+            "href": "/"
+          },
+          {
+            "text": "Élèves",
+            "href": "/students"
+          },
+          {
+            "text": "Personnel",
+            "href": "/staff"
+          },
+          {
+            "text": "Classes",
+            "href": "/academics?tab=classes"
+          },
+          {
+            "text": "Niveaux",
+            "href": "/academics?tab=levels"
+          },
+          {
+            "text": "Matières",
+            "href": "/academics?tab=subjects"
+          },
+          {
+            "text": "Années & trimestres",
+            "href": "/academics?tab=years"
+          },
+          {
+            "text": "Classements",
+            "href": "/academics/rankings"
+          },
+          {
+            "text": "Bulletins scolaires",
+            "href": "/academics/report-cards"
+          },
+          {
+            "text": "Présences",
+            "href": "/attendance"
+          },
+          {
+            "text": "Emploi du temps",
+            "href": "/timetable"
+          },
+          {
+            "text": "Discipline",
+            "href": "/discipline"
+          },
+          {
+            "text": "Tableau de bord financier",
+            "href": "/finance"
+          },
+          {
+            "text": "Encaisser un paiement",
+            "href": "/finance/paiements"
+          },
+          {
+            "text": "Facturation",
+            "href": "/finance/facturation"
+          },
+          {
+            "text": "Impayés à recouvrer",
+            "href": "/finance/dettes"
+          },
+          {
+            "text": "Reçus",
+            "href": "/finance/recus"
+          },
+          {
+            "text": "Tarification",
+            "href": "/finance/tarification"
+          },
+          {
+            "text": "Échéanciers",
+            "href": "/finance/echeanciers"
+          },
+          {
+            "text": "Réductions",
+            "href": "/finance/reductions"
+          },
+          {
+            "text": "Dépenses",
+            "href": "/finance/depenses"
+          },
+          {
+            "text": "Caisse",
+            "href": "/finance/caisse"
+          },
+          {
+            "text": "Rapports financiers",
+            "href": "/finance/rapports"
+          },
+          {
+            "text": "Documents & impressions",
+            "href": "/documents"
+          }
+        ],
+        "bodyStart": "EDUFLOW GESTION SCOLAIRE École Audit Phase 2 02817 ACCUEIL Tableau de bord SCOLARITÉ Élèves Personnel Structure académique Classes Niveaux Matières Années & trimestres Notes & bulletins Classements Bulletins scolaires Présences Emploi du temps Discipline FINANCES Tableau de bord "
+      },
+      "checks": {
+        "settings": {
+          "expected": false,
+          "allowed": false,
+          "denied": true,
+          "h1": "Accès non autorisé",
+          "path": "/settings"
+        },
+        "users": {
+          "expected": false,
+          "allowed": false,
+          "denied": true,
+          "h1": "Accès non autorisé",
+          "path": "/settings/utilisateurs"
+        },
+        "finance": {
+          "expected": true,
+          "allowed": true,
+          "denied": false,
+          "h1": "Tableau de bord financier",
+          "path": "/finance"
+        },
+        "academics": {
+          "expected": true,
+          "allowed": true,
+          "denied": false,
+          "h1": "Structure académique",
+          "path": "/academics"
+        },
+        "staff": {
+          "expected": true,
+          "allowed": true,
+          "denied": false,
+          "h1": "Gestion du personnel",
+          "path": "/staff"
+        }
+      }
+    },
+    "accountant": {
+      "nav": {
+        "groups": [
+          "Accueil",
+          "Scolarité",
+          "Finances",
+          "Documents"
+        ],
+        "links": [
+          {
+            "text": "Tableau de bord",
+            "href": "/"
+          },
+          {
+            "text": "Élèves",
+            "href": "/students"
+          },
+          {
+            "text": "Personnel",
+            "href": "/staff"
+          },
+          {
+            "text": "Tableau de bord financier",
+            "href": "/finance"
+          },
+          {
+            "text": "Encaisser un paiement",
+            "href": "/finance/paiements"
+          },
+          {
+            "text": "Facturation",
+            "href": "/finance/facturation"
+          },
+          {
+            "text": "Impayés à recouvrer",
+            "href": "/finance/dettes"
+          },
+          {
+            "text": "Reçus",
+            "href": "/finance/recus"
+          },
+          {
+            "text": "Tarification",
+            "href": "/finance/tarification"
+          },
+          {
+            "text": "Échéanciers",
+            "href": "/finance/echeanciers"
+          },
+          {
+            "text": "Réductions",
+            "href": "/finance/reductions"
+          },
+          {
+            "text": "Dépenses",
+            "href": "/finance/depenses"
+          },
+          {
+            "text": "Caisse",
+            "href": "/finance/caisse"
+          },
+          {
+            "text": "Rapports financiers",
+            "href": "/finance/rapports"
+          },
+          {
+            "text": "Documents & impressions",
+            "href": "/documents"
+          }
+        ],
+        "bodyStart": "EDUFLOW GESTION SCOLAIRE École Audit Phase 2 02817 ACCUEIL Tableau de bord SCOLARITÉ Élèves Personnel FINANCES Tableau de bord financier Encaisser un paiement Facturation Impayés à recouvrer Gestion avancée Reçus Tarification Échéanciers Réductions Dépenses Caisse Rapports financ"
+      },
+      "checks": {
+        "settings": {
+          "expected": false,
+          "allowed": false,
+          "denied": true,
+          "h1": "Accès non autorisé",
+          "path": "/settings"
+        },
+        "users": {
+          "expected": false,
+          "allowed": false,
+          "denied": true,
+          "h1": "Accès non autorisé",
+          "path": "/settings/utilisateurs"
+        },
+        "finance": {
+          "expected": true,
+          "allowed": true,
+          "denied": false,
+          "h1": "Tableau de bord financier",
+          "path": "/finance"
+        },
+        "academics": {
+          "expected": false,
+          "allowed": false,
+          "denied": true,
+          "h1": "Accès non autorisé",
+          "path": "/academics"
+        },
+        "staff": {
+          "expected": true,
+          "allowed": true,
+          "denied": false,
+          "h1": "Gestion du personnel",
+          "path": "/staff"
+        }
+      }
+    },
+    "teacher": {
+      "nav": {
+        "groups": [
+          "Accueil",
+          "Scolarité",
+          "Documents"
+        ],
+        "links": [
+          {
+            "text": "Tableau de bord",
+            "href": "/"
+          },
+          {
+            "text": "Élèves",
+            "href": "/students"
+          },
+          {
+            "text": "Classes",
+            "href": "/academics?tab=classes"
+          },
+          {
+            "text": "Niveaux",
+            "href": "/academics?tab=levels"
+          },
+          {
+            "text": "Matières",
+            "href": "/academics?tab=subjects"
+          },
+          {
+            "text": "Années & trimestres",
+            "href": "/academics?tab=years"
+          },
+          {
+            "text": "Saisie des notes",
+            "href": "/academics/grades"
+          },
+          {
+            "text": "Classements",
+            "href": "/academics/rankings"
+          },
+          {
+            "text": "Bulletins scolaires",
+            "href": "/academics/report-cards"
+          },
+          {
+            "text": "Présences",
+            "href": "/attendance"
+          },
+          {
+            "text": "Emploi du temps",
+            "href": "/timetable"
+          },
+          {
+            "text": "Discipline",
+            "href": "/discipline"
+          },
+          {
+            "text": "Documents & impressions",
+            "href": "/documents"
+          }
+        ],
+        "bodyStart": "EDUFLOW GESTION SCOLAIRE École Audit Phase 2 02817 ACCUEIL Tableau de bord SCOLARITÉ Élèves Structure académique Classes Niveaux Matières Années & trimestres Notes & bulletins Saisie des notes Classements Bulletins scolaires Présences Emploi du temps Discipline DOCUMENTS Document"
+      },
+      "checks": {
+        "settings": {
+          "expected": false,
+          "allowed": false,
+          "denied": true,
+          "h1": "Accès non autorisé",
+          "path": "/settings"
+        },
+        "users": {
+          "expected": false,
+          "allowed": false,
+          "denied": true,
+          "h1": "Accès non autorisé",
+          "path": "/settings/utilisateurs"
+        },
+        "finance": {
+          "expected": false,
+          "allowed": false,
+          "denied": true,
+          "h1": "Accès non autorisé",
+          "path": "/finance"
+        },
+        "academics": {
+          "expected": true,
+          "allowed": true,
+          "denied": false,
+          "h1": "Structure académique",
+          "path": "/academics"
+        },
+        "staff": {
+          "expected": false,
+          "allowed": false,
+          "denied": true,
+          "h1": "Accès non autorisé",
+          "path": "/staff"
+        }
+      }
+    }
+  },
+  "apiChecks": [
+    {
+      "role": "admin",
+      "route": "/users",
+      "expected": 200,
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "role": "director",
+      "route": "/users",
+      "expected": 403,
+      "actual": 403,
+      "pass": true
+    },
+    {
+      "role": "secretary",
+      "route": "/users",
+      "expected": 403,
+      "actual": 403,
+      "pass": true
+    },
+    {
+      "role": "accountant",
+      "route": "/users",
+      "expected": 403,
+      "actual": 403,
+      "pass": true
+    },
+    {
+      "role": "teacher",
+      "route": "/users",
+      "expected": 403,
+      "actual": 403,
+      "pass": true
+    },
+    {
+      "role": "admin",
+      "route": "/settings",
+      "expected": 200,
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "role": "director",
+      "route": "/settings",
+      "expected": 200,
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "role": "secretary",
+      "route": "/settings",
+      "expected": 403,
+      "actual": 403,
+      "pass": true
+    },
+    {
+      "role": "accountant",
+      "route": "/settings",
+      "expected": 403,
+      "actual": 403,
+      "pass": true
+    },
+    {
+      "role": "teacher",
+      "route": "/settings",
+      "expected": 403,
+      "actual": 403,
+      "pass": true
+    },
+    {
+      "role": "teacher",
+      "route": "/staff",
+      "expected": 403,
+      "actual": 403,
+      "pass": true
+    },
+    {
+      "role": "accountant",
+      "route": "/staff",
+      "expected": 200,
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "role": "teacher",
+      "route": "/finance/dashboard",
+      "expected": 403,
+      "actual": 403,
+      "pass": true
+    },
+    {
+      "role": "accountant",
+      "route": "/finance/dashboard",
+      "expected": 200,
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "role": "secretary",
+      "route": "/finance/dashboard",
+      "expected": 200,
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "role": "accountant",
+      "route": "/academics/overview",
+      "expected": 200,
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "role": "teacher",
+      "route": "/academics/overview",
+      "expected": 200,
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "role": "admin",
+      "route": "/dashboard",
+      "expected": 200,
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "role": "teacher",
+      "route": "/dashboard",
+      "expected": 200,
+      "actual": 200,
+      "pass": true
+    }
+  ],
+  "flows": {
+    "student": {
+      "step1": {
+        "open": true,
+        "title": "Inscrire un nouvel élève",
+        "step": true,
+        "fields": [
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      "step2": {
+        "step": true,
+        "retainedName": false,
+        "fields": [
+          true,
+          true,
+          true
+        ]
+      },
+      "step3": {
+        "step": true,
+        "summaryVisible": true,
+        "classSelected": true
+      },
+      "saved": {
+        "dialogClosed": true,
+        "bodyStart": "EDUFLOW GESTION SCOLAIRE École Audit Phase 2 02817 Cotonou ACCUEIL Tableau de bord SCOLARITÉ Élèves Personnel Structure académique Notes & bulletins Présences Emploi du temps Discipline FINANCES Tableau de bord financier Encaisser un paiement Facturation Impayés à recouvrer Gestion avancée DOCUMENTS Documents & impressions ADMINISTRATION Paramètres Serveur connecté Données synchronisées avec le serveur. v1.0 · maj 1 École Audit Phase 2 02817 Année scolaire 2026-2027 Ctrl K Serveur connecté 2 AA "
+      },
+      "created": [
+        {
+          "gender": "M",
+          "birthDate": "2012-04-12",
+          "birthPlace": "Cotonou",
+          "classId": "cls_mx7jh561pvkc7",
+          "status": "actif",
+          "enrollmentDate": "2026-12-03",
+          "address": "",
+          "parentName": "Responsable Test UI",
+          "parentRelation": "Père",
+          "parentPhone": "+229 91 11 11 11",
+          "parentEmail": "responsable.test@mail.local",
+          "parentAddress": "",
+          "bloodType": "Inconnu",
+          "allergies": "",
+          "notes": "",
+          "firstName": "TestUI",
+          "lastName": "AuditPhase2",
+          "id": "std_mx7njnylc0ast",
+          "matricule": "ELV-2026-012",
+          "history": [],
+          "createdAt": "2026-12-03T14:30:39.117Z"
+        },
+        {
+          "gender": "M",
+          "birthDate": "2012-04-12",
+          "birthPlace": "Cotonou",
+          "classId": "cls_mx7jh561pvkc7",
+          "status": "actif",
+          "enrollmentDate": "2026-12-03",
+          "address": "",
+          "parentName": "Responsable Test UI",
+          "parentRelation": "Père",
+          "parentPhone": "+229 91 11 11 11",
+          "parentEmail": "responsable.test@mail.local",
+          "parentAddress": "",
+          "bloodType": "Inconnu",
+          "allergies": "",
+          "notes": "",
+          "firstName": "TestUI",
+          "lastName": "AuditPhase2",
+          "id": "std_mx7l4ktex9glr",
+          "matricule": "ELV-2026-011",
+          "history": [],
+          "createdAt": "2026-12-03T13:22:55.970Z"
+        },
+        {
+          "gender": "M",
+          "birthDate": "2012-04-12",
+          "birthPlace": "Cotonou",
+          "classId": "cls_mx7jh561pvkc7",
+          "status": "actif",
+          "enrollmentDate": "2026-12-03",
+          "address": "",
+          "parentName": "Responsable Test UI",
+          "parentRelation": "Père",
+          "parentPhone": "+229 91 11 11 11",
+          "parentEmail": "responsable.test@mail.local",
+          "parentAddress": "",
+          "bloodType": "Inconnu",
+          "allergies": "",
+          "notes": "",
+          "firstName": "TestUI",
+          "lastName": "AuditPhase2",
+          "id": "std_mx7kz0serfbzj",
+          "matricule": "ELV-2026-010",
+          "history": [],
+          "createdAt": "2026-12-03T13:18:36.734Z"
+        },
+        {
+          "gender": "M",
+          "birthDate": "2012-04-12",
+          "birthPlace": "Cotonou",
+          "classId": "cls_mx7jh561pvkc7",
+          "status": "actif",
+          "enrollmentDate": "2026-12-03",
+          "address": "",
+          "parentName": "Responsable Test UI",
+          "parentRelation": "Père",
+          "parentPhone": "+229 91 11 11 11",
+          "parentEmail": "responsable.test@mail.local",
+          "parentAddress": "",
+          "bloodType": "Inconnu",
+          "allergies": "",
+          "notes": "",
+          "firstName": "TestUI",
+          "lastName": "AuditPhase2",
+          "id": "std_mx7kserht7p3m",
+          "matricule": "ELV-2026-009",
+          "history": [],
+          "createdAt": "2026-12-03T13:13:28.253Z"
+        },
+        {
+          "gender": "M",
+          "birthDate": "2012-04-12",
+          "birthPlace": "Cotonou",
+          "classId": "cls_mx7jh561pvkc7",
+          "status": "actif",
+          "enrollmentDate": "2026-12-03",
+          "address": "",
+          "parentName": "Responsable Test UI",
+          "parentRelation": "Père",
+          "parentPhone": "+229 91 11 11 11",
+          "parentEmail": "responsable.test@mail.local",
+          "parentAddress": "",
+          "bloodType": "Inconnu",
+          "allergies": "",
+          "notes": "",
+          "firstName": "TestUI",
+          "lastName": "AuditPhase2",
+          "id": "std_mx7k7sb0ly7qe",
+          "matricule": "ELV-2026-008",
+          "history": [],
+          "createdAt": "2026-12-03T12:57:26.028Z"
+        },
+        {
+          "gender": "M",
+          "birthDate": "2012-04-12",
+          "birthPlace": "Cotonou",
+          "classId": "cls_mx7jh561pvkc7",
+          "status": "actif",
+          "enrollmentDate": "2026-12-03",
+          "address": "",
+          "parentName": "Responsable Test UI",
+          "parentRelation": "Père",
+          "parentPhone": "+229 91 11 11 11",
+          "parentEmail": "responsable.test@mail.local",
+          "parentAddress": "",
+          "bloodType": "Inconnu",
+          "allergies": "",
+          "notes": "",
+          "firstName": "TestUI",
+          "lastName": "AuditPhase2",
+          "id": "std_mx7k4dt7nidy1",
+          "matricule": "ELV-2026-007",
+          "history": [],
+          "createdAt": "2026-12-03T12:54:47.275Z"
+        }
+      ],
+      "pass": true,
+      "listFound": true
+    },
+    "payment": {
+      "setup": {
+        "open": true,
+        "searched": "Sossou"
+      },
+      "selected": {
+        "selected": true,
+        "value": "std_mx7jh5i5vn68w"
+      },
+      "invoiceReady": {
+        "checkbox": true,
+        "amount": true,
+        "text": "Encaisser un paiementUn reçu unique est généré ; le règlement peut couvrir plusieurs factures.1. Retrouver l’élèveRecherchez par nom, prénom ou matricule, puis sélectionnez l’élève à encaisser.Élève à encaisser*Sossou Nadia — ELV-2026-003ELV-2026-003Solde total des factures ouvertes : 20 000 FCFA2. Choisir les factures et les montantsFactures ouvertesTout réglerFrais de test phase 2Échéance 23/12/"
+      },
+      "before": {
+        "paid": 40000,
+        "balance": 20000
+      },
+      "invoiceAfter": {
+        "paid": 50000,
+        "balance": 10000,
+        "status": "partielle"
+      },
+      "historyRows": 5,
+      "lastReceipt": "REC-2026-0002",
+      "pass": true
+    },
+    "attendance": {
+      "action": {
+        "rows": 12,
+        "present": true,
+        "absent": true,
+        "late": true,
+        "saved": true
+      },
+      "historyRows": 12,
+      "statuses": [
+        "present",
+        "present",
+        "present",
+        "present",
+        "present",
+        "present"
+      ],
+      "pass": true
+    },
+    "grades": {
+      "action": {
+        "inputs": 24,
+        "saved": true
+      },
+      "savedGrades": 12,
+      "ranking": {
+        "rows": 6,
+        "text": "EDUFLOW GESTION SCOLAIRE École Audit Phase 2 02817 Cotonou ACCUEIL Tableau de bord SCOLARITÉ Élèves Personnel Structure académique Classes Niveaux Matières Années & trimestres Notes & bulletins Saisie des notes Classements Bulletins scolaires Présences Emploi du temps Discipline FINANCES Tableau de bord financier Encaisser un paiement Facturation Impayés à recouvrer Gestion avancée DOCUMENTS Documents & impressions ADMINISTRATION Paramètres Serveur connecté Données synchronisées avec le serveur."
+      },
+      "report": {
+        "sheets": 12,
+        "text": "EDUFLOW GESTION SCOLAIRE École Audit Phase 2 02817 Cotonou ACCUEIL Tableau de bord SCOLARITÉ Élèves Personnel Structure académique Classes Niveaux Matières Années & trimestres Notes & bulletins Saisie des notes Classements Bulletins scolaires Présences Emploi du temps Discipline FINANCES Tableau de bord financier Encaisser un paiement Facturation Impayés à recouvrer Gestion avancée DOCUMENTS Documents & impressions ADMINISTRATION Paramètres Serveur connecté Données synchronisées avec le serveur. v1.0 · prêt École Audit Phase 2 02817 Année scolaire 2026-2027 Ctrl K Serveur connecté 2 AA Adminis"
+      },
+      "pdf": {
+        "file": "audit-artifacts/bulletins-apercu.pdf",
+        "bytes": 419154
+      },
+      "pass": true
+    }
+  },
+  "consoleErrors": [],
+  "networkFailures": [],
+  "pdf": {
+    "file": "audit-artifacts/bulletins-apercu.pdf",
+    "bytes": 419154
+  },
+  "mobileMenu": {
+    "opened": true,
+    "dialogVisible": true,
+    "dialogWidth": 390,
+    "closeVisible": true,
+    "bodyOverflow": "hidden",
+    "closed": true
+  },
+  "finishedAt": "2026-12-03T14:31:00.175Z"
+}

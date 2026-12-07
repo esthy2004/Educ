@@ -1,5 +1,7 @@
 import type { Database, SchoolSettings } from '@/types';
 import { DEFAULT_ROLE_PERMISSIONS } from '@/config/permissions';
+import { createDefaultAcademicSetup } from '@/data/defaults';
+import { currentSchoolYearRange } from '@/utils/academic';
 
 function defaultSettings(): SchoolSettings {
   return {
@@ -30,22 +32,30 @@ function defaultSettings(): SchoolSettings {
  * métier. Le compte super-administrateur est créé par le serveur.
  */
 export function seedDatabase(): Database {
+  const setup = createDefaultAcademicSetup(currentSchoolYearRange());
   return {
     version: 3,
     establishments: [],
-    academicYears: [],
-    terms: [],
-    levels: [],
-    classes: [],
-    subjects: [],
+    academicYears: setup.academicYears,
+    terms: setup.terms,
+    levels: setup.levels,
+    classes: setup.classes,
+    subjects: setup.subjects,
     students: [],
     staff: [],
     users: [],
     grades: [],
     attendance: [],
+    feeCategories: [],
     feeStructures: [],
+    studentFees: [],
     invoices: [],
     payments: [],
+    discounts: [],
+    installmentPlans: [],
+    installments: [],
+    reminders: [],
+    financialActivities: [],
     expenses: [],
     timetable: [],
     discipline: [],

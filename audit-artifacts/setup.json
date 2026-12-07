@@ -1,0 +1,1292 @@
+{
+  "run": "02817",
+  "base": "http://localhost:3100/api",
+  "frontend": "http://localhost:5174",
+  "establishment": {
+    "id": "etb_mx7jh550ou2tb",
+    "name": "École Audit Phase 2 02817",
+    "code": "AUD202817"
+  },
+  "academicYear": {
+    "id": "year_mx7jh561m4sxg",
+    "name": "2026-2027",
+    "startDate": "2026-09-01",
+    "endDate": "2027-06-30",
+    "isActive": true
+  },
+  "term": {
+    "id": "term_mx7jh56173m93",
+    "name": "Trimestre 1",
+    "academicYearId": "year_mx7jh561m4sxg",
+    "startDate": "2026-09-01",
+    "endDate": "2026-12-15",
+    "order": 1
+  },
+  "schoolClass": {
+    "id": "cls_mx7jh561pvkc7",
+    "name": "CP1 A",
+    "levelId": "lvl_mx7jh5614sftq",
+    "academicYearId": "year_mx7jh561m4sxg",
+    "mainTeacherId": null,
+    "room": "",
+    "capacity": 30,
+    "tuitionFee": 0
+  },
+  "subjectA": {
+    "id": "sub_mx7jh561sbpvr",
+    "name": "Français",
+    "code": "FRAN",
+    "coefficient": 3,
+    "levelIds": [
+      "lvl_mx7jh5614sftq",
+      "lvl_mx7jh561baqj4",
+      "lvl_mx7jh561o2l8w",
+      "lvl_mx7jh561etbwp",
+      "lvl_mx7jh561xc47v",
+      "lvl_mx7jh561ghcow",
+      "lvl_mx7jh56141f59",
+      "lvl_mx7jh561v1v2r",
+      "lvl_mx7jh5611yj92",
+      "lvl_mx7jh561b7bjo",
+      "lvl_mx7jh561ewfwd",
+      "lvl_mx7jh5618513k",
+      "lvl_mx7jh56124k7s"
+    ]
+  },
+  "subjectB": {
+    "id": "sub_mx7jh561gutbq",
+    "name": "Mathématiques",
+    "code": "MATH",
+    "coefficient": 3,
+    "levelIds": [
+      "lvl_mx7jh5614sftq",
+      "lvl_mx7jh561baqj4",
+      "lvl_mx7jh561o2l8w",
+      "lvl_mx7jh561etbwp",
+      "lvl_mx7jh561xc47v",
+      "lvl_mx7jh561ghcow",
+      "lvl_mx7jh56141f59",
+      "lvl_mx7jh561v1v2r",
+      "lvl_mx7jh5611yj92",
+      "lvl_mx7jh561b7bjo",
+      "lvl_mx7jh561ewfwd",
+      "lvl_mx7jh5618513k",
+      "lvl_mx7jh56124k7s"
+    ]
+  },
+  "students": [
+    {
+      "gender": "F",
+      "birthDate": "2012-05-15",
+      "birthPlace": "Cotonou",
+      "classId": "cls_mx7jh561pvkc7",
+      "status": "actif",
+      "enrollmentDate": "2026-12-03",
+      "address": "Quartier de test",
+      "parentName": "Awa Parent",
+      "parentRelation": "Tuteur",
+      "parentPhone": "+229 97 00 00 00",
+      "parentEmail": "awa02817@mail.local",
+      "parentAddress": "Quartier de test",
+      "bloodType": "Inconnu",
+      "allergies": "",
+      "notes": "Élève de test phase 2",
+      "firstName": "Awa",
+      "lastName": "Diop",
+      "id": "std_mx7jh5hqw50zb",
+      "matricule": "ELV-2026-001",
+      "history": [],
+      "createdAt": "2026-12-03T12:36:43.406Z",
+      "generatedInvoices": 0
+    },
+    {
+      "gender": "M",
+      "birthDate": "2012-05-15",
+      "birthPlace": "Cotonou",
+      "classId": "cls_mx7jh561pvkc7",
+      "status": "actif",
+      "enrollmentDate": "2026-12-03",
+      "address": "Quartier de test",
+      "parentName": "Koffi Parent",
+      "parentRelation": "Tuteur",
+      "parentPhone": "+229 97 00 00 00",
+      "parentEmail": "koffi02817@mail.local",
+      "parentAddress": "Quartier de test",
+      "bloodType": "Inconnu",
+      "allergies": "",
+      "notes": "Élève de test phase 2",
+      "firstName": "Koffi",
+      "lastName": "Adjovi",
+      "id": "std_mx7jh5hy3ny1n",
+      "matricule": "ELV-2026-002",
+      "history": [],
+      "createdAt": "2026-12-03T12:36:43.414Z",
+      "generatedInvoices": 0
+    },
+    {
+      "gender": "F",
+      "birthDate": "2012-05-15",
+      "birthPlace": "Cotonou",
+      "classId": "cls_mx7jh561pvkc7",
+      "status": "actif",
+      "enrollmentDate": "2026-12-03",
+      "address": "Quartier de test",
+      "parentName": "Nadia Parent",
+      "parentRelation": "Tuteur",
+      "parentPhone": "+229 97 00 00 00",
+      "parentEmail": "nadia02817@mail.local",
+      "parentAddress": "Quartier de test",
+      "bloodType": "Inconnu",
+      "allergies": "",
+      "notes": "Élève de test phase 2",
+      "firstName": "Nadia",
+      "lastName": "Sossou",
+      "id": "std_mx7jh5i5vn68w",
+      "matricule": "ELV-2026-003",
+      "history": [],
+      "createdAt": "2026-12-03T12:36:43.421Z",
+      "generatedInvoices": 0
+    },
+    {
+      "gender": "M",
+      "birthDate": "2012-05-15",
+      "birthPlace": "Cotonou",
+      "classId": "cls_mx7jh561pvkc7",
+      "status": "actif",
+      "enrollmentDate": "2026-12-03",
+      "address": "Quartier de test",
+      "parentName": "Marius Parent",
+      "parentRelation": "Tuteur",
+      "parentPhone": "+229 97 00 00 00",
+      "parentEmail": "marius02817@mail.local",
+      "parentAddress": "Quartier de test",
+      "bloodType": "Inconnu",
+      "allergies": "",
+      "notes": "Élève de test phase 2",
+      "firstName": "Marius",
+      "lastName": "Kpogli",
+      "id": "std_mx7jh5ickp4ho",
+      "matricule": "ELV-2026-004",
+      "history": [],
+      "createdAt": "2026-12-03T12:36:43.428Z",
+      "generatedInvoices": 0
+    },
+    {
+      "gender": "F",
+      "birthDate": "2012-05-15",
+      "birthPlace": "Cotonou",
+      "classId": "cls_mx7jh561pvkc7",
+      "status": "actif",
+      "enrollmentDate": "2026-12-03",
+      "address": "Quartier de test",
+      "parentName": "Clarisse Parent",
+      "parentRelation": "Tuteur",
+      "parentPhone": "+229 97 00 00 00",
+      "parentEmail": "clarisse02817@mail.local",
+      "parentAddress": "Quartier de test",
+      "bloodType": "Inconnu",
+      "allergies": "",
+      "notes": "Élève de test phase 2",
+      "firstName": "Clarisse",
+      "lastName": "Houngbédji",
+      "id": "std_mx7jh5ikmz05w",
+      "matricule": "ELV-2026-005",
+      "history": [],
+      "createdAt": "2026-12-03T12:36:43.436Z",
+      "generatedInvoices": 0
+    },
+    {
+      "gender": "M",
+      "birthDate": "2012-05-15",
+      "birthPlace": "Cotonou",
+      "classId": "cls_mx7jh561pvkc7",
+      "status": "actif",
+      "enrollmentDate": "2026-12-03",
+      "address": "Quartier de test",
+      "parentName": "Ismaël Parent",
+      "parentRelation": "Tuteur",
+      "parentPhone": "+229 97 00 00 00",
+      "parentEmail": "ismaël02817@mail.local",
+      "parentAddress": "Quartier de test",
+      "bloodType": "Inconnu",
+      "allergies": "",
+      "notes": "Élève de test phase 2",
+      "firstName": "Ismaël",
+      "lastName": "Lawani",
+      "id": "std_mx7jh5irbp285",
+      "matricule": "ELV-2026-006",
+      "history": [],
+      "createdAt": "2026-12-03T12:36:43.443Z",
+      "generatedInvoices": 0
+    }
+  ],
+  "invoices": [
+    {
+      "invoice": {
+        "id": "inv_mx7jh5j04adq1",
+        "studentId": "std_mx7jh5hqw50zb",
+        "studentName": "Awa Diop",
+        "matricule": "ELV-2026-001",
+        "academicYearId": "year_mx7jh561m4sxg",
+        "categoryId": null,
+        "feeStructureId": null,
+        "planId": null,
+        "installmentId": null,
+        "label": "Frais de test phase 2",
+        "lines": [
+          {
+            "label": "Scolarité test",
+            "amount": 50000
+          },
+          {
+            "label": "Frais de dossier test",
+            "amount": 10000
+          }
+        ],
+        "grossAmount": 60000,
+        "discountAmount": 0,
+        "amount": 60000,
+        "periodicity": "unique",
+        "periodLabel": "Facture individuelle",
+        "periodKey": "manual|period_mx7jh5j0i4yp4",
+        "dueDate": "2026-12-23",
+        "lifecycle": "emise",
+        "issuedAt": "2026-12-03",
+        "createdAt": "2026-12-03T12:36:43.452Z"
+      },
+      "studentName": "Awa Diop",
+      "matricule": "ELV-2026-001",
+      "className": "CP1 A",
+      "levelId": "lvl_mx7jh5614sftq",
+      "paid": 0,
+      "balance": 60000,
+      "status": "emise",
+      "overdue": false
+    },
+    {
+      "invoice": {
+        "id": "inv_mx7jh5j8q5881",
+        "studentId": "std_mx7jh5hy3ny1n",
+        "studentName": "Koffi Adjovi",
+        "matricule": "ELV-2026-002",
+        "academicYearId": "year_mx7jh561m4sxg",
+        "categoryId": null,
+        "feeStructureId": null,
+        "planId": null,
+        "installmentId": null,
+        "label": "Frais de test phase 2",
+        "lines": [
+          {
+            "label": "Scolarité test",
+            "amount": 50000
+          },
+          {
+            "label": "Frais de dossier test",
+            "amount": 10000
+          }
+        ],
+        "grossAmount": 60000,
+        "discountAmount": 0,
+        "amount": 60000,
+        "periodicity": "unique",
+        "periodLabel": "Facture individuelle",
+        "periodKey": "manual|period_mx7jh5j88laq8",
+        "dueDate": "2026-12-23",
+        "lifecycle": "emise",
+        "issuedAt": "2026-12-03",
+        "createdAt": "2026-12-03T12:36:43.460Z"
+      },
+      "studentName": "Koffi Adjovi",
+      "matricule": "ELV-2026-002",
+      "className": "CP1 A",
+      "levelId": "lvl_mx7jh5614sftq",
+      "paid": 0,
+      "balance": 60000,
+      "status": "emise",
+      "overdue": false
+    },
+    {
+      "invoice": {
+        "id": "inv_mx7jh5jidkuwa",
+        "studentId": "std_mx7jh5i5vn68w",
+        "studentName": "Nadia Sossou",
+        "matricule": "ELV-2026-003",
+        "academicYearId": "year_mx7jh561m4sxg",
+        "categoryId": null,
+        "feeStructureId": null,
+        "planId": null,
+        "installmentId": null,
+        "label": "Frais de test phase 2",
+        "lines": [
+          {
+            "label": "Scolarité test",
+            "amount": 50000
+          },
+          {
+            "label": "Frais de dossier test",
+            "amount": 10000
+          }
+        ],
+        "grossAmount": 60000,
+        "discountAmount": 0,
+        "amount": 60000,
+        "periodicity": "unique",
+        "periodLabel": "Facture individuelle",
+        "periodKey": "manual|period_mx7jh5jis901g",
+        "dueDate": "2026-12-23",
+        "lifecycle": "emise",
+        "issuedAt": "2026-12-03",
+        "createdAt": "2026-12-03T12:36:43.470Z"
+      },
+      "studentName": "Nadia Sossou",
+      "matricule": "ELV-2026-003",
+      "className": "CP1 A",
+      "levelId": "lvl_mx7jh5614sftq",
+      "paid": 0,
+      "balance": 60000,
+      "status": "emise",
+      "overdue": false
+    },
+    {
+      "invoice": {
+        "id": "inv_mx7jh5jp9bhsx",
+        "studentId": "std_mx7jh5ickp4ho",
+        "studentName": "Marius Kpogli",
+        "matricule": "ELV-2026-004",
+        "academicYearId": "year_mx7jh561m4sxg",
+        "categoryId": null,
+        "feeStructureId": null,
+        "planId": null,
+        "installmentId": null,
+        "label": "Frais de test phase 2",
+        "lines": [
+          {
+            "label": "Scolarité test",
+            "amount": 50000
+          },
+          {
+            "label": "Frais de dossier test",
+            "amount": 10000
+          }
+        ],
+        "grossAmount": 60000,
+        "discountAmount": 0,
+        "amount": 60000,
+        "periodicity": "unique",
+        "periodLabel": "Facture individuelle",
+        "periodKey": "manual|period_mx7jh5jpuur2y",
+        "dueDate": "2026-12-23",
+        "lifecycle": "emise",
+        "issuedAt": "2026-12-03",
+        "createdAt": "2026-12-03T12:36:43.477Z"
+      },
+      "studentName": "Marius Kpogli",
+      "matricule": "ELV-2026-004",
+      "className": "CP1 A",
+      "levelId": "lvl_mx7jh5614sftq",
+      "paid": 0,
+      "balance": 60000,
+      "status": "emise",
+      "overdue": false
+    },
+    {
+      "invoice": {
+        "id": "inv_mx7jh5jxpn2j0",
+        "studentId": "std_mx7jh5ikmz05w",
+        "studentName": "Clarisse Houngbédji",
+        "matricule": "ELV-2026-005",
+        "academicYearId": "year_mx7jh561m4sxg",
+        "categoryId": null,
+        "feeStructureId": null,
+        "planId": null,
+        "installmentId": null,
+        "label": "Frais de test phase 2",
+        "lines": [
+          {
+            "label": "Scolarité test",
+            "amount": 50000
+          },
+          {
+            "label": "Frais de dossier test",
+            "amount": 10000
+          }
+        ],
+        "grossAmount": 60000,
+        "discountAmount": 0,
+        "amount": 60000,
+        "periodicity": "unique",
+        "periodLabel": "Facture individuelle",
+        "periodKey": "manual|period_mx7jh5jxp8q0v",
+        "dueDate": "2026-12-23",
+        "lifecycle": "emise",
+        "issuedAt": "2026-12-03",
+        "createdAt": "2026-12-03T12:36:43.485Z"
+      },
+      "studentName": "Clarisse Houngbédji",
+      "matricule": "ELV-2026-005",
+      "className": "CP1 A",
+      "levelId": "lvl_mx7jh5614sftq",
+      "paid": 0,
+      "balance": 60000,
+      "status": "emise",
+      "overdue": false
+    },
+    {
+      "invoice": {
+        "id": "inv_mx7jh5k495x9c",
+        "studentId": "std_mx7jh5irbp285",
+        "studentName": "Ismaël Lawani",
+        "matricule": "ELV-2026-006",
+        "academicYearId": "year_mx7jh561m4sxg",
+        "categoryId": null,
+        "feeStructureId": null,
+        "planId": null,
+        "installmentId": null,
+        "label": "Frais de test phase 2",
+        "lines": [
+          {
+            "label": "Scolarité test",
+            "amount": 50000
+          },
+          {
+            "label": "Frais de dossier test",
+            "amount": 10000
+          }
+        ],
+        "grossAmount": 60000,
+        "discountAmount": 0,
+        "amount": 60000,
+        "periodicity": "unique",
+        "periodLabel": "Facture individuelle",
+        "periodKey": "manual|period_mx7jh5k4b7e8y",
+        "dueDate": "2026-12-23",
+        "lifecycle": "emise",
+        "issuedAt": "2026-12-03",
+        "createdAt": "2026-12-03T12:36:43.492Z"
+      },
+      "studentName": "Ismaël Lawani",
+      "matricule": "ELV-2026-006",
+      "className": "CP1 A",
+      "levelId": "lvl_mx7jh5614sftq",
+      "paid": 0,
+      "balance": 60000,
+      "status": "emise",
+      "overdue": false
+    }
+  ],
+  "payment": {
+    "id": "pay_mx7jh5kbwya18",
+    "studentId": "std_mx7jh5hqw50zb",
+    "studentName": "Awa Diop",
+    "matricule": "ELV-2026-001",
+    "invoiceId": "inv_mx7jh5j04adq1",
+    "amount": 20000,
+    "date": "2026-12-03",
+    "method": "espece",
+    "methodLabel": "Espèces",
+    "receiptNumber": "REC-2026-0001",
+    "recordedBy": "Administrateur Audit",
+    "note": "Paiement de test phase 2",
+    "allocations": [
+      {
+        "invoiceId": "inv_mx7jh5j04adq1",
+        "amount": 20000
+      }
+    ],
+    "status": "valide",
+    "className": "CP1 A",
+    "allocationsDetailed": [
+      {
+        "invoiceId": "inv_mx7jh5j04adq1",
+        "label": "Frais de test phase 2",
+        "amount": 20000
+      }
+    ]
+  },
+  "invoiceAfterPayment": {
+    "invoice": {
+      "id": "inv_mx7jh5j04adq1",
+      "studentId": "std_mx7jh5hqw50zb",
+      "studentName": "Awa Diop",
+      "matricule": "ELV-2026-001",
+      "academicYearId": "year_mx7jh561m4sxg",
+      "categoryId": null,
+      "feeStructureId": null,
+      "planId": null,
+      "installmentId": null,
+      "label": "Frais de test phase 2",
+      "lines": [
+        {
+          "label": "Scolarité test",
+          "amount": 50000
+        },
+        {
+          "label": "Frais de dossier test",
+          "amount": 10000
+        }
+      ],
+      "grossAmount": 60000,
+      "discountAmount": 0,
+      "amount": 60000,
+      "periodicity": "unique",
+      "periodLabel": "Facture individuelle",
+      "periodKey": "manual|period_mx7jh5j0i4yp4",
+      "dueDate": "2026-12-23",
+      "lifecycle": "emise",
+      "issuedAt": "2026-12-03",
+      "createdAt": "2026-12-03T12:36:43.452Z"
+    },
+    "studentName": "Awa Diop",
+    "matricule": "ELV-2026-001",
+    "className": "CP1 A",
+    "levelId": "lvl_mx7jh5614sftq",
+    "paid": 20000,
+    "balance": 40000,
+    "status": "partielle",
+    "overdue": false,
+    "payments": [
+      {
+        "id": "pay_mx7jh5kbwya18",
+        "studentId": "std_mx7jh5hqw50zb",
+        "studentName": "Awa Diop",
+        "matricule": "ELV-2026-001",
+        "invoiceId": "inv_mx7jh5j04adq1",
+        "amount": 20000,
+        "date": "2026-12-03",
+        "method": "espece",
+        "methodLabel": "Espèces",
+        "receiptNumber": "REC-2026-0001",
+        "recordedBy": "Administrateur Audit",
+        "note": "Paiement de test phase 2",
+        "allocations": [
+          {
+            "invoiceId": "inv_mx7jh5j04adq1",
+            "amount": 20000
+          }
+        ],
+        "status": "valide",
+        "className": "CP1 A",
+        "allocationsDetailed": [
+          {
+            "invoiceId": "inv_mx7jh5j04adq1",
+            "label": "Frais de test phase 2",
+            "amount": 20000
+          }
+        ]
+      }
+    ]
+  },
+  "receipt": {
+    "payment": {
+      "id": "pay_mx7jh5kbwya18",
+      "studentId": "std_mx7jh5hqw50zb",
+      "studentName": "Awa Diop",
+      "matricule": "ELV-2026-001",
+      "invoiceId": "inv_mx7jh5j04adq1",
+      "amount": 20000,
+      "date": "2026-12-03",
+      "method": "espece",
+      "methodLabel": "Espèces",
+      "receiptNumber": "REC-2026-0001",
+      "recordedBy": "Administrateur Audit",
+      "note": "Paiement de test phase 2",
+      "allocations": [
+        {
+          "invoiceId": "inv_mx7jh5j04adq1",
+          "amount": 20000
+        }
+      ],
+      "status": "valide",
+      "className": "CP1 A",
+      "allocationsDetailed": [
+        {
+          "invoiceId": "inv_mx7jh5j04adq1",
+          "label": "Frais de test phase 2",
+          "amount": 20000
+        }
+      ]
+    },
+    "student": {
+      "gender": "F",
+      "birthDate": "2012-05-15",
+      "birthPlace": "Cotonou",
+      "classId": "cls_mx7jh561pvkc7",
+      "status": "actif",
+      "enrollmentDate": "2026-12-03",
+      "address": "Quartier de test",
+      "parentName": "Awa Parent",
+      "parentRelation": "Tuteur",
+      "parentPhone": "+229 97 00 00 00",
+      "parentEmail": "awa02817@mail.local",
+      "parentAddress": "Quartier de test",
+      "bloodType": "Inconnu",
+      "allergies": "",
+      "notes": "Élève de test phase 2",
+      "firstName": "Awa",
+      "lastName": "Diop",
+      "id": "std_mx7jh5hqw50zb",
+      "matricule": "ELV-2026-001",
+      "history": [],
+      "createdAt": "2026-12-03T12:36:43.406Z"
+    },
+    "yearName": "2026-2027",
+    "school": {
+      "name": "École Audit Phase 2 02817",
+      "shortName": "AUD202817",
+      "type": "Primaire et secondaire",
+      "address": "Quartier de test",
+      "city": "Cotonou",
+      "country": "Bénin",
+      "phone": "+229 90 00 00 00",
+      "email": "audit02817@eduflow.local",
+      "website": "",
+      "director": "Directeur Audit",
+      "logo": "",
+      "currency": "FCFA",
+      "motto": "",
+      "dateFormat": "dd/MM/yyyy",
+      "printHeader": "",
+      "printFooter": "",
+      "paperSize": "A4",
+      "showLogoOnDocuments": true,
+      "rolePermissions": {
+        "superadmin": [],
+        "admin": [
+          "dashboard.view",
+          "students.view",
+          "students.manage",
+          "staff.view",
+          "staff.manage",
+          "academics.view",
+          "academics.manage",
+          "grades.manage",
+          "attendance.view",
+          "attendance.manage",
+          "finance.view",
+          "finance.manage",
+          "timetable.view",
+          "timetable.manage",
+          "discipline.view",
+          "discipline.manage",
+          "documents.view",
+          "settings.view",
+          "settings.manage",
+          "users.manage"
+        ],
+        "director": [
+          "dashboard.view",
+          "students.view",
+          "students.manage",
+          "staff.view",
+          "staff.manage",
+          "academics.view",
+          "academics.manage",
+          "grades.manage",
+          "attendance.view",
+          "attendance.manage",
+          "finance.view",
+          "finance.manage",
+          "timetable.view",
+          "timetable.manage",
+          "discipline.view",
+          "discipline.manage",
+          "documents.view",
+          "settings.view",
+          "settings.manage"
+        ],
+        "secretary": [
+          "dashboard.view",
+          "students.view",
+          "students.manage",
+          "staff.view",
+          "academics.view",
+          "attendance.view",
+          "attendance.manage",
+          "finance.view",
+          "timetable.view",
+          "discipline.view",
+          "documents.view"
+        ],
+        "accountant": [
+          "dashboard.view",
+          "students.view",
+          "staff.view",
+          "finance.view",
+          "finance.manage",
+          "documents.view"
+        ],
+        "teacher": [
+          "dashboard.view",
+          "students.view",
+          "academics.view",
+          "grades.manage",
+          "attendance.view",
+          "attendance.manage",
+          "timetable.view",
+          "discipline.view",
+          "discipline.manage",
+          "documents.view"
+        ]
+      }
+    },
+    "allocations": [
+      {
+        "invoiceId": "inv_mx7jh5j04adq1",
+        "label": "Frais de test phase 2",
+        "amount": 20000
+      }
+    ]
+  },
+  "paymentsAfter": [
+    {
+      "id": "pay_mx7jh5kbwya18",
+      "studentId": "std_mx7jh5hqw50zb",
+      "studentName": "Awa Diop",
+      "matricule": "ELV-2026-001",
+      "invoiceId": "inv_mx7jh5j04adq1",
+      "amount": 20000,
+      "date": "2026-12-03",
+      "method": "espece",
+      "methodLabel": "Espèces",
+      "receiptNumber": "REC-2026-0001",
+      "recordedBy": "Administrateur Audit",
+      "note": "Paiement de test phase 2",
+      "allocations": [
+        {
+          "invoiceId": "inv_mx7jh5j04adq1",
+          "amount": 20000
+        }
+      ],
+      "status": "valide",
+      "className": "CP1 A",
+      "allocationsDetailed": [
+        {
+          "invoiceId": "inv_mx7jh5j04adq1",
+          "label": "Frais de test phase 2",
+          "amount": 20000
+        }
+      ]
+    }
+  ],
+  "ranking": [
+    {
+      "student": {
+        "gender": "M",
+        "birthDate": "2012-05-15",
+        "birthPlace": "Cotonou",
+        "classId": "cls_mx7jh561pvkc7",
+        "status": "actif",
+        "enrollmentDate": "2026-12-03",
+        "address": "Quartier de test",
+        "parentName": "Ismaël Parent",
+        "parentRelation": "Tuteur",
+        "parentPhone": "+229 97 00 00 00",
+        "parentEmail": "ismaël02817@mail.local",
+        "parentAddress": "Quartier de test",
+        "bloodType": "Inconnu",
+        "allergies": "",
+        "notes": "Élève de test phase 2",
+        "firstName": "Ismaël",
+        "lastName": "Lawani",
+        "id": "std_mx7jh5irbp285",
+        "matricule": "ELV-2026-006",
+        "history": [],
+        "createdAt": "2026-12-03T12:36:43.443Z"
+      },
+      "average": 15,
+      "rank": 1
+    },
+    {
+      "student": {
+        "gender": "F",
+        "birthDate": "2012-05-15",
+        "birthPlace": "Cotonou",
+        "classId": "cls_mx7jh561pvkc7",
+        "status": "actif",
+        "enrollmentDate": "2026-12-03",
+        "address": "Quartier de test",
+        "parentName": "Clarisse Parent",
+        "parentRelation": "Tuteur",
+        "parentPhone": "+229 97 00 00 00",
+        "parentEmail": "clarisse02817@mail.local",
+        "parentAddress": "Quartier de test",
+        "bloodType": "Inconnu",
+        "allergies": "",
+        "notes": "Élève de test phase 2",
+        "firstName": "Clarisse",
+        "lastName": "Houngbédji",
+        "id": "std_mx7jh5ikmz05w",
+        "matricule": "ELV-2026-005",
+        "history": [],
+        "createdAt": "2026-12-03T12:36:43.436Z"
+      },
+      "average": 14,
+      "rank": 2
+    },
+    {
+      "student": {
+        "gender": "M",
+        "birthDate": "2012-05-15",
+        "birthPlace": "Cotonou",
+        "classId": "cls_mx7jh561pvkc7",
+        "status": "actif",
+        "enrollmentDate": "2026-12-03",
+        "address": "Quartier de test",
+        "parentName": "Marius Parent",
+        "parentRelation": "Tuteur",
+        "parentPhone": "+229 97 00 00 00",
+        "parentEmail": "marius02817@mail.local",
+        "parentAddress": "Quartier de test",
+        "bloodType": "Inconnu",
+        "allergies": "",
+        "notes": "Élève de test phase 2",
+        "firstName": "Marius",
+        "lastName": "Kpogli",
+        "id": "std_mx7jh5ickp4ho",
+        "matricule": "ELV-2026-004",
+        "history": [],
+        "createdAt": "2026-12-03T12:36:43.428Z"
+      },
+      "average": 13,
+      "rank": 3
+    },
+    {
+      "student": {
+        "gender": "F",
+        "birthDate": "2012-05-15",
+        "birthPlace": "Cotonou",
+        "classId": "cls_mx7jh561pvkc7",
+        "status": "actif",
+        "enrollmentDate": "2026-12-03",
+        "address": "Quartier de test",
+        "parentName": "Nadia Parent",
+        "parentRelation": "Tuteur",
+        "parentPhone": "+229 97 00 00 00",
+        "parentEmail": "nadia02817@mail.local",
+        "parentAddress": "Quartier de test",
+        "bloodType": "Inconnu",
+        "allergies": "",
+        "notes": "Élève de test phase 2",
+        "firstName": "Nadia",
+        "lastName": "Sossou",
+        "id": "std_mx7jh5i5vn68w",
+        "matricule": "ELV-2026-003",
+        "history": [],
+        "createdAt": "2026-12-03T12:36:43.421Z"
+      },
+      "average": 12,
+      "rank": 4
+    },
+    {
+      "student": {
+        "gender": "M",
+        "birthDate": "2012-05-15",
+        "birthPlace": "Cotonou",
+        "classId": "cls_mx7jh561pvkc7",
+        "status": "actif",
+        "enrollmentDate": "2026-12-03",
+        "address": "Quartier de test",
+        "parentName": "Koffi Parent",
+        "parentRelation": "Tuteur",
+        "parentPhone": "+229 97 00 00 00",
+        "parentEmail": "koffi02817@mail.local",
+        "parentAddress": "Quartier de test",
+        "bloodType": "Inconnu",
+        "allergies": "",
+        "notes": "Élève de test phase 2",
+        "firstName": "Koffi",
+        "lastName": "Adjovi",
+        "id": "std_mx7jh5hy3ny1n",
+        "matricule": "ELV-2026-002",
+        "history": [],
+        "createdAt": "2026-12-03T12:36:43.414Z"
+      },
+      "average": 11,
+      "rank": 5
+    },
+    {
+      "student": {
+        "gender": "F",
+        "birthDate": "2012-05-15",
+        "birthPlace": "Cotonou",
+        "classId": "cls_mx7jh561pvkc7",
+        "status": "actif",
+        "enrollmentDate": "2026-12-03",
+        "address": "Quartier de test",
+        "parentName": "Awa Parent",
+        "parentRelation": "Tuteur",
+        "parentPhone": "+229 97 00 00 00",
+        "parentEmail": "awa02817@mail.local",
+        "parentAddress": "Quartier de test",
+        "bloodType": "Inconnu",
+        "allergies": "",
+        "notes": "Élève de test phase 2",
+        "firstName": "Awa",
+        "lastName": "Diop",
+        "id": "std_mx7jh5hqw50zb",
+        "matricule": "ELV-2026-001",
+        "history": [],
+        "createdAt": "2026-12-03T12:36:43.406Z"
+      },
+      "average": 10,
+      "rank": 6
+    }
+  ],
+  "reportCard": {
+    "student": {
+      "gender": "F",
+      "birthDate": "2012-05-15",
+      "birthPlace": "Cotonou",
+      "classId": "cls_mx7jh561pvkc7",
+      "status": "actif",
+      "enrollmentDate": "2026-12-03",
+      "address": "Quartier de test",
+      "parentName": "Awa Parent",
+      "parentRelation": "Tuteur",
+      "parentPhone": "+229 97 00 00 00",
+      "parentEmail": "awa02817@mail.local",
+      "parentAddress": "Quartier de test",
+      "bloodType": "Inconnu",
+      "allergies": "",
+      "notes": "Élève de test phase 2",
+      "firstName": "Awa",
+      "lastName": "Diop",
+      "id": "std_mx7jh5hqw50zb",
+      "matricule": "ELV-2026-001",
+      "history": [],
+      "createdAt": "2026-12-03T12:36:43.406Z"
+    },
+    "schoolClass": {
+      "id": "cls_mx7jh561pvkc7",
+      "name": "CP1 A",
+      "levelId": "lvl_mx7jh5614sftq",
+      "academicYearId": "year_mx7jh561m4sxg",
+      "mainTeacherId": null,
+      "room": "",
+      "capacity": 30,
+      "tuitionFee": 0
+    },
+    "term": {
+      "id": "term_mx7jh56173m93",
+      "name": "Trimestre 1",
+      "academicYearId": "year_mx7jh561m4sxg",
+      "startDate": "2026-09-01",
+      "endDate": "2026-12-15",
+      "order": 1
+    },
+    "year": {
+      "id": "year_mx7jh561m4sxg",
+      "name": "2026-2027",
+      "startDate": "2026-09-01",
+      "endDate": "2027-06-30",
+      "isActive": true
+    },
+    "results": [
+      {
+        "subject": {
+          "id": "sub_mx7jh561sbpvr",
+          "name": "Français",
+          "code": "FRAN",
+          "coefficient": 3,
+          "levelIds": [
+            "lvl_mx7jh5614sftq",
+            "lvl_mx7jh561baqj4",
+            "lvl_mx7jh561o2l8w",
+            "lvl_mx7jh561etbwp",
+            "lvl_mx7jh561xc47v",
+            "lvl_mx7jh561ghcow",
+            "lvl_mx7jh56141f59",
+            "lvl_mx7jh561v1v2r",
+            "lvl_mx7jh5611yj92",
+            "lvl_mx7jh561b7bjo",
+            "lvl_mx7jh561ewfwd",
+            "lvl_mx7jh5618513k",
+            "lvl_mx7jh56124k7s"
+          ]
+        },
+        "average": 8.666666666666666,
+        "coefficient": 3
+      },
+      {
+        "subject": {
+          "id": "sub_mx7jh561gutbq",
+          "name": "Mathématiques",
+          "code": "MATH",
+          "coefficient": 3,
+          "levelIds": [
+            "lvl_mx7jh5614sftq",
+            "lvl_mx7jh561baqj4",
+            "lvl_mx7jh561o2l8w",
+            "lvl_mx7jh561etbwp",
+            "lvl_mx7jh561xc47v",
+            "lvl_mx7jh561ghcow",
+            "lvl_mx7jh56141f59",
+            "lvl_mx7jh561v1v2r",
+            "lvl_mx7jh5611yj92",
+            "lvl_mx7jh561b7bjo",
+            "lvl_mx7jh561ewfwd",
+            "lvl_mx7jh5618513k",
+            "lvl_mx7jh56124k7s"
+          ]
+        },
+        "average": 11.333333333333334,
+        "coefficient": 3
+      }
+    ],
+    "average": 10,
+    "totalCoefficients": 6,
+    "rank": 6,
+    "classSize": 6,
+    "attendance": {
+      "present": 0,
+      "absent": 0,
+      "late": 0,
+      "justified": 0,
+      "total": 0,
+      "rate": 0
+    },
+    "teacherComment": "Résultats moyens. Un travail plus régulier est attendu.",
+    "mainTeacher": "—"
+  },
+  "attendanceCount": 6,
+  "attendanceHistory": [
+    {
+      "id": "att_mx7jh5l7m04bh",
+      "studentId": "std_mx7jh5hqw50zb",
+      "classId": "cls_mx7jh561pvkc7",
+      "date": "2026-12-03",
+      "status": "present",
+      "minutesLate": 0,
+      "justification": "",
+      "justifiedBy": "",
+      "studentName": "Awa Diop",
+      "matricule": "ELV-2026-001",
+      "className": "CP1 A"
+    },
+    {
+      "id": "att_mx7jh5l7iy14u",
+      "studentId": "std_mx7jh5hy3ny1n",
+      "classId": "cls_mx7jh561pvkc7",
+      "date": "2026-12-03",
+      "status": "absent",
+      "minutesLate": 0,
+      "justification": "",
+      "justifiedBy": "",
+      "studentName": "Koffi Adjovi",
+      "matricule": "ELV-2026-002",
+      "className": "CP1 A"
+    },
+    {
+      "id": "att_mx7jh5l7brj8y",
+      "studentId": "std_mx7jh5i5vn68w",
+      "classId": "cls_mx7jh561pvkc7",
+      "date": "2026-12-03",
+      "status": "retard",
+      "minutesLate": 10,
+      "justification": "",
+      "justifiedBy": "",
+      "studentName": "Nadia Sossou",
+      "matricule": "ELV-2026-003",
+      "className": "CP1 A"
+    },
+    {
+      "id": "att_mx7jh5l7s0iu7",
+      "studentId": "std_mx7jh5ickp4ho",
+      "classId": "cls_mx7jh561pvkc7",
+      "date": "2026-12-03",
+      "status": "justifie",
+      "minutesLate": 0,
+      "justification": "Rendez-vous médical de test",
+      "justifiedBy": "Administrateur Audit",
+      "studentName": "Marius Kpogli",
+      "matricule": "ELV-2026-004",
+      "className": "CP1 A"
+    },
+    {
+      "id": "att_mx7jh5l7jwqoi",
+      "studentId": "std_mx7jh5ikmz05w",
+      "classId": "cls_mx7jh561pvkc7",
+      "date": "2026-12-03",
+      "status": "present",
+      "minutesLate": 0,
+      "justification": "",
+      "justifiedBy": "",
+      "studentName": "Clarisse Houngbédji",
+      "matricule": "ELV-2026-005",
+      "className": "CP1 A"
+    },
+    {
+      "id": "att_mx7jh5l73f0bv",
+      "studentId": "std_mx7jh5irbp285",
+      "classId": "cls_mx7jh561pvkc7",
+      "date": "2026-12-03",
+      "status": "present",
+      "minutesLate": 0,
+      "justification": "",
+      "justifiedBy": "",
+      "studentName": "Ismaël Lawani",
+      "matricule": "ELV-2026-006",
+      "className": "CP1 A"
+    }
+  ],
+  "credentials": {
+    "admin": {
+      "username": "auditadmin02817",
+      "password": "AuditPass123!"
+    },
+    "director": {
+      "username": "audit_director_02817",
+      "password": "AuditPass123!"
+    },
+    "secretary": {
+      "username": "audit_secretary_02817",
+      "password": "AuditPass123!"
+    },
+    "accountant": {
+      "username": "audit_accountant_02817",
+      "password": "AuditPass123!"
+    },
+    "teacher": {
+      "username": "audit_teacher_02817",
+      "password": "AuditPass123!"
+    }
+  },
+  "sessions": {
+    "admin": {
+      "token": "eyJzdWIiOiJ1c3JfbXg3amg1NTB3dDNlbCIsImV4cCI6MTc5NjM0NDYwM30.hLqEUzcXJo-2a5FjiqdsIKQxHoVwuQeUzSECz0Hzenk",
+      "user": {
+        "id": "usr_mx7jh550wt3el",
+        "name": "Administrateur Audit",
+        "username": "auditadmin02817",
+        "email": "admin02817@eduflow.local",
+        "role": "admin",
+        "establishmentId": "etb_mx7jh550ou2tb",
+        "establishmentName": "École Audit Phase 2 02817"
+      },
+      "permissions": [
+        "dashboard.view",
+        "students.view",
+        "students.manage",
+        "staff.view",
+        "staff.manage",
+        "academics.view",
+        "academics.manage",
+        "grades.manage",
+        "attendance.view",
+        "attendance.manage",
+        "finance.view",
+        "finance.manage",
+        "timetable.view",
+        "timetable.manage",
+        "discipline.view",
+        "discipline.manage",
+        "documents.view",
+        "settings.view",
+        "settings.manage",
+        "users.manage"
+      ]
+    },
+    "director": {
+      "token": "eyJzdWIiOiJ1c3JfbXg3amg1N2ZxMWRrbiIsImV4cCI6MTc5NjM0NDYwM30.MBs-jj7_Aw2Fwjt1JsHwUfqUh4CQl87Aig3bPQYA7wk",
+      "user": {
+        "id": "usr_mx7jh57fq1dkn",
+        "name": "Audit director",
+        "username": "audit_director_02817",
+        "email": "audit_director_02817@eduflow.local",
+        "role": "director",
+        "establishmentId": "etb_mx7jh550ou2tb",
+        "establishmentName": "École Audit Phase 2 02817"
+      },
+      "permissions": [
+        "dashboard.view",
+        "students.view",
+        "students.manage",
+        "staff.view",
+        "staff.manage",
+        "academics.view",
+        "academics.manage",
+        "grades.manage",
+        "attendance.view",
+        "attendance.manage",
+        "finance.view",
+        "finance.manage",
+        "timetable.view",
+        "timetable.manage",
+        "discipline.view",
+        "discipline.manage",
+        "documents.view",
+        "settings.view",
+        "settings.manage"
+      ]
+    },
+    "secretary": {
+      "token": "eyJzdWIiOiJ1c3JfbXg3amg1YTBxdXhjciIsImV4cCI6MTc5NjM0NDYwM30.VSZutwzr40V9NgAY__0KDUxKWNX8Cz2UEmR0Rg_aHqk",
+      "user": {
+        "id": "usr_mx7jh5a0quxcr",
+        "name": "Audit secretary",
+        "username": "audit_secretary_02817",
+        "email": "audit_secretary_02817@eduflow.local",
+        "role": "secretary",
+        "establishmentId": "etb_mx7jh550ou2tb",
+        "establishmentName": "École Audit Phase 2 02817"
+      },
+      "permissions": [
+        "dashboard.view",
+        "students.view",
+        "students.manage",
+        "staff.view",
+        "academics.view",
+        "attendance.view",
+        "attendance.manage",
+        "finance.view",
+        "timetable.view",
+        "discipline.view",
+        "documents.view"
+      ]
+    },
+    "accountant": {
+      "token": "eyJzdWIiOiJ1c3JfbXg3amg1Y2l2bWhjNyIsImV4cCI6MTc5NjM0NDYwM30.KzK7wcsIxash6FQv3BgKPCA8Bqm-AwvLdR72JixrH_I",
+      "user": {
+        "id": "usr_mx7jh5civmhc7",
+        "name": "Audit accountant",
+        "username": "audit_accountant_02817",
+        "email": "audit_accountant_02817@eduflow.local",
+        "role": "accountant",
+        "establishmentId": "etb_mx7jh550ou2tb",
+        "establishmentName": "École Audit Phase 2 02817"
+      },
+      "permissions": [
+        "dashboard.view",
+        "students.view",
+        "staff.view",
+        "finance.view",
+        "finance.manage",
+        "documents.view"
+      ]
+    },
+    "teacher": {
+      "token": "eyJzdWIiOiJ1c3JfbXg3amg1ZXdocDMzciIsImV4cCI6MTc5NjM0NDYwM30.OWpUN9eHxjtmwWGZt9JGf9jgJk7YU5etn5rBv8SKvkU",
+      "user": {
+        "id": "usr_mx7jh5ewhp33r",
+        "name": "Audit teacher",
+        "username": "audit_teacher_02817",
+        "email": "audit_teacher_02817@eduflow.local",
+        "role": "teacher",
+        "establishmentId": "etb_mx7jh550ou2tb",
+        "establishmentName": "École Audit Phase 2 02817"
+      },
+      "permissions": [
+        "dashboard.view",
+        "students.view",
+        "academics.view",
+        "grades.manage",
+        "attendance.view",
+        "attendance.manage",
+        "timetable.view",
+        "discipline.view",
+        "discipline.manage",
+        "documents.view"
+      ]
+    }
+  }
+}

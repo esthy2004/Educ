@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
-import { ChevronDown, GraduationCap, Wifi, WifiOff, X, Server } from 'lucide-react';
+import { ChevronDown, Wifi, WifiOff, X, Server } from 'lucide-react';
+import eduflowMarkLight from '@/assets/branding/eduflow-mark-light.png';
 import type { NavItem } from '@/config/navigation';
 import { NAV_GROUPS } from '@/config/navigation';
 import { useAuth } from '@/hooks/useAuth';
@@ -15,9 +16,36 @@ interface SidebarProps {
   onClose: () => void;
 }
 
-function itemIsActive(item: NavItem, pathname: string): boolean {
-  if (item.end) return pathname === item.path;
-  return pathname === item.path || pathname.startsWith(`${item.path}/`);
+function itemIsActive(item: NavItem, pathname: string, search: string): boolean {
+  const [base, query] = item.path.split('?');
+  const hasChildren = Boolean(item.children?.length);
+
+  if (hasChildren) {
+    if (pathname !== base) return false;
+  } else if (item.end) {
+    if (pathname !== base) return false;
+  } else if (pathname !== base && !pathname.startsWith(`${base}/`)) {
+    return false;
+  }
+
+  if (query) {
+    const expected = new URLSearchParams(query);
+    const actual = new URLSearchParams(search);
+    for (const [key, value] of expected.entries()) {
+      const fallback = key === 'tab' ? 'classes' : key === 'section' ? 'etablissement' : '';
+      const current = actual.get(key) ?? fallback;
+      if (value !== current) return false;
+    }
+  }
+
+  return true;
+}
+
+function childIsActive(item: NavItem, pathname: string, search: string): boolean {
+  if (item.children?.length) {
+    return item.children.some((child) => childIsActive(child, pathname, search));
+  }
+  return itemIsActive(item, pathname, search);
 }
 
 function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
@@ -33,16 +61,15 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
   useEffect(() => {
     const activeParents = NAV_GROUPS.flatMap((group) =>
       group.items
-        .filter((item) => item.children && !item.end && itemIsActive(item, location.pathname))
+        .filter((item) => item.children?.length && childIsActive(item, location.pathname, location.search))
         .map((item) => item.path),
     );
     setOpenSections((current) => [...new Set([...current, ...activeParents])]);
-  }, [location.pathname]);
+  }, [location.pathname, location.search]);
 
   useEffect(() => {
     let active = true;
-    const request =
-      user && user.role !== 'superadmin' ? settingsService.get() : settingsService.getPublic();
+    const request = can('settings.view') ? settingsService.get() : settingsService.getPublic();
     request
       .then((value) => {
         if (active) setSettings(value);
@@ -65,22 +92,20 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
         : 'text-amber-300';
 
   return (
-    <div className="flex h-full flex-col border-r border-navy-800 bg-navy-900 text-navy-100">
-      <div className="flex h-14 items-center gap-2.5 px-4">
-        <span className="flex h-8 w-8 items-center justify-center rounded-md bg-white text-navy-900">
-          <GraduationCap size={19} />
-        </span>
+    <div className="flex h-full flex-col border-r border-navy-800/80 bg-navy-900 text-navy-100">
+      <div className="flex h-[68px] items-center gap-3 px-4">
+        <img src={eduflowMarkLight} alt="Logo EDUFLOW" className="h-9 w-auto shrink-0" />
         <div className="min-w-0">
-          <p className="text-[13px] font-bold tracking-[0.14em] text-white">EDUFLOW</p>
-          <p className="truncate text-[10px] uppercase tracking-[0.12em] text-navy-200">Gestion scolaire</p>
+          <p className="text-sm font-bold tracking-[0.14em] text-white">EDUFLOW</p>
+          <p className="truncate text-[11px] uppercase tracking-[0.13em] text-navy-200">Gestion scolaire</p>
         </div>
       </div>
 
-      <div className="mx-3 mb-3 border-t border-white/10 pt-3">
+      <div className="mx-3 mb-3 rounded-xl border border-white/10 bg-white/[0.045] px-3 py-2.5">
         <p className="truncate text-xs font-semibold text-white">
           {user?.role === 'superadmin' ? 'Plateforme EDUFLOW' : user?.establishmentName ?? settings.name}
         </p>
-        <p className="mt-0.5 truncate text-[10px] text-navy-200">
+        <p className="mt-0.5 truncate text-[11px] text-navy-200">
           {user?.role === 'superadmin' ? 'Super-administrateur' : settings.city}
         </p>
       </div>
@@ -91,15 +116,16 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
           if (visibleItems.length === 0) return null;
           return (
             <div key={group.title}>
-              <p className="mb-1 px-2.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-navy-300">
+              <p className="mb-1.5 px-2.5 text-[11px] font-bold uppercase tracking-[0.14em] text-navy-300">
                 {group.title}
               </p>
-              <ul className="space-y-px">
+              <ul className="space-y-0.5">
                 {visibleItems.map((item) => {
                   const Icon = item.icon;
                   const hasChildren = Boolean(item.children && item.children.length > 0);
-                  const parentActive = itemIsActive(item, location.pathname);
+                  const parentActive = childIsActive(item, location.pathname, location.search);
                   const open = openSections.includes(item.path);
+
                   if (hasChildren) {
                     const children = item.children?.filter(canSee) ?? [];
                     return (
@@ -115,39 +141,39 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
                           }
                           aria-expanded={open}
                           className={cn(
-                            'flex w-full items-center gap-2.5 rounded px-2.5 py-[7px] text-left text-[13px] font-medium transition-colors',
+                            'flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13px] font-medium transition-colors',
                             parentActive
-                              ? 'bg-white/[0.06] text-white'
-                              : 'text-navy-100 hover:bg-white/[0.06] hover:text-white',
+                              ? 'bg-white/[0.08] text-white'
+                              : 'text-navy-100 hover:bg-white/[0.055] hover:text-white',
                           )}
                         >
-                          <Icon size={16} className={parentActive ? 'text-royal-300' : 'text-navy-200'} />
+                          <Icon size={17} className={parentActive ? 'text-royal-300' : 'text-navy-200'} />
                           <span className="flex-1">{item.label}</span>
                           <ChevronDown
                             size={14}
-                            className={cn('text-navy-300 transition-transform', open && 'rotate-180')}
+                            className={cn('text-navy-300 transition-transform duration-150', open && 'rotate-180')}
                           />
                         </button>
                         {open ? (
-                          <ul className="mb-1 ml-[19px] mt-0.5 space-y-px border-l border-white/10 pl-2.5">
+                          <ul className="mb-1 ml-[20px] mt-1 space-y-0.5 border-l border-white/10 pl-2.5">
                             {children.map((child) => {
                               const ChildIcon = child.icon;
+                              const active = itemIsActive(child, location.pathname, location.search);
                               return (
-                                <li key={child.path}>
+                                <li key={`${child.path}-${child.label}`}>
                                   <NavLink
                                     to={child.path}
                                     end={child.end}
                                     onClick={onNavigate}
-                                    className={({ isActive }) =>
-                                      cn(
-                                        'flex items-center gap-2 rounded px-2 py-[5px] text-xs transition-colors',
-                                        isActive
-                                          ? 'bg-white/[0.08] font-semibold text-white'
-                                          : 'text-navy-200 hover:bg-white/[0.05] hover:text-white',
-                                      )
-                                    }
+                                    aria-current={active ? 'page' : undefined}
+                                    className={cn(
+                                      'flex items-center gap-2 rounded-lg px-2.5 py-2 text-xs transition-colors',
+                                      active
+                                        ? 'bg-white/[0.09] font-semibold text-white'
+                                        : 'text-navy-200 hover:bg-white/[0.05] hover:text-white',
+                                    )}
                                   >
-                                    <ChildIcon size={13} className="shrink-0 opacity-70" />
+                                    <ChildIcon size={13} className="shrink-0 opacity-75" />
                                     {child.label}
                                   </NavLink>
                                 </li>
@@ -158,6 +184,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
                       </li>
                     );
                   }
+
                   return (
                     <li key={item.path}>
                       <NavLink
@@ -166,19 +193,22 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
                         onClick={onNavigate}
                         className={({ isActive }) =>
                           cn(
-                            'relative flex items-center gap-2.5 rounded px-2.5 py-[7px] text-[13px] font-medium transition-colors',
+                            'relative flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] font-medium transition-colors',
                             isActive
                               ? 'bg-white/10 font-semibold text-white'
-                              : 'text-navy-100 hover:bg-white/[0.06] hover:text-white',
+                              : 'text-navy-100 hover:bg-white/[0.055] hover:text-white',
                           )
                         }
                       >
                         {({ isActive }) => (
                           <>
                             {isActive ? (
-                              <span className="absolute -left-2.5 inset-y-1 w-[2px] rounded-r bg-royal-300" aria-hidden="true" />
+                              <span
+                                className="absolute -left-2.5 inset-y-1 w-[3px] rounded-r-full bg-royal-300"
+                                aria-hidden="true"
+                              />
                             ) : null}
-                            <Icon size={16} className={cn('shrink-0', isActive ? 'text-white' : 'text-navy-200')} />
+                            <Icon size={17} className={cn('shrink-0', isActive ? 'text-white' : 'text-navy-200')} />
                             {item.label}
                           </>
                         )}
@@ -193,38 +223,45 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
       </nav>
 
       <div className="border-t border-white/10 px-3 py-3">
-        <div className={cn('flex items-center gap-2 text-[11px] font-medium', modeColor)}>
+        <div className={cn('flex items-center gap-2 text-[11px] font-semibold', modeColor)}>
           {modeIcon}
           <span>{modeLabel}</span>
         </div>
-        <p className="mt-1 text-[10px] leading-snug text-navy-300">
-          {status.mode === 'online'
-            ? 'Synchronisé avec le serveur EDUFLOW.'
-            : 'Serveur EDUFLOW injoignable.'}
+        <p className="mt-1 text-[11px] leading-snug text-navy-300">
+          {status.mode === 'online' ? 'Données synchronisées avec le serveur.' : 'Serveur EDUFLOW injoignable.'}
         </p>
-        {user ? <p className="mt-2 truncate text-[10px] text-navy-300">v1.0 · {version ? `maj ${version}` : 'prêt'}</p> : null}
+        {user ? <p className="mt-2 truncate text-[11px] text-navy-300">v1.0 · {version ? `maj ${version}` : 'prêt'}</p> : null}
       </div>
     </div>
   );
 }
 
 export function Sidebar({ mobileOpen, onClose }: SidebarProps) {
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [mobileOpen, onClose]);
+
   return (
     <>
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[252px] print:hidden lg:block">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[268px] print:hidden lg:block">
         <SidebarContent />
       </aside>
       {mobileOpen ? (
-        <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true">
-          <div className="absolute inset-0 bg-navy-950/60" onClick={onClose} aria-hidden="true" />
-          <aside className="absolute inset-y-0 left-0 w-[272px] shadow-pop">
+        <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Menu principal">
+          <div className="absolute inset-0 bg-navy-950/65 backdrop-blur-[2px]" onClick={onClose} aria-hidden="true" />
+          <aside className="absolute inset-y-0 left-0 w-[286px] shadow-pop">
             <button
               type="button"
               onClick={onClose}
-              className="absolute right-2.5 top-3.5 z-10 rounded p-1.5 text-navy-200 hover:bg-white/10 hover:text-white"
+              className="absolute right-2.5 top-4 z-10 rounded-lg p-2 text-navy-200 hover:bg-white/10 hover:text-white"
               aria-label="Fermer le menu"
             >
-              <X size={18} />
+              <X size={19} />
             </button>
             <SidebarContent onNavigate={onClose} />
           </aside>

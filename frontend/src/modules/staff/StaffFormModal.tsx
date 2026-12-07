@@ -136,8 +136,12 @@ export function StaffFormModal({ open, onClose, member, subjects, classes, onSav
     <Modal
       open={open}
       onClose={onClose}
-      title={member ? 'Modifier la fiche personnel' : 'Ajouter un membre du personnel'}
-      description={member ? `Matricule ${member.matricule}` : 'Enseignant, direction, secrétariat, comptabilité ou surveillance.'}
+      title={member ? 'Modifier la fiche du personnel' : 'Ajouter un membre du personnel'}
+      description={
+        member
+          ? `Matricule ${member.matricule} · les champs sont regroupés par thème.`
+          : 'Enseignant, direction, secrétariat, comptabilité ou surveillance.'
+      }
       size="lg"
       footer={
         <>
@@ -145,37 +149,152 @@ export function StaffFormModal({ open, onClose, member, subjects, classes, onSav
             Annuler
           </Button>
           <Button type="submit" form="staff-form" loading={saving}>
-            {member ? 'Enregistrer' : 'Ajouter le membre'}
+            {member ? 'Enregistrer les modifications' : 'Ajouter le membre'}
           </Button>
         </>
       }
     >
-      <form id="staff-form" onSubmit={handleSubmit} className="space-y-6" noValidate>
-        <section>
-          <h3 className="mb-3 text-xs font-semibold uppercase tracking-wide text-slate-400">Identité professionnelle</h3>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Input label="Prénom" required value={form.firstName} onChange={(event) => set('firstName', event.target.value)} error={errors.firstName} />
-            <Input label="Nom" required value={form.lastName} onChange={(event) => set('lastName', event.target.value)} error={errors.lastName} />
+      <form id="staff-form" onSubmit={handleSubmit} className="space-y-5" noValidate>
+        <section className="form-section">
+          <h3 className="form-section-title">1. Identité</h3>
+          <p className="mt-1 text-[11px] leading-relaxed text-slate-400">
+            Informations de base utilisées dans l’annuaire et sur les documents.
+          </p>
+          <div className="mt-3 grid gap-4 sm:grid-cols-2">
+            <Input
+              label="Prénom"
+              required
+              value={form.firstName}
+              onChange={(event) => set('firstName', event.target.value)}
+              error={errors.firstName}
+            />
+            <Input
+              label="Nom"
+              required
+              value={form.lastName}
+              onChange={(event) => set('lastName', event.target.value)}
+              error={errors.lastName}
+            />
             <Select label="Sexe" value={form.gender} onChange={(event) => set('gender', event.target.value as Gender)}>
               <option value="M">Masculin</option>
               <option value="F">Féminin</option>
             </Select>
-            <Select label="Fonction" value={form.role} onChange={(event) => set('role', event.target.value as StaffRole)}>
+            <Select
+              label="Fonction"
+              value={form.role}
+              onChange={(event) => set('role', event.target.value as StaffRole)}
+            >
               {Object.entries(STAFF_ROLE_LABELS).map(([value, label]) => (
                 <option key={value} value={value}>
                   {label}
                 </option>
               ))}
             </Select>
-            <Input label="E-mail" type="email" required value={form.email} onChange={(event) => set('email', event.target.value)} error={errors.email} />
-            <Input label="Téléphone" type="tel" required value={form.phone} onChange={(event) => set('phone', event.target.value)} error={errors.phone} />
-            <Input label="Adresse" value={form.address} onChange={(event) => set('address', event.target.value)} fieldClassName="sm:col-span-2" />
           </div>
         </section>
 
-        <section>
-          <h3 className="mb-3 text-xs font-semibold uppercase tracking-wide text-slate-400">Contrat & rémunération</h3>
-          <div className="grid gap-4 sm:grid-cols-2">
+        <section className="form-section">
+          <h3 className="form-section-title">2. Coordonnées</h3>
+          <p className="mt-1 text-[11px] leading-relaxed text-slate-400">
+            Comment joindre le membre pour les plannings et les informations internes.
+          </p>
+          <div className="mt-3 grid gap-4 sm:grid-cols-2">
+            <Input
+              label="E-mail"
+              type="email"
+              required
+              value={form.email}
+              onChange={(event) => set('email', event.target.value)}
+              error={errors.email}
+            />
+            <Input
+              label="Téléphone"
+              type="tel"
+              required
+              value={form.phone}
+              onChange={(event) => set('phone', event.target.value)}
+              error={errors.phone}
+            />
+            <Input
+              label="Adresse"
+              value={form.address}
+              onChange={(event) => set('address', event.target.value)}
+              fieldClassName="sm:col-span-2"
+            />
+          </div>
+        </section>
+
+        <section className="form-section">
+          <h3 className="form-section-title">3. Informations professionnelles</h3>
+          <p className="mt-1 text-[11px] leading-relaxed text-slate-400">
+            Qualification, matières enseignées et classes suivies.
+          </p>
+          <div className="mt-3 grid gap-4">
+            <Input
+              label="Diplôme / qualification"
+              value={form.qualification}
+              onChange={(event) => set('qualification', event.target.value)}
+              placeholder="ex. Licence en mathématiques"
+            />
+            <div>
+              <p className="mb-1.5 text-[13px] font-medium text-slate-700">Matières enseignées</p>
+              <p className="mb-2 text-[11px] text-slate-400">Concerne les enseignants. Sélectionnez une ou plusieurs matières.</p>
+              <div className="flex flex-wrap gap-1.5">
+                {subjects.map((subject) => {
+                  const selected = form.subjectIds.includes(subject.id);
+                  return (
+                    <button
+                      key={subject.id}
+                      type="button"
+                      onClick={() => toggleIn('subjectIds', subject.id)}
+                      className={cn(
+                        'rounded-full border px-2.5 py-1 text-[11px] font-medium transition',
+                        selected
+                          ? 'border-royal-500 bg-royal-50 text-royal-700'
+                          : 'border-slate-200 bg-white text-slate-500 hover:border-slate-300',
+                      )}
+                    >
+                      {subject.name}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+            <div>
+              <p className="mb-1.5 text-[13px] font-medium text-slate-700">Classes attribuées</p>
+              <p className="mb-2 text-[11px] text-slate-400">
+                Classes dont le membre assure le suivi ou l’enseignement principal.
+              </p>
+              <div className="flex flex-wrap gap-1.5">
+                {classes.map((schoolClass) => {
+                  const selected = form.classIds.includes(schoolClass.id);
+                  return (
+                    <button
+                      key={schoolClass.id}
+                      type="button"
+                      onClick={() => toggleIn('classIds', schoolClass.id)}
+                      className={cn(
+                        'rounded-full border px-2.5 py-1 text-[11px] font-medium transition',
+                        selected
+                          ? 'border-emerald-500 bg-emerald-50 text-emerald-700'
+                          : 'border-slate-200 bg-white text-slate-500 hover:border-slate-300',
+                      )}
+                    >
+                      {schoolClass.name}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="form-section">
+          <h3 className="form-section-title">4. Contrat et rémunération</h3>
+          <p className="mt-1 text-[11px] leading-relaxed text-slate-400">
+            Données administratives réservées aux profils autorisés.
+          </p>
+          <div className="mt-3 grid gap-4 sm:grid-cols-2">
             <Input
               label="Date d’embauche"
               type="date"
@@ -202,66 +321,14 @@ export function StaffFormModal({ open, onClose, member, subjects, classes, onSav
               onChange={(event) => set('salary', event.target.value)}
               error={errors.salary}
             />
-            <Select label="Statut" value={form.status} onChange={(event) => set('status', event.target.value as Staff['status'])}>
+            <Select
+              label="Statut"
+              value={form.status}
+              onChange={(event) => set('status', event.target.value as Staff['status'])}
+            >
               <option value="actif">Actif</option>
               <option value="inactif">Inactif</option>
             </Select>
-            <Input
-              label="Diplôme / qualification"
-              value={form.qualification}
-              onChange={(event) => set('qualification', event.target.value)}
-              fieldClassName="sm:col-span-2"
-            />
-          </div>
-        </section>
-
-        <section>
-          <h3 className="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-400">Matières enseignées</h3>
-          <p className="mb-2.5 text-[11px] text-slate-400">Concerne les enseignants. Sélectionnez une ou plusieurs matières.</p>
-          <div className="flex flex-wrap gap-1.5">
-            {subjects.map((subject) => {
-              const selected = form.subjectIds.includes(subject.id);
-              return (
-                <button
-                  key={subject.id}
-                  type="button"
-                  onClick={() => toggleIn('subjectIds', subject.id)}
-                  className={cn(
-                    'rounded-full border px-2.5 py-1 text-[11px] font-medium transition',
-                    selected
-                      ? 'border-royal-500 bg-royal-50 text-royal-700'
-                      : 'border-slate-200 bg-white text-slate-500 hover:border-slate-300',
-                  )}
-                >
-                  {subject.name}
-                </button>
-              );
-            })}
-          </div>
-        </section>
-
-        <section>
-          <h3 className="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-400">Classes attribuées</h3>
-          <p className="mb-2.5 text-[11px] text-slate-400">Classes dont le membre assure le suivi ou l’enseignement principal.</p>
-          <div className="flex flex-wrap gap-1.5">
-            {classes.map((schoolClass) => {
-              const selected = form.classIds.includes(schoolClass.id);
-              return (
-                <button
-                  key={schoolClass.id}
-                  type="button"
-                  onClick={() => toggleIn('classIds', schoolClass.id)}
-                  className={cn(
-                    'rounded-full border px-2.5 py-1 text-[11px] font-medium transition',
-                    selected
-                      ? 'border-emerald-500 bg-emerald-50 text-emerald-700'
-                      : 'border-slate-200 bg-white text-slate-500 hover:border-slate-300',
-                  )}
-                >
-                  {schoolClass.name}
-                </button>
-              );
-            })}
           </div>
         </section>
       </form>

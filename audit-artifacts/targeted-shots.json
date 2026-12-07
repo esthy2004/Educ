@@ -1,0 +1,61 @@
+[
+  {
+    "path": "/academics/grades",
+    "h1": "Saisie des notes",
+    "scrollWidth": 390,
+    "innerWidth": 390,
+    "scrollOffenders": [],
+    "text": "2 AA ÉVALUATION Saisie des notes Devoirs et compositions par classe, matière et trimestre. La composition compte double. Bulletins Enregistrer Année scolaire 2026-2027 Sélectionnez la classe, le trimestre et la matière avant de saisir les notes. 1. Classe Sélectionner une classe CP1 A CP2 A CE1 A CE2 A CM1 A CM2 A 6ème A 5ème A 4ème A 3ème A 2nde A 1ère A Terminale A 2. Trimestre Sélectionner un trimestre Trimestre 1 Trimestre 2 Trimestre 3 3. Matière Sélectionner une matière Français (coef. 3) Mathématiques (coef. 3) Anglais (coef. 2) Histoire-Géographie (coef. 2) Éducation physique et sportive (coef. 1) Sciences et technologie (coef. 2) Éducation civique et morale (coef. 1) Arts plastiques",
+    "height": 2730,
+    "file": "390-grades-full.png"
+  },
+  {
+    "path": "/academics/report-cards",
+    "h1": "Bulletins scolaires",
+    "scrollWidth": 390,
+    "innerWidth": 390,
+    "scrollOffenders": [],
+    "text": "2 AA ÉVALUATION Bulletins scolaires Générez et imprimez les bulletins trimestriels individuels ou de toute une classe. Imprimer les bulletins Toute la classe Classe CP1 A CP2 A CE1 A CE2 A CM1 A CM2 A 6ème A 5ème A 4ème A 3ème A 2nde A 1ère A Terminale A Trimestre Trimestre 1 Trimestre 2 Trimestre 3 Élève Toute la classe (11) Adjovi Koffi AuditPhase2 TestUI AuditPhase2 TestUI AuditPhase2 TestUI AuditPhase2 TestUI AuditPhase2 TestUI Diop Awa Houngbédji Clarisse Kpogli Marius Lawani Ismaël Sossou Nadia Année scolaire 2026-2027 CP1 A Trimestre 1 Moyenne de la sélection : 13.00 / 20 ED EDUFLOW · · BULLETIN DE NOTES 2026-2027 Trimestre 1 ÉLÈVE Adjovi Koffi MATRICULE ELV-2026-002 CLASSE CP1 A PROF",
+    "height": 6000,
+    "file": "390-report-cards-full.png"
+  },
+  {
+    "path": "/academics/grades",
+    "h1": "Saisie des notes",
+    "scrollWidth": 360,
+    "innerWidth": 360,
+    "scrollOffenders": [],
+    "text": "2 AA ÉVALUATION Saisie des notes Devoirs et compositions par classe, matière et trimestre. La composition compte double. Bulletins Enregistrer Année scolaire 2026-2027 Sélectionnez la classe, le trimestre et la matière avant de saisir les notes. 1. Classe Sélectionner une classe CP1 A CP2 A CE1 A CE2 A CM1 A CM2 A 6ème A 5ème A 4ème A 3ème A 2nde A 1ère A Terminale A 2. Trimestre Sélectionner un trimestre Trimestre 1 Trimestre 2 Trimestre 3 3. Matière Sélectionner une matière Français (coef. 3) Mathématiques (coef. 3) Anglais (coef. 2) Histoire-Géographie (coef. 2) Éducation physique et sportive (coef. 1) Sciences et technologie (coef. 2) Éducation civique et morale (coef. 1) Arts plastiques",
+    "height": 2747,
+    "file": "360-grades-full.png"
+  },
+  {
+    "path": "/finance",
+    "h1": "Tableau de bord financier",
+    "scrollWidth": 390,
+    "innerWidth": 390,
+    "scrollOffenders": [],
+    "text": "2 AA Tableau de bord financier Facturation, encaissements, recouvrement et trésorerie de l’établissement. Générer la facturation Facture individuelle Encaisser Année Toutes les années 2026-2027 Trimestre Toute l’année Trimestre 1 Trimestre 2 Trimestre 3 Mois Tous les mois décembre 2026 novembre 2026 octobre 2026 septembre 2026 août 2026 juillet 2026 juin 2026 mai 2026 avril 2026 mars 2026 février 2026 janvier 2026 Niveau Tous les niveaux CP1 CP2 CE1 CE2 CM1 CM2 6ème 5ème 4ème 3ème 2nde 1ère Terminale Classe Toutes les classes CP1 A CP2 A CE1 A CE2 A CM1 A CM2 A 6ème A 5ème A 4ème A 3ème A 2nde A 1ère A Terminale A Catégorie Toutes les catégories Frais généraux Accès rapides Les opérations fi",
+    "height": 6000,
+    "file": "390-finance-full.png"
+  },
+  {
+    "route": "/ (menu mobile)",
+    "width": 390,
+    "opened": true,
+    "visible": true,
+    "bodyOverflow": "",
+    "bodyStyle": "overflow: hidden;",
+    "computedOverflow": "hidden",
+    "closeVisible": true,
+    "closed": true
+  },
+  {
+    "route": "/finance",
+    "width": 1440,
+    "file": "1440-finance-receipts.png",
+    "scrollWidth": 1432,
+    "innerWidth": 1440,
+    "scrollOffenders": []
+  }
+]

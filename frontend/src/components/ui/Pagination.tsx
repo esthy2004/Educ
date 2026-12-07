@@ -40,7 +40,8 @@ export function Pagination({
     <div className="flex flex-wrap items-center justify-between gap-3 py-0.5">
       <div className="flex items-center gap-3 text-2xs text-slate-500">
         <span className="tabular">
-          {formatNumber(from)}–{formatNumber(to)} sur {formatNumber(total)}
+          {formatNumber(from)}–{formatNumber(to)} sur {formatNumber(total)}{' '}
+          <span className="text-slate-400">résultat{total > 1 ? 's' : ''}</span>
         </span>
         {onPageSizeChange ? (
           <label className="flex items-center gap-1.5">
@@ -48,7 +49,7 @@ export function Pagination({
             <select
               value={pageSize}
               onChange={(event) => onPageSizeChange(Number(event.target.value))}
-              className="rounded border border-line bg-white px-1.5 py-1 text-2xs text-slate-600 focus:outline-none focus:ring-2 focus:ring-royal-100"
+              className="h-8 rounded-lg border border-line bg-white px-2 text-2xs text-slate-600 focus:outline-none focus:ring-4 focus:ring-royal-100"
             >
               {pageSizeOptions.map((option) => (
                 <option key={option} value={option}>
@@ -64,7 +65,7 @@ export function Pagination({
           type="button"
           onClick={() => onPageChange(current - 1)}
           disabled={current <= 1}
-          className="flex h-7 w-7 items-center justify-center rounded text-slate-500 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40"
+          className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40"
           aria-label="Page précédente"
         >
           <ChevronLeft size={15} />
@@ -80,8 +81,8 @@ export function Pagination({
               type="button"
               onClick={() => onPageChange(entry)}
               className={cn(
-                'h-7 min-w-7 rounded px-1.5 text-2xs font-medium transition',
-                entry === current ? 'bg-royal-600 text-white' : 'text-slate-600 hover:bg-slate-100',
+                'h-8 min-w-8 rounded-lg px-1.5 text-2xs font-semibold transition',
+                entry === current ? 'bg-royal-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100',
               )}
             >
               {entry}
@@ -92,7 +93,7 @@ export function Pagination({
           type="button"
           onClick={() => onPageChange(current + 1)}
           disabled={current >= pageCount}
-          className="flex h-7 w-7 items-center justify-center rounded text-slate-500 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40"
+          className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40"
           aria-label="Page suivante"
         >
           <ChevronRight size={15} />

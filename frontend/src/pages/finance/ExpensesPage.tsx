@@ -1,10 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Download, Pencil, Plus, RefreshCw, TrendingDown, Trash2, Wallet } from 'lucide-react';
+import { Download, Pencil, Plus, Trash2, Wallet } from 'lucide-react';
 import type { Expense, PaymentMethod } from '@/types';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { Card, CardBody } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
-import { Badge } from '@/components/ui/Badge';
 import { Input, Select, Textarea } from '@/components/ui/Input';
 import { Modal } from '@/components/ui/Modal';
 import { SearchInput } from '@/components/ui/SearchInput';
@@ -17,7 +16,21 @@ import { useToast } from '@/hooks/useToast';
 import { expensesService } from '@/services/finance.service';
 import { PAYMENT_METHOD_LABELS } from '@/config/labels';
 import { exportToExcel } from '@/utils/excel';
-import { formatCurrency, formatDate, normalize, percent, todayIso } from '@/utils/format';
+import { formatCurrency, formatDate, formatNumber, todayIso } from '@/utils/format';
+
+const METHOD_OPTIONS = Object.entries(PAYMENT_METHOD_LABELS) as Array<[PaymentMethod, string]>;
+
+const EXPENSE_CATEGORIES = [
+  'Salaires',
+  'Fournitures',
+  'Entretien',
+  'Transport',
+  'Électricité et eau',
+  'Loyer',
+  'Cantine',
+  'Équipement',
+  'Autres',
+];
 
 interface ExpenseForm {
   label: string;
@@ -28,7 +41,7 @@ interface ExpenseForm {
   note: string;
 }
 
-const emptyForm: ExpenseForm = {
+const EMPTY_FORM: ExpenseForm = {
   label: '',
   category: '',
   amount: '',
@@ -37,36 +50,39 @@ const emptyForm: ExpenseForm = {
   note: '',
 };
 
-const METHODS: PaymentMethod[] = ['espece', 'mobile', 'virement', 'cheque'];
-const CATEGORIES = ['Salaires', 'Fournitures', 'Énergie', 'Maintenance', 'Entretien', 'Cantine', 'Transport', 'Communication', 'Pédagogie', 'Sécurité', 'Autre'];
-
 export function ExpensesPage() {
   const { can } = useAuth();
+  const confirm = useConfirm();
   const version = useDataVersion();
   const toast = useToast();
-  const confirm = useConfirm();
+  const canManage = can('finance.manage');
 
   const [rows, setRows] = useState<Expense[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
-  const [categoryFilter, setCategoryFilter] = useState('');
+  const [category, setCategory] = useState('');
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
-  const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<Expense | null>(null);
-  const [form, setForm] = useState<ExpenseForm>(emptyForm);
-  const [errors, setErrors] = useState<Partial<Record<keyof ExpenseForm, string>>>({});
+  const [modalOpen, setModalOpen] = useState(false);
+  const [form, setForm] = useState<ExpenseForm>(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
-
-  const canManage = can('finance.manage');
 
   useEffect(() => {
     let active = true;
     setLoading(true);
     expensesService
-      .list()
+      .list({
+        search: search || undefined,
+        category: category || undefined,
+        from: from || undefined,
+        to: to || undefined,
+      })
       .then((list) => {
         if (active) setRows(list);
+      })
+      .catch((error) => {
+        if (active) toast.error(error instanceof Error ? error.message : 'Chargement impossible.');
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -74,61 +90,56 @@ export function ExpensesPage() {
     return () => {
       active = false;
     };
-  }, [version]);
+  }, [search, category, from, to, version]);
 
-  const filtered = useMemo(
-    () =>
-      rows.filter((expense) => {
-        if (categoryFilter && expense.category !== categoryFilter) return false;
-        if (from && expense.date < from) return false;
-        if (to && expense.date > to) return false;
-        if (search) {
-          if (!normalize(`${expense.label} ${expense.category}`).includes(normalize(search))) return false;
-        }
-        return true;
-      }),
-    [rows, categoryFilter, from, to, search],
+  const totals = useMemo(
+    () => ({
+      count: rows.length,
+      amount: rows.reduce((sum, row) => sum + row.amount, 0),
+      month: rows
+        .filter((row) => row.date.slice(0, 7) === todayIso().slice(0, 7))
+        .reduce((sum, row) => sum + row.amount, 0),
+      categories: new Set(rows.map((row) => row.category)).size,
+    }),
+    [rows],
   );
-
-  const filteredTotal = filtered.reduce((sum, expense) => sum + expense.amount, 0);
-  const totalAll = rows.reduce((sum, expense) => sum + expense.amount, 0);
-  const biggestCategory = useMemo(() => {
-    const totals = new Map<string, number>();
-    rows.forEach((expense) => totals.set(expense.category, (totals.get(expense.category) ?? 0) + expense.amount));
-    const entry = [...totals.entries()].sort((a, b) => b[1] - a[1])[0];
-    return entry ? { name: entry[0], amount: entry[1] } : null;
-  }, [rows]);
 
   const openCreate = () => {
     setEditing(null);
-    setErrors({});
-    setForm(emptyForm);
+    setForm({ ...EMPTY_FORM, date: todayIso() });
     setModalOpen(true);
   };
 
-  const openEdit = (expense: Expense) => {
-    setEditing(expense);
-    setErrors({});
+  const openEdit = (row: Expense) => {
+    setEditing(row);
     setForm({
-      label: expense.label,
-      category: expense.category,
-      amount: String(expense.amount),
-      date: expense.date,
-      method: expense.method,
-      note: expense.note,
+      label: row.label,
+      category: row.category,
+      amount: String(row.amount),
+      date: row.date,
+      method: row.method,
+      note: row.note,
     });
     setModalOpen(true);
   };
 
-  const handleSave = async () => {
-    const next: Partial<Record<keyof ExpenseForm, string>> = {};
-    if (!form.label.trim()) next.label = 'Le libellé est obligatoire.';
-    if (!form.category.trim()) next.category = 'La catégorie est obligatoire.';
-    if (!form.amount || Number(form.amount) <= 0) next.amount = 'Saisissez un montant valide.';
-    if (!form.date) next.date = 'La date est obligatoire.';
-    setErrors(next);
-    if (Object.keys(next).length > 0) return;
-
+  const submit = async () => {
+    if (!form.label.trim()) {
+      toast.error('Le libellé est obligatoire.');
+      return;
+    }
+    if (!form.category.trim()) {
+      toast.error('La catégorie est obligatoire.');
+      return;
+    }
+    if (!(Number(form.amount) > 0)) {
+      toast.error('Le montant doit être supérieur à zéro.');
+      return;
+    }
+    if (!form.date) {
+      toast.error('La date est obligatoire.');
+      return;
+    }
     setSaving(true);
     try {
       const payload = {
@@ -137,13 +148,14 @@ export function ExpensesPage() {
         amount: Number(form.amount),
         date: form.date,
         method: form.method,
+        methodLabel: PAYMENT_METHOD_LABELS[form.method],
         note: form.note.trim(),
       };
       if (editing) {
         await expensesService.update(editing.id, payload);
-        toast.success('Dépense mise à jour.');
+        toast.success('Dépense modifiée.');
       } else {
-        await expensesService.create(payload, 'Comptabilité');
+        await expensesService.create(payload);
         toast.success('Dépense enregistrée.');
       }
       setModalOpen(false);
@@ -154,201 +166,137 @@ export function ExpensesPage() {
     }
   };
 
-  const handleDelete = async (expense: Expense) => {
-    const confirmed = await confirm({
+  const handleDelete = async (row: Expense) => {
+    const ok = await confirm({
       title: 'Supprimer la dépense ?',
-      message: `« ${expense.label} » (${formatCurrency(expense.amount)}) sera définitivement supprimée.`,
+      message: `« ${row.label} » — ${formatCurrency(row.amount)}. Cette suppression modifie la trésorerie.`,
       confirmLabel: 'Supprimer',
       danger: true,
     });
-    if (!confirmed) return;
+    if (!ok) return;
     try {
-      await expensesService.remove(expense.id);
+      await expensesService.remove(row.id);
       toast.success('Dépense supprimée.');
     } catch (error) {
       toast.error(error instanceof Error ? error.message : 'Suppression impossible.');
     }
   };
 
-  const handleExport = () => {
-    if (filtered.length === 0) {
-      toast.error('Aucune dépense à exporter.');
-      return;
-    }
-    exportToExcel(
-      filtered.map((expense) => ({
-        Libellé: expense.label,
-        Catégorie: expense.category,
-        Montant: expense.amount,
-        Date: formatDate(expense.date),
-        'Mode de paiement': PAYMENT_METHOD_LABELS[expense.method],
-        Enregistré_par: expense.recordedBy,
-        Note: expense.note,
-      })),
-      'depenses-eduflow.xlsx',
-      'Dépenses',
-    );
-    toast.success(`${filtered.length} dépense(s) exportée(s).`);
-  };
-
   const columns: Array<Column<Expense>> = [
+    { key: 'date', header: 'Date', render: (row) => formatDate(row.date) },
     {
       key: 'label',
       header: 'Dépense',
-      render: (expense) => (
-        <div className="min-w-0">
-          <p className="truncate font-medium text-slate-800">{expense.label}</p>
-          <p className="text-[11px] text-slate-400">{expense.recordedBy || '—'}</p>
+      render: (row) => (
+        <div>
+          <p className="font-medium text-navy-900">{row.label}</p>
+          <p className="text-2xs text-slate-500">{row.category}</p>
         </div>
       ),
     },
-    {
-      key: 'category',
-      header: 'Catégorie',
-      render: (expense) => <Badge tone="neutral">{expense.category}</Badge>,
-    },
-    {
-      key: 'date',
-      header: 'Date',
-      render: (expense) => <span className="text-xs text-slate-500">{formatDate(expense.date)}</span>,
-    },
-    {
-      key: 'method',
-      header: 'Mode',
-      render: (expense) => <span className="text-xs text-slate-500">{PAYMENT_METHOD_LABELS[expense.method]}</span>,
-    },
-    {
-      key: 'amount',
-      header: 'Montant',
-      align: 'right',
-      render: (expense) => <span className="text-sm font-semibold text-rose-600">{formatCurrency(expense.amount)}</span>,
-    },
-    {
-      key: 'note',
-      header: 'Note',
-      render: (expense) => <span className="text-xs text-slate-500">{expense.note || '—'}</span>,
-    },
+    { key: 'method', header: 'Mode', render: (row) => row.methodLabel },
+    { key: 'recordedBy', header: 'Enregistrée par', render: (row) => row.recordedBy },
+    { key: 'note', header: 'Note', render: (row) => <p className="max-w-xs truncate text-2xs text-slate-500">{row.note || '—'}</p> },
+    { key: 'amount', header: 'Montant', align: 'right', render: (row) => <span className="font-semibold text-rose-700">− {formatCurrency(row.amount)}</span> },
     {
       key: 'actions',
       header: '',
       align: 'right',
-      render: (expense) =>
-        canManage ? (
-          <div className="flex items-center justify-end gap-1">
-            <button
-              type="button"
-              onClick={() => openEdit(expense)}
-              className="rounded-md p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
-              aria-label="Modifier la dépense"
-              title="Modifier"
-            >
-              <Pencil size={15} />
-            </button>
-            <button
-              type="button"
-              onClick={() => void handleDelete(expense)}
-              className="rounded-md p-1.5 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600"
-              aria-label="Supprimer la dépense"
-              title="Supprimer"
-            >
-              <Trash2 size={15} />
-            </button>
-          </div>
-        ) : null,
+      render: (row) => (
+        <div className="flex justify-end gap-1">
+          <Button variant="ghost" size="icon" title="Modifier" disabled={!canManage} onClick={() => openEdit(row)}>
+            <Pencil size={14} />
+          </Button>
+          <Button variant="ghost" size="icon" title="Supprimer" disabled={!canManage} onClick={() => void handleDelete(row)}>
+            <Trash2 size={14} />
+          </Button>
+        </div>
+      ),
     },
   ];
 
   return (
     <>
       <PageHeader
-        eyebrow="Finances"
         title="Dépenses"
-        subtitle="Enregistrez les charges de l’établissement et suivez leur répartition."
+        subtitle="Sorties de caisse de l’établissement, avec catégorie, mode de règlement et justificatif."
         actions={
           <>
-            <Button variant="outline" icon={<Download size={15} />} onClick={handleExport}>
+            <Button
+              variant="secondary"
+              icon={<Download size={15} />}
+              disabled={rows.length === 0}
+              onClick={() =>
+                exportToExcel(
+                  rows.map((row) => ({
+                    Date: row.date,
+                    Libellé: row.label,
+                    Catégorie: row.category,
+                    Montant: row.amount,
+                    Mode: row.methodLabel,
+                    Enregistrée_par: row.recordedBy,
+                    Note: row.note,
+                  })),
+                  'depenses-eduflow',
+                  'Dépenses',
+                )
+              }
+            >
               Exporter
             </Button>
-            {canManage ? (
-              <Button icon={<Plus size={15} />} onClick={openCreate}>
-                Nouvelle dépense
-              </Button>
-            ) : null}
+            <Button icon={<Plus size={15} />} onClick={openCreate} disabled={!canManage}>
+              Nouvelle dépense
+            </Button>
           </>
         }
       />
 
-      <div className="mb-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Total des dépenses" value={formatCurrency(totalAll)} icon={<TrendingDown size={18} />} tone="rose" />
-        <StatCard label="Dépenses affichées" value={formatCurrency(filteredTotal)} icon={<Wallet size={18} />} tone="amber" />
-        <StatCard
-          label="Premier poste"
-          value={biggestCategory?.name ?? '—'}
-          hint={biggestCategory ? formatCurrency(biggestCategory.amount) : undefined}
-          icon={<Wallet size={18} />}
-          tone="violet"
-        />
-        <StatCard
-          label="Part dans le total"
-          value={`${percent(filteredTotal, totalAll)} %`}
-          hint={`${filtered.length} écriture(s)`}
-          icon={<Wallet size={18} />}
-          tone="teal"
-        />
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <StatCard label="Dépenses de la période" value={formatCurrency(totals.amount)} icon={<Wallet size={15} />} tone="rose" />
+        <StatCard label="Ce mois" value={formatCurrency(totals.month)} icon={<Wallet size={15} />} tone="amber" />
+        <StatCard label="Opérations" value={formatNumber(totals.count)} icon={<Wallet size={15} />} />
+        <StatCard label="Catégories utilisées" value={formatNumber(totals.categories)} icon={<Wallet size={15} />} />
       </div>
 
-      <Card>
-        <CardBody className="grid gap-2.5 border-b border-slate-100 sm:grid-cols-2 lg:grid-cols-5">
-          <SearchInput value={search} onChange={setSearch} placeholder="Libellé ou catégorie…" className="lg:col-span-1" />
-          <select
-            value={categoryFilter}
-            onChange={(event) => setCategoryFilter(event.target.value)}
-            aria-label="Filtrer par catégorie"
-            className="h-9 rounded-md border border-line bg-white px-3 text-[13px] text-slate-600 focus:border-royal-400 focus:outline-none focus:ring-2 focus:ring-royal-100"
-          >
-            <option value="">Toutes les catégories</option>
-            {[...new Set(rows.map((expense) => expense.category))].sort().map((category) => (
-              <option key={category} value={category}>
-                {category}
+      <Card className="my-4">
+        <CardBody className="grid gap-3 lg:grid-cols-[minmax(220px,1fr)_minmax(160px,0.5fr)_minmax(140px,0.4fr)_minmax(140px,0.4fr)]">
+          <SearchInput value={search} onChange={setSearch} placeholder="Libellé, catégorie…" />
+          <Select label="Catégorie" value={category} onChange={(event) => setCategory(event.target.value)}>
+            <option value="">Toutes</option>
+            {EXPENSE_CATEGORIES.map((item) => (
+              <option key={item} value={item}>
+                {item}
               </option>
             ))}
-          </select>
-          <Input type="date" aria-label="Date de début" value={from} onChange={(event) => setFrom(event.target.value)} />
-          <Input type="date" aria-label="Date de fin" value={to} onChange={(event) => setTo(event.target.value)} />
-          <Button
-            variant="outline"
-            icon={<RefreshCw size={15} className={loading ? 'animate-spin' : ''} />}
-            onClick={() => {
-              setSearch('');
-              setCategoryFilter('');
-              setFrom('');
-              setTo('');
-            }}
-          >
-            Réinitialiser
-          </Button>
+          </Select>
+          <Input label="Du" type="date" value={from} onChange={(event) => setFrom(event.target.value)} />
+          <Input label="Au" type="date" value={to} onChange={(event) => setTo(event.target.value)} />
         </CardBody>
-        <DataTable
-          columns={columns}
-          data={filtered}
-          rowKey={(expense) => expense.id}
-          loading={loading}
-          emptyTitle="Aucune dépense"
-          emptyDescription="Aucune dépense ne correspond aux filtres sélectionnés."
-        />
+      </Card>
+
+      <Card>
+        <CardBody className="p-0">
+          <DataTable
+            columns={columns}
+            data={rows}
+            rowKey={(row) => row.id}
+            loading={loading}
+            emptyTitle="Aucune dépense"
+            emptyDescription="Enregistrez les sorties de caisse de l’établissement."
+          />
+        </CardBody>
       </Card>
 
       <Modal
         open={modalOpen}
         onClose={() => setModalOpen(false)}
         title={editing ? 'Modifier la dépense' : 'Nouvelle dépense'}
-        description={editing ? `Saisie du ${formatDate(editing.date)}` : 'Charge ponctuelle ou récurrente de l’établissement.'}
         footer={
           <>
             <Button variant="ghost" onClick={() => setModalOpen(false)}>
               Annuler
             </Button>
-            <Button loading={saving} onClick={() => void handleSave()}>
+            <Button loading={saving} onClick={() => void submit()}>
               Enregistrer
             </Button>
           </>
@@ -360,21 +308,19 @@ export function ExpensesPage() {
             required
             fieldClassName="sm:col-span-2"
             value={form.label}
-            error={errors.label}
             onChange={(event) => setForm((current) => ({ ...current, label: event.target.value }))}
-            placeholder="Ex. Fournitures de bureau"
+            placeholder="Ex. Achat de fournitures de bureau"
           />
           <Select
             label="Catégorie"
             required
             value={form.category}
-            error={errors.category}
             onChange={(event) => setForm((current) => ({ ...current, category: event.target.value }))}
           >
-            <option value="">Sélectionner une catégorie</option>
-            {CATEGORIES.map((category) => (
-              <option key={category} value={category}>
-                {category}
+            <option value="">Sélectionner</option>
+            {EXPENSE_CATEGORIES.map((item) => (
+              <option key={item} value={item}>
+                {item}
               </option>
             ))}
           </Select>
@@ -384,7 +330,6 @@ export function ExpensesPage() {
             min={0}
             required
             value={form.amount}
-            error={errors.amount}
             onChange={(event) => setForm((current) => ({ ...current, amount: event.target.value }))}
           />
           <Input
@@ -392,7 +337,6 @@ export function ExpensesPage() {
             type="date"
             required
             value={form.date}
-            error={errors.date}
             onChange={(event) => setForm((current) => ({ ...current, date: event.target.value }))}
           />
           <Select
@@ -400,18 +344,17 @@ export function ExpensesPage() {
             value={form.method}
             onChange={(event) => setForm((current) => ({ ...current, method: event.target.value as PaymentMethod }))}
           >
-            {METHODS.map((method) => (
-              <option key={method} value={method}>
-                {PAYMENT_METHOD_LABELS[method]}
+            {METHOD_OPTIONS.map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
               </option>
             ))}
           </Select>
           <Textarea
-            label="Note"
+            label="Note / justificatif"
             fieldClassName="sm:col-span-2"
             value={form.note}
             onChange={(event) => setForm((current) => ({ ...current, note: event.target.value }))}
-            placeholder="Justificatif, fournisseur, référence…"
           />
         </div>
       </Modal>

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import {
   BookMarked,
   BookOpen,
@@ -36,6 +37,7 @@ import {
   YearFormModal,
 } from '@/modules/academics/AcademicsForms';
 import { CYCLE_LABELS } from '@/config/labels';
+import { findCurrentAcademicYear } from '@/utils/academic';
 import { cn, formatCurrency, formatDate, formatNumber } from '@/utils/format';
 
 type Overview = Awaited<ReturnType<typeof academicsService.overview>>;
@@ -57,7 +59,14 @@ export function AcademicsPage() {
   const [counts, setCounts] = useState<Record<string, number>>({});
   const [loading, setLoading] = useState(true);
   const [reloadKey, setReloadKey] = useState(0);
-  const [tab, setTab] = useState('classes');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const requestedTab = searchParams.get('tab') ?? 'classes';
+  const tab = ['classes', 'subjects', 'levels', 'years'].includes(requestedTab) ? requestedTab : 'classes';
+  const setTab = (next: string) => {
+    const params = new URLSearchParams(searchParams);
+    params.set('tab', next);
+    setSearchParams(params, { replace: true });
+  };
   const [yearFilter, setYearFilter] = useState('');
   const canManage = can('academics.manage');
 
@@ -88,7 +97,7 @@ export function AcademicsPage() {
             nextCounts[student.classId] = (nextCounts[student.classId] ?? 0) + 1;
           });
         setCounts(nextCounts);
-        setYearFilter((current) => current || data.years.find((year) => year.isActive)?.id || data.years[0]?.id || '');
+        setYearFilter((current) => current || findCurrentAcademicYear(data.years)?.id || '');
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -369,8 +378,8 @@ export function AcademicsPage() {
   return (
     <>
       <PageHeader
-        eyebrow="Organisation pédagogique"
-        title="Académique"
+        eyebrow="Scolarité · organisation pédagogique"
+        title="Structure académique"
         subtitle="Années scolaires, trimestres, niveaux, classes et matières de l’établissement."
         actions={
           <>
@@ -433,7 +442,10 @@ export function AcademicsPage() {
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <h3 className="text-sm font-semibold text-navy-900">Classes de l’année</h3>
-                  <p className="text-[11px] text-slate-400">Effectifs, professeurs principaux et frais de scolarité.</p>
+                  <p className="text-[11px] text-slate-400">
+                    Une classe est un groupe d’élèves d’un niveau donné pour une année scolaire (ex. 6ème A).
+                    Effectifs, professeurs principaux et frais de scolarité.
+                  </p>
                 </div>
                 <select
                   value={yearFilter}
@@ -470,13 +482,22 @@ export function AcademicsPage() {
         ) : null}
 
         {tab === 'levels' ? (
-          <DataTable
-            columns={levelColumns}
-            data={levels}
-            rowKey={(level) => level.id}
-            loading={loading}
-            emptyTitle="Aucun niveau"
-          />
+          <>
+            <CardBody className="border-b border-slate-100">
+              <h3 className="text-sm font-semibold text-navy-900">Niveaux du cursus</h3>
+              <p className="text-[11px] text-slate-400">
+                Un niveau est une étape du cursus (CP1, 6ème, Terminale). Il ne contient pas d’élèves : les
+                classes d’une année scolaire s’y rattachent.
+              </p>
+            </CardBody>
+            <DataTable
+              columns={levelColumns}
+              data={levels}
+              rowKey={(level) => level.id}
+              loading={loading}
+              emptyTitle="Aucun niveau"
+            />
+          </>
         ) : null}
 
         {tab === 'years' ? (

@@ -5,9 +5,13 @@ import {
   Bell,
   BookOpen,
   Building2,
+  CalendarCheck,
   CalendarDays,
   CheckCircle2,
   ChevronDown,
+  CircleHelp,
+  ClipboardCheck,
+  CreditCard,
   KeyRound,
   LogOut,
   Menu,
@@ -16,6 +20,7 @@ import {
   Server,
   Settings,
   UserCog,
+  UserPlus,
   Users,
   Wifi,
   WifiOff,
@@ -28,6 +33,7 @@ import { staffService } from '@/services/staff.service';
 import { academicsService } from '@/services/academics.service';
 import { dashboardService } from '@/services/dashboard.service';
 import { settingsService } from '@/services/settings.service';
+import { findCurrentAcademicYear } from '@/utils/academic';
 import { cn, normalize } from '@/utils/format';
 import { Avatar } from '@/components/ui/Avatar';
 import { Badge } from '@/components/ui/Badge';
@@ -63,7 +69,7 @@ export function Topbar({ onMenu }: { onMenu: () => void }) {
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<SearchResult[]>([]);
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
-  const [openMenu, setOpenMenu] = useState<'notifications' | 'profile' | 'status' | null>(null);
+  const [openMenu, setOpenMenu] = useState<'notifications' | 'profile' | 'status' | 'help' | null>(null);
   const [context, setContext] = useState<{ establishment: string; year: string }>({ establishment: '', year: '' });
   const [passwordOpen, setPasswordOpen] = useState(false);
   const [passwordSaving, setPasswordSaving] = useState(false);
@@ -194,12 +200,13 @@ export function Topbar({ onMenu }: { onMenu: () => void }) {
       return;
     }
     let active = true;
+    const settingsRequest = can('settings.view') ? settingsService.get() : settingsService.getPublic();
     void Promise.all([
-      settingsService.get().catch(() => null),
+      settingsRequest.catch(() => null),
       can('academics.view') ? academicsService.listYears().catch(() => []) : Promise.resolve([]),
     ]).then(([settings, years]) => {
       if (!active) return;
-      const currentYear = years.find((item) => item.isActive);
+      const currentYear = findCurrentAcademicYear(years);
       setContext({
         establishment: settings?.name ?? user.establishmentName ?? '',
         year: currentYear?.name ?? '',
@@ -260,8 +267,8 @@ export function Topbar({ onMenu }: { onMenu: () => void }) {
 
   return (
     <>
-      <header className="sticky top-0 z-30 border-b border-line bg-white print:hidden">
-      <div className="flex h-14 items-center gap-3 px-4 sm:px-6 lg:px-8">
+      <header className="sticky top-0 z-30 border-b border-line/80 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/85 print:hidden">
+      <div className="flex h-16 items-center gap-3 px-4 sm:px-6 lg:px-8">
         <button
           type="button"
           onClick={onMenu}
@@ -297,7 +304,7 @@ export function Topbar({ onMenu }: { onMenu: () => void }) {
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Rechercher un élève, un membre, une classe…"
-            className="h-9 w-full rounded-md border border-line bg-slate-50 pl-9 pr-16 text-[13px] text-slate-700 placeholder:text-slate-400 transition-colors focus:border-royal-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-royal-100"
+            className="h-10 w-full rounded-lg border border-line bg-slate-50/80 pl-9 pr-16 text-sm text-slate-700 placeholder:text-slate-400 transition-colors hover:border-slate-300 focus:border-royal-400 focus:bg-white focus:outline-none focus:ring-4 focus:ring-royal-100"
             aria-label="Recherche globale"
           />
           <kbd className="pointer-events-none absolute right-2.5 top-1/2 hidden -translate-y-1/2 rounded border border-slate-200 bg-white px-1.5 py-0.5 text-[10px] font-medium text-slate-400 sm:block">
@@ -384,6 +391,50 @@ export function Topbar({ onMenu }: { onMenu: () => void }) {
                   <RefreshCw size={13} className={status.checking ? 'animate-spin' : ''} />
                   Vérifier maintenant
                 </button>
+              </div>
+            ) : null}
+          </div>
+
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => setOpenMenu(openMenu === 'help' ? null : 'help')}
+              className="rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-700"
+              aria-label="Aide rapide"
+              aria-expanded={openMenu === 'help'}
+            >
+              <CircleHelp size={19} />
+            </button>
+            {openMenu === 'help' ? (
+              <div className="absolute right-0 top-12 z-40 w-80 overflow-hidden rounded-xl border border-line bg-white shadow-pop">
+                <div className="border-b border-line/80 px-4 py-3">
+                  <p className="text-sm font-semibold text-navy-900">Aide rapide</p>
+                  <p className="mt-0.5 text-[11px] text-slate-500">Les actions les plus courantes, en un clic.</p>
+                </div>
+                <div className="p-2">
+                  {[
+                    { label: 'Inscrire un élève', to: '/students?new=1', icon: UserPlus },
+                    { label: 'Encaisser un paiement', to: '/finance/paiements', icon: CreditCard },
+                    { label: 'Faire l’appel d’une classe', to: '/attendance', icon: CalendarCheck },
+                    { label: 'Saisir les notes', to: '/academics/grades', icon: ClipboardCheck },
+                  ].map((entry) => {
+                    const HelpIcon = entry.icon;
+                    return (
+                      <button
+                        key={entry.to}
+                        type="button"
+                        onClick={() => goTo(entry.to)}
+                        className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-xs font-medium text-slate-600 transition hover:bg-royal-50 hover:text-royal-800"
+                      >
+                        <HelpIcon size={15} className="text-royal-600" />
+                        {entry.label}
+                      </button>
+                    );
+                  })}
+                </div>
+                <p className="border-t border-line/80 bg-slate-50 px-4 py-2.5 text-[10px] leading-relaxed text-slate-500">
+                  Chaque écran affiche aussi un bouton d’action principal clairement identifié.
+                </p>
               </div>
             ) : null}
           </div>

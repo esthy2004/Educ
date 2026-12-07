@@ -13,6 +13,7 @@ import { useDataVersion } from '@/hooks/useDataVersion';
 import { useToast } from '@/hooks/useToast';
 import { academicsService } from '@/services/academics.service';
 import { studentsService } from '@/services/students.service';
+import { findCurrentAcademicYear } from '@/utils/academic';
 import { cn } from '@/utils/format';
 
 type GradeKey = GradeType;
@@ -49,6 +50,7 @@ export function GradesPage() {
   const [classes, setClasses] = useState<Awaited<ReturnType<typeof academicsService.listClasses>>>([]);
   const [terms, setTerms] = useState<Awaited<ReturnType<typeof academicsService.listTerms>>>([]);
   const [subjects, setSubjects] = useState<Awaited<ReturnType<typeof academicsService.overview>>['subjects']>([]);
+  const [yearName, setYearName] = useState('');
   const [classId, setClassId] = useState('');
   const [termId, setTermId] = useState('');
   const [subjectId, setSubjectId] = useState('');
@@ -64,7 +66,8 @@ export function GradesPage() {
       if (!active) return;
       setClasses(data.classes);
       setSubjects(data.subjects);
-      const activeYear = data.years.find((year) => year.isActive) ?? data.years[0];
+      const activeYear = findCurrentAcademicYear(data.years);
+      setYearName(activeYear?.name ?? '');
       const yearTerms = await academicsService.listTerms(activeYear?.id);
       if (!active) return;
       setTerms(yearTerms);
@@ -192,13 +195,19 @@ export function GradesPage() {
 
       <Card className="mb-5">
         <CardBody>
+          <div className="mb-4 flex flex-wrap items-center gap-2">
+            <Badge tone="royal">Année scolaire {yearName || 'en cours'}</Badge>
+            <span className="text-[11px] text-slate-400">
+              Sélectionnez la classe, le trimestre et la matière avant de saisir les notes.
+            </span>
+          </div>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             <label className="block">
-              <span className="mb-1.5 block text-xs font-medium text-slate-600">Classe</span>
+              <span className="mb-1.5 block text-xs font-medium text-slate-600">1. Classe</span>
               <select
                 value={classId}
                 onChange={(event) => setClassId(event.target.value)}
-                className="h-9 w-full rounded-md border border-line bg-white px-3 text-[13px] text-slate-700 focus:border-royal-400 focus:outline-none focus:ring-2 focus:ring-royal-100"
+                className="h-10 w-full rounded-lg border border-line bg-white px-3 text-sm text-slate-700 focus:border-royal-400 focus:outline-none focus:ring-4 focus:ring-royal-100"
               >
                 <option value="">Sélectionner une classe</option>
                 {classes.map((schoolClass) => (
@@ -207,11 +216,11 @@ export function GradesPage() {
               </select>
             </label>
             <label className="block">
-              <span className="mb-1.5 block text-xs font-medium text-slate-600">Trimestre</span>
+              <span className="mb-1.5 block text-xs font-medium text-slate-600">2. Trimestre</span>
               <select
                 value={termId}
                 onChange={(event) => setTermId(event.target.value)}
-                className="h-9 w-full rounded-md border border-line bg-white px-3 text-[13px] text-slate-700 focus:border-royal-400 focus:outline-none focus:ring-2 focus:ring-royal-100"
+                className="h-10 w-full rounded-lg border border-line bg-white px-3 text-sm text-slate-700 focus:border-royal-400 focus:outline-none focus:ring-4 focus:ring-royal-100"
               >
                 <option value="">Sélectionner un trimestre</option>
                 {terms.map((item) => (
@@ -220,11 +229,11 @@ export function GradesPage() {
               </select>
             </label>
             <label className="block">
-              <span className="mb-1.5 block text-xs font-medium text-slate-600">Matière</span>
+              <span className="mb-1.5 block text-xs font-medium text-slate-600">3. Matière</span>
               <select
                 value={subjectId}
                 onChange={(event) => setSubjectId(event.target.value)}
-                className="h-9 w-full rounded-md border border-line bg-white px-3 text-[13px] text-slate-700 focus:border-royal-400 focus:outline-none focus:ring-2 focus:ring-royal-100"
+                className="h-10 w-full rounded-lg border border-line bg-white px-3 text-sm text-slate-700 focus:border-royal-400 focus:outline-none focus:ring-4 focus:ring-royal-100"
               >
                 <option value="">Sélectionner une matière</option>
                 {availableSubjects.map((item) => (
@@ -281,7 +290,63 @@ export function GradesPage() {
           <EmptyState title="Aucun élève actif dans cette classe" description="Inscrivez des élèves pour saisir leurs notes." />
         ) : (
           <>
-            <div className="overflow-x-auto">
+            <div className="divide-y divide-slate-100 md:hidden">
+              {students.map((student) => {
+                const average = localAverage(values[student.id]);
+                return (
+                  <article key={student.id} className="px-4 py-3">
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="flex min-w-0 items-center gap-2.5">
+                        <Avatar firstName={student.firstName} lastName={student.lastName} size="sm" />
+                        <div className="min-w-0">
+                          <p className="truncate text-sm font-medium text-slate-800">
+                            {student.lastName} {student.firstName}
+                          </p>
+                          <p className="font-mono text-[11px] text-slate-400">{student.matricule}</p>
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        <p className="text-[10px] uppercase tracking-wide text-slate-400">Moyenne</p>
+                        {average !== null ? (
+                          <p className={cn('text-sm font-semibold', average >= 10 ? 'text-emerald-600' : 'text-rose-600')}>
+                            {average.toFixed(2)}
+                          </p>
+                        ) : (
+                          <p className="text-sm text-slate-300">—</p>
+                        )}
+                      </div>
+                    </div>
+                    <div className="mt-3 grid grid-cols-2 gap-2">
+                      {gradeColumns.map((column) => (
+                        <label key={column.key} className="block text-[11px] font-medium text-slate-500">
+                          {column.label} /20
+                          <input
+                            type="number"
+                            inputMode="decimal"
+                            min={0}
+                            max={20}
+                            step={0.25}
+                            value={values[student.id]?.[column.key] ?? ''}
+                            onChange={(event) => setScore(student.id, column.key, event.target.value)}
+                            disabled={!canManage}
+                            aria-label={`${column.label} de ${student.firstName} ${student.lastName}`}
+                            placeholder="—"
+                            className={cn(
+                              'mt-1 h-10 w-full rounded-md border px-2 text-center text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-royal-100 disabled:bg-slate-50 disabled:text-slate-400',
+                              values[student.id]?.[column.key] &&
+                                (parseScore(values[student.id][column.key]) ?? 0) < 10
+                                ? 'border-rose-200 bg-rose-50/40'
+                                : 'border-slate-200 bg-white focus:border-royal-400',
+                            )}
+                          />
+                        </label>
+                      ))}
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+            <div className="hidden overflow-x-auto md:block">
               <table className="w-full min-w-[640px] border-collapse text-sm">
                 <thead>
                   <tr className="border-y border-slate-100 bg-slate-50/60 text-left text-2xs font-semibold uppercase tracking-[0.06em] text-muted">

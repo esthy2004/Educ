@@ -1,333 +1,166 @@
 import type {
+  ComputedInvoiceStatus,
+  Discount,
   Expense,
+  FeeCategory,
   FeeStructure,
+  FinancialActivity,
+  InstallmentPlan,
   Invoice,
   Payment,
+  PaymentAllocation,
   PaymentMethod,
-  Student,
+  Reminder,
+  StudentFee,
 } from '@/types';
-import {
-  ApiError,
-  apiMutate,
-  apiRequest,
-  clone,
-  delay,
-  logActivity,
-  queryString,
-  remoteFirst,
-} from '@/services/api';
-import { getDb, saveDb } from '@/services/db';
-import { invoicePaidAmount } from '@/utils/calculations';
-import { normalize, todayIso, uid } from '@/utils/format';
+import { apiMutate, apiRequest, queryString } from '@/services/api';
 
-export type FeeInput = Omit<FeeStructure, 'id'>;
-export type ExpenseInput = Omit<Expense, 'id' | 'recordedBy'>;
+export interface FinanceQuery {
+  search?: string;
+  academicYearId?: string;
+  termId?: string;
+  month?: string;
+  classId?: string;
+  levelId?: string;
+  categoryId?: string;
+  from?: string;
+  to?: string;
+  status?: string;
+  studentId?: string;
+  method?: string;
+  category?: string;
+  includeCancelled?: string;
+}
 
-export interface InvoiceRow {
+export interface InvoiceRowModel {
   invoice: Invoice;
-  student: Student | null;
   studentName: string;
+  matricule: string;
   className: string;
   levelId: string | null;
   paid: number;
   balance: number;
-  status: 'payee' | 'partielle' | 'impayee' | 'retard';
+  status: ComputedInvoiceStatus;
+  overdue: boolean;
 }
 
-export interface PaymentRow extends Payment {
+export interface PaymentRowModel extends Payment {
   studentName: string;
   matricule: string;
   className: string;
   invoiceLabel: string;
+  allocationsDetailed: Array<{ invoiceId: string; label: string; amount: number }>;
 }
 
-export interface PaymentInput {
+export interface StudentAccount {
   studentId: string;
-  invoiceId: string;
-  amount: number;
-  method: PaymentMethod;
-  date: string;
-  note: string;
+  academicYearId: string | null;
+  studentName: string;
+  matricule: string;
+  className: string;
+  yearName: string;
+  summary: {
+    invoiced: number;
+    discounts: number;
+    paid: number;
+    balance: number;
+    overdue: number;
+    nextDueDate: string | null;
+    recoveryRate: number;
+  };
+  invoices: InvoiceRowModel[];
+  payments: PaymentRowModel[];
+  receipts: PaymentRowModel[];
+  discounts: Discount[];
+  plans: InstallmentPlan[];
+  installments: Array<{
+    id: string;
+    planId: string;
+    planLabel: string;
+    number: number;
+    label: string;
+    amount: number;
+    dueDate: string;
+    invoiceId: string;
+    paid: number;
+    balance: number;
+    status: ComputedInvoiceStatus;
+  }>;
+  activities: FinancialActivity[];
 }
 
-export interface InvoiceFilters {
-  search?: string;
-  classId?: string;
-  levelId?: string;
-  status?: '' | 'payee' | 'partielle' | 'impayee' | 'retard';
+export interface FinanceOverview {
+  totals: {
+    invoiced: number;
+    discounts: number;
+    paid: number;
+    outstanding: number;
+    overdue: number;
+    recoveryRate: number;
+    todayIncome: number;
+    monthIncome: number;
+    expenses: number;
+    balance: number;
+    invoiceCount: number;
+    studentCount: number;
+    receiptCount: number;
+  };
+  series: Array<{ key: string; label: string; recettes: number; depenses: number; solde: number }>;
+  statusSplit: Array<{ status: ComputedInvoiceStatus; count: number; amount: number; balance: number }>;
+  byCategory: Array<{ id: string; name: string; invoiced: number; paid: number; balance: number }>;
+  byClass: Array<{ id: string; name: string; invoiced: number; paid: number; balance: number; rate: number }>;
+  byMethod: Array<{ name: string; value: number }>;
+  recentPayments: PaymentRowModel[];
+  recentActivities: FinancialActivity[];
+  expensesByCategory: Array<{ name: string; value: number }>;
+  scope: {
+    academicYearId: string | null;
+    academicYearName: string;
+    from: string;
+    to: string;
+    termId: string | null;
+    month: string | null;
+    classId: string | null;
+    levelId: string | null;
+    categoryId: string | null;
+  };
 }
 
-export interface PaymentFilters {
-  search?: string;
-  classId?: string;
-  method?: PaymentMethod | '';
-  from?: string;
-  to?: string;
+export interface DebtRow extends InvoiceRowModel {
+  daysLate: number;
+  parentName: string;
+  parentPhone: string;
+  parentEmail: string;
 }
 
-function invoiceStatus(invoice: Invoice, paid: number): InvoiceRow['status'] {
-  if (paid >= invoice.amount) return 'payee';
-  if (paid > 0) return 'partielle';
-  if (invoice.dueDate < todayIso()) return 'retard';
-  return 'impayee';
+export interface DebtResponse {
+  rows: DebtRow[];
+  total: number;
+  overdueTotal: number;
+  studentCount: number;
+  buckets: Array<{ key: string; label: string; min: number; max: number; amount: number; count: number }>;
+  reminders: Reminder[];
 }
 
-function buildInvoiceRows(filters: InvoiceFilters = {}): InvoiceRow[] {
-  const db = getDb();
-  return db.invoices
-    .map((invoice) => {
-      const student = db.students.find((item) => item.id === invoice.studentId) ?? null;
-      const schoolClass = db.classes.find((item) => item.id === student?.classId);
-      const paid = invoicePaidAmount(invoice.id, db.payments);
-      return {
-        invoice,
-        student,
-        studentName: student ? `${student.firstName} ${student.lastName}` : 'Élève supprimé',
-        className: schoolClass?.name ?? '—',
-        levelId: schoolClass?.levelId ?? null,
-        paid,
-        balance: Math.max(0, invoice.amount - paid),
-        status: invoiceStatus(invoice, paid),
-      };
-    })
-    .filter((row) => {
-      if (filters.classId && row.student?.classId !== filters.classId) return false;
-      if (filters.levelId && row.levelId !== filters.levelId) return false;
-      if (filters.status && row.status !== filters.status) return false;
-      if (filters.search) {
-        const haystack = normalize(`${row.studentName} ${row.student?.matricule ?? ''} ${row.invoice.label}`);
-        if (!haystack.includes(normalize(filters.search))) return false;
-      }
-      return true;
-    })
-    .sort((a, b) => b.invoice.dueDate.localeCompare(a.invoice.dueDate));
+export interface InstallmentPlanRow extends Omit<InstallmentPlan, 'installments'> {
+  studentName: string;
+  paid: number;
+  balance: number;
+  installments: Array<{
+    id: string;
+    planId: string;
+    studentId: string;
+    academicYearId: string;
+    number: number;
+    label: string;
+    amount: number;
+    dueDate: string;
+    invoiceId: string;
+    paid: number;
+    balance: number;
+    status: ComputedInvoiceStatus;
+  }>;
 }
-
-const localFeesService = {
-  async list(levelId?: string): Promise<FeeStructure[]> {
-    await delay(80);
-    return clone(getDb().feeStructures.filter((fee) => !levelId || fee.levelId === levelId));
-  },
-
-  async create(input: FeeInput): Promise<void> {
-    await delay(160);
-    const db = getDb();
-    db.feeStructures.push({ ...input, id: uid('fee') });
-    saveDb(db);
-  },
-
-  async update(id: string, input: Partial<FeeInput>): Promise<void> {
-    await delay(140);
-    const db = getDb();
-    db.feeStructures = db.feeStructures.map((fee) => (fee.id === id ? { ...fee, ...input } : fee));
-    saveDb(db);
-  },
-
-  async remove(id: string): Promise<void> {
-    await delay(140);
-    const db = getDb();
-    db.feeStructures = db.feeStructures.filter((fee) => fee.id !== id);
-    saveDb(db);
-  },
-
-  async generateInvoices(academicYearId: string): Promise<number> {
-    await delay(320);
-    const db = getDb();
-    const year = db.academicYears.find((item) => item.id === academicYearId);
-    let created = 0;
-    db.students
-      .filter((student) => student.status === 'actif' && student.classId)
-      .forEach((student) => {
-        const schoolClass = db.classes.find((item) => item.id === student.classId);
-        if (!schoolClass) return;
-        db.feeStructures
-          .filter((fee) => fee.levelId === schoolClass.levelId && fee.academicYearId === academicYearId)
-          .forEach((fee) => {
-            const exists = db.invoices.some(
-              (invoice) =>
-                invoice.studentId === student.id &&
-                invoice.academicYearId === academicYearId &&
-                invoice.label === fee.label,
-            );
-            if (exists) return;
-            db.invoices.push({
-              id: uid('inv'),
-              studentId: student.id,
-              academicYearId,
-              label: fee.label,
-              amount: fee.amount,
-              dueDate: fee.dueDate,
-              createdAt: todayIso(),
-            });
-            created += 1;
-          });
-      });
-    logActivity(db, {
-      type: 'payment',
-      title: 'Facturation générée',
-      description: `${created} facture(s) créée(s) pour ${year?.name ?? 'l’année active'}`,
-      actor: 'Comptabilité',
-    });
-    saveDb(db);
-    return created;
-  },
-};
-
-const localInvoicesService = {
-  async list(filters: InvoiceFilters = {}): Promise<InvoiceRow[]> {
-    await delay(120);
-    return clone(buildInvoiceRows(filters));
-  },
-
-  async openInvoices(studentId?: string): Promise<InvoiceRow[]> {
-    await delay(80);
-    return clone(buildInvoiceRows().filter((row) => row.balance > 0 && (!studentId || row.student?.id === studentId)));
-  },
-
-  async remove(id: string): Promise<void> {
-    await delay(160);
-    const db = getDb();
-    if (db.payments.some((payment) => payment.invoiceId === id)) {
-      throw new Error('Impossible de supprimer une facture déjà payée.');
-    }
-    db.invoices = db.invoices.filter((invoice) => invoice.id !== id);
-    saveDb(db);
-  },
-};
-
-const localPaymentsService = {
-  async list(filters: PaymentFilters = {}): Promise<PaymentRow[]> {
-    await delay(120);
-    const db = getDb();
-    return clone(
-      db.payments
-        .filter((payment) => {
-          if (filters.method && payment.method !== filters.method) return false;
-          if (filters.from && payment.date < filters.from) return false;
-          if (filters.to && payment.date > filters.to) return false;
-          if (filters.classId) {
-            const student = db.students.find((item) => item.id === payment.studentId);
-            if (student?.classId !== filters.classId) return false;
-          }
-          return true;
-        })
-        .map((payment) => {
-          const student = db.students.find((item) => item.id === payment.studentId);
-          const schoolClass = db.classes.find((item) => item.id === student?.classId);
-          const invoice = db.invoices.find((item) => item.id === payment.invoiceId);
-          return {
-            ...payment,
-            studentName: student ? `${student.firstName} ${student.lastName}` : 'Élève supprimé',
-            matricule: student?.matricule ?? '—',
-            className: schoolClass?.name ?? '—',
-            invoiceLabel: invoice?.label ?? '—',
-          };
-        })
-        .filter((row) =>
-          filters.search ? normalize(`${row.studentName} ${row.matricule} ${row.receiptNumber}`).includes(normalize(filters.search)) : true,
-        )
-        .sort((a, b) => b.date.localeCompare(a.date)),
-    );
-  },
-
-  async record(input: PaymentInput, actor: string): Promise<Payment> {
-    await delay(260);
-    const db = getDb();
-    const invoice = db.invoices.find((item) => item.id === input.invoiceId);
-    if (!invoice) throw new Error('Facture introuvable.');
-    if (input.amount <= 0) throw new Error('Le montant doit être supérieur à zéro.');
-    const alreadyPaid = invoicePaidAmount(invoice.id, db.payments);
-    const balance = invoice.amount - alreadyPaid;
-    if (input.amount > balance) {
-      throw new Error(`Le montant dépasse le solde restant (${balance.toLocaleString('fr-FR')} FCFA).`);
-    }
-    const year = new Date().getFullYear();
-    const highest = db.payments.reduce((max, payment) => {
-      const match = payment.receiptNumber.match(/(\d+)$/);
-      return match ? Math.max(max, Number(match[1])) : max;
-    }, 0);
-    const payment: Payment = {
-      id: uid('pay'),
-      studentId: input.studentId,
-      invoiceId: input.invoiceId,
-      amount: input.amount,
-      date: input.date || todayIso(),
-      method: input.method,
-      receiptNumber: `REC-${year}-${String(highest + 1).padStart(4, '0')}`,
-      recordedBy: actor,
-      note: input.note,
-    };
-    db.payments.push(payment);
-    const student = db.students.find((item) => item.id === input.studentId);
-    logActivity(db, {
-      type: 'payment',
-      title: 'Paiement enregistré',
-      description: `${payment.amount.toLocaleString('fr-FR')} FCFA encaissés${student ? ` pour ${student.firstName} ${student.lastName}` : ''}`,
-      actor,
-    });
-    saveDb(db);
-    return clone(payment);
-  },
-
-  async remove(id: string): Promise<void> {
-    await delay(160);
-    const db = getDb();
-    db.payments = db.payments.filter((payment) => payment.id !== id);
-    saveDb(db);
-  },
-
-  async find(id: string): Promise<PaymentRow | null> {
-    const rows = await localPaymentsService.list();
-    return rows.find((row) => row.id === id) ?? null;
-  },
-};
-
-const localExpensesService = {
-  async list(filters: { search?: string; category?: string; from?: string; to?: string } = {}): Promise<Expense[]> {
-    await delay(100);
-    return clone(
-      getDb()
-        .expenses.filter((expense) => {
-          if (filters.category && expense.category !== filters.category) return false;
-          if (filters.from && expense.date < filters.from) return false;
-          if (filters.to && expense.date > filters.to) return false;
-          if (filters.search) {
-            return normalize(`${expense.label} ${expense.category}`).includes(normalize(filters.search));
-          }
-          return true;
-        })
-        .sort((a, b) => b.date.localeCompare(a.date)),
-    );
-  },
-
-  async create(input: ExpenseInput, actor: string): Promise<void> {
-    await delay(180);
-    const db = getDb();
-    const expense: Expense = { ...input, id: uid('exp'), recordedBy: actor };
-    db.expenses.unshift(expense);
-    logActivity(db, {
-      type: 'expense',
-      title: 'Dépense enregistrée',
-      description: `${expense.label} — ${expense.amount.toLocaleString('fr-FR')} FCFA`,
-      actor,
-    });
-    saveDb(db);
-  },
-
-  async update(id: string, input: Partial<ExpenseInput>): Promise<void> {
-    await delay(160);
-    const db = getDb();
-    db.expenses = db.expenses.map((expense) => (expense.id === id ? { ...expense, ...input } : expense));
-    saveDb(db);
-  },
-
-  async remove(id: string): Promise<void> {
-    await delay(140);
-    const db = getDb();
-    db.expenses = db.expenses.filter((expense) => expense.id !== id);
-    saveDb(db);
-  },
-};
 
 export interface CashSummary {
   todayIn: number;
@@ -336,150 +169,284 @@ export interface CashSummary {
   totalOut: number;
   balance: number;
   byMethod: Record<PaymentMethod, number>;
-  recentPayments: PaymentRow[];
+  recentPayments: PaymentRowModel[];
   recentExpenses: Expense[];
+  outstanding: number;
 }
 
-async function localCashSummary(): Promise<CashSummary> {
-  await delay(100);
-  const db = getDb();
-  const today = todayIso();
-  const byMethod: Record<PaymentMethod, number> = { espece: 0, mobile: 0, virement: 0, cheque: 0 };
-  db.payments.forEach((payment) => {
-    byMethod[payment.method] += payment.amount;
-  });
-  const totalIn = db.payments.reduce((sum, payment) => sum + payment.amount, 0);
-  const totalOut = db.expenses.reduce((sum, expense) => sum + expense.amount, 0);
-  const payments = await localPaymentsService.list();
-  return clone({
-    todayIn: db.payments.filter((payment) => payment.date === today).reduce((sum, payment) => sum + payment.amount, 0),
-    todayOut: db.expenses.filter((expense) => expense.date === today).reduce((sum, expense) => sum + expense.amount, 0),
-    totalIn,
-    totalOut,
-    balance: totalIn - totalOut,
-    byMethod,
-    recentPayments: payments.slice(0, 6),
-    recentExpenses: db.expenses.slice(0, 6),
-  });
+export type FeeInput = Omit<FeeStructure, 'id' | 'createdAt'>;
+export type ExpenseInput = Omit<Expense, 'id' | 'recordedBy' | 'methodLabel'>;
+export type DiscountInput = Omit<Discount, 'id' | 'amount' | 'grantedBy' | 'createdAt'> & {
+  applyToUnpaid?: boolean;
+};
+export type StudentFeeInput = Omit<
+  StudentFee,
+  'id' | 'studentId' | 'academicYearId' | 'createdAt' | 'updatedAt' | 'updatedBy'
+>;
+
+export interface PaymentInput {
+  studentId: string;
+  amount: number;
+  method: PaymentMethod;
+  methodLabel?: string;
+  date: string;
+  note: string;
+  invoiceId?: string;
+  allocations?: PaymentAllocation[];
+}
+
+export interface InvoiceInput {
+  studentId: string;
+  academicYearId: string;
+  label: string;
+  lines: Array<{ label: string; amount: number }>;
+  dueDate: string;
+  categoryId?: string | null;
+  discountAmount?: number;
+  lifecycle?: 'brouillon' | 'emise';
+}
+
+function query(params: FinanceQuery = {}): string {
+  return queryString({ ...params });
 }
 
 // ---------------------------------------------------------------------------
-// Implémentations distantes
+// Tableau de bord et rapports
 // ---------------------------------------------------------------------------
 
-const remoteFeesService: typeof localFeesService = {
-  list: (levelId) => apiRequest<FeeStructure[]>(`/fees${queryString({ levelId })}`),
+export const financeOverviewService = {
+  overview: (params: FinanceQuery = {}) => apiRequest<FinanceOverview>(`/finance/dashboard${query(params)}`),
+  reports: (params: FinanceQuery = {}) => apiRequest<FinanceOverview>(`/finance/reports${query(params)}`),
+};
 
-  create: async (input) => {
-    await apiMutate<FeeStructure>('/fees', { method: 'POST', body: JSON.stringify(input) });
-  },
+// ---------------------------------------------------------------------------
+// Catégories
+// ---------------------------------------------------------------------------
 
-  update: async (id, input) => {
-    await apiMutate<FeeStructure>(`/fees/${encodeURIComponent(id)}`, {
+export const feeCategoriesService = {
+  list: (includeInactive = false) =>
+    apiRequest<FeeCategory[]>(`/finance/categories${queryString({ all: includeInactive ? 1 : undefined })}`),
+  create: (input: { name: string; description?: string; defaultPeriodicity?: FeeCategory['defaultPeriodicity'] }) =>
+    apiMutate<FeeCategory>('/finance/categories', { method: 'POST', body: JSON.stringify(input) }),
+  update: (id: string, input: Partial<FeeCategory>) =>
+    apiMutate<FeeCategory>(`/finance/categories/${encodeURIComponent(id)}`, {
       method: 'PUT',
       body: JSON.stringify(input),
-    });
+    }),
+  remove: async (id: string) => {
+    await apiMutate<void>(`/finance/categories/${encodeURIComponent(id)}`, { method: 'DELETE' });
   },
+};
 
-  remove: async (id) => {
-    await apiMutate<void>(`/fees/${encodeURIComponent(id)}`, { method: 'DELETE' });
+// ---------------------------------------------------------------------------
+// Tarifs standards
+// ---------------------------------------------------------------------------
+
+export const feesService = {
+  list: (filters: FinanceQuery = {}) => apiRequest<FeeStructure[]>(`/finance/fees${query(filters)}`),
+  create: (input: FeeInput) =>
+    apiMutate<FeeStructure>('/finance/fees', { method: 'POST', body: JSON.stringify(input) }),
+  update: (id: string, input: Partial<FeeInput> & { applyToUnpaid?: boolean }) =>
+    apiMutate<FeeStructure>(`/finance/fees/${encodeURIComponent(id)}`, {
+      method: 'PUT',
+      body: JSON.stringify(input),
+    }),
+  remove: async (id: string) => {
+    await apiMutate<void>(`/finance/fees/${encodeURIComponent(id)}`, { method: 'DELETE' });
   },
-
-  generateInvoices: (academicYearId) =>
-    apiMutate<number>('/fees/generate-invoices', {
+  generateInvoices: (academicYearId: string) =>
+    apiMutate<{ students: number; fees: number; invoices: number }>('/finance/generate', {
       method: 'POST',
       body: JSON.stringify({ academicYearId }),
     }),
 };
 
-const remoteInvoicesService: typeof localInvoicesService = {
-  list: (filters = {}) =>
-    apiRequest<InvoiceRow[]>(
-      `/invoices${queryString({
-        search: filters.search,
-        classId: filters.classId,
-        levelId: filters.levelId,
-        status: filters.status,
-      })}`,
+// ---------------------------------------------------------------------------
+// Tarification individuelle
+// ---------------------------------------------------------------------------
+
+export const studentFeesService = {
+  list: (filters: FinanceQuery = {}) =>
+    apiRequest<StudentFee[]>(`/finance/student-fees${query(filters)}`),
+  create: (
+    input: StudentFeeInput & { studentId: string; academicYearId: string; generate?: boolean },
+  ) =>
+    apiMutate<{ fee: StudentFee; invoices: number }>('/finance/student-fees', {
+      method: 'POST',
+      body: JSON.stringify(input),
+    }),
+  update: (id: string, input: Partial<StudentFeeInput> & { applyToUnpaid?: boolean }) =>
+    apiMutate<{ fee: StudentFee; invoices: number }>(
+      `/finance/student-fees/${encodeURIComponent(id)}`,
+      { method: 'PUT', body: JSON.stringify(input) },
     ),
-
-  openInvoices: (studentId) =>
-    apiRequest<InvoiceRow[]>(`/invoices/open${queryString({ studentId })}`),
-
-  remove: async (id) => {
-    await apiMutate<void>(`/invoices/${encodeURIComponent(id)}`, { method: 'DELETE' });
+  remove: async (id: string) => {
+    await apiMutate<void>(`/finance/student-fees/${encodeURIComponent(id)}`, { method: 'DELETE' });
   },
 };
 
-const remotePaymentsService: typeof localPaymentsService = {
-  list: (filters = {}) =>
-    apiRequest<PaymentRow[]>(
-      `/payments${queryString({
-        search: filters.search,
-        classId: filters.classId,
-        method: filters.method,
-        from: filters.from,
-        to: filters.to,
-      })}`,
+// ---------------------------------------------------------------------------
+// Factures
+// ---------------------------------------------------------------------------
+
+export const invoicesService = {
+  list: (filters: FinanceQuery = {}) => apiRequest<InvoiceRowModel[]>(`/finance/invoices${query(filters)}`),
+  open: (filters: FinanceQuery = {}) =>
+    apiRequest<InvoiceRowModel[]>(`/finance/invoices/open${query(filters)}`),
+  get: (id: string) =>
+    apiRequest<InvoiceRowModel & { payments: PaymentRowModel[] }>(
+      `/finance/invoices/${encodeURIComponent(id)}`,
     ),
+  create: (input: InvoiceInput) =>
+    apiMutate<InvoiceRowModel>('/finance/invoices', { method: 'POST', body: JSON.stringify(input) }),
+  issue: (id: string) =>
+    apiMutate<InvoiceRowModel>(`/finance/invoices/${encodeURIComponent(id)}/issue`, { method: 'PUT' }),
+  cancel: (id: string, reason: string) =>
+    apiMutate<InvoiceRowModel>(`/finance/invoices/${encodeURIComponent(id)}/cancel`, {
+      method: 'PUT',
+      body: JSON.stringify({ reason }),
+    }),
+};
 
-  record: (input) =>
-    apiMutate<Payment>('/payments', { method: 'POST', body: JSON.stringify(input) }),
+// ---------------------------------------------------------------------------
+// Paiements et reçus
+// ---------------------------------------------------------------------------
 
-  remove: async (id) => {
-    await apiMutate<void>(`/payments/${encodeURIComponent(id)}`, { method: 'DELETE' });
-  },
+export const paymentsService = {
+  list: (filters: FinanceQuery = {}) => apiRequest<PaymentRowModel[]>(`/finance/payments${query(filters)}`),
+  find: (id: string) => apiRequest<PaymentRowModel>(`/finance/payments/${encodeURIComponent(id)}`),
+  record: (input: PaymentInput) =>
+    apiMutate<PaymentRowModel>('/finance/payments', { method: 'POST', body: JSON.stringify(input) }),
+  cancel: (id: string, reason: string) =>
+    apiMutate<PaymentRowModel>(`/finance/payments/${encodeURIComponent(id)}/cancel`, {
+      method: 'PUT',
+      body: JSON.stringify({ reason }),
+    }),
+};
 
-  find: async (id) => {
-    try {
-      return await apiRequest<PaymentRow>(`/payments/${encodeURIComponent(id)}`);
-    } catch (error) {
-      if (error instanceof ApiError && error.status === 404) return null;
-      throw error;
-    }
+export const receiptsService = {
+  list: (filters: FinanceQuery = {}) => apiRequest<PaymentRowModel[]>(`/finance/receipts${query(filters)}`),
+  get: (paymentId: string) =>
+    apiRequest<{
+      payment: PaymentRowModel;
+      student: Record<string, unknown> | null;
+      yearName: string;
+      school: Record<string, unknown>;
+      allocations: Array<{ invoiceId: string; label: string; amount: number }>;
+    }>(`/finance/receipts/${encodeURIComponent(paymentId)}`),
+};
+
+// ---------------------------------------------------------------------------
+// Dettes et relances
+// ---------------------------------------------------------------------------
+
+export const debtsService = {
+  list: (filters: FinanceQuery = {}) => apiRequest<DebtResponse>(`/finance/debts${query(filters)}`),
+};
+
+export const remindersService = {
+  list: (filters: FinanceQuery = {}) => apiRequest<Reminder[]>(`/finance/reminders${query(filters)}`),
+  create: (input: {
+    studentId: string;
+    invoiceIds: string[];
+    channel: Reminder['channel'];
+    message: string;
+    date?: string;
+  }) => apiMutate<Reminder>('/finance/reminders', { method: 'POST', body: JSON.stringify(input) }),
+};
+
+// ---------------------------------------------------------------------------
+// Échéanciers
+// ---------------------------------------------------------------------------
+
+export const installmentsService = {
+  list: (filters: FinanceQuery = {}) =>
+    apiRequest<{
+      plans: InstallmentPlanRow[];
+      studentCount: number;
+      planIds: string[];
+    }>(`/finance/installments${query(filters)}`),
+  create: (input: {
+    studentId: string;
+    academicYearId: string;
+    invoiceIds?: string[];
+    count: number;
+    firstDueDate: string;
+    label?: string;
+    note?: string;
+  }) =>
+    apiMutate<InstallmentPlan>('/finance/installments', {
+      method: 'POST',
+      body: JSON.stringify(input),
+    }),
+  cancel: (id: string, reason: string) =>
+    apiMutate<InstallmentPlan>(`/finance/installments/${encodeURIComponent(id)}/cancel`, {
+      method: 'PUT',
+      body: JSON.stringify({ reason }),
+    }),
+};
+
+// ---------------------------------------------------------------------------
+// Réductions et bourses
+// ---------------------------------------------------------------------------
+
+export const discountsService = {
+  list: (filters: FinanceQuery = {}) =>
+    apiRequest<Discount[]>(`/finance/discounts${query(filters)}`),
+  create: (input: DiscountInput) =>
+    apiMutate<{ discount: Discount; invoices: number }>('/finance/discounts', {
+      method: 'POST',
+      body: JSON.stringify(input),
+    }),
+  remove: async (id: string) => {
+    await apiMutate<void>(`/finance/discounts/${encodeURIComponent(id)}`, { method: 'DELETE' });
   },
 };
 
-const remoteExpensesService: typeof localExpensesService = {
-  list: (filters = {}) =>
-    apiRequest<Expense[]>(
-      `/expenses${queryString({
-        search: filters.search,
-        category: filters.category,
-        from: filters.from,
-        to: filters.to,
-      })}`,
+// ---------------------------------------------------------------------------
+// Compte élève et journal
+// ---------------------------------------------------------------------------
+
+export const studentAccountService = {
+  get: (studentId: string, academicYearId?: string) =>
+    apiRequest<StudentAccount>(
+      `/finance/students/${encodeURIComponent(studentId)}/account${queryString({ academicYearId })}`,
     ),
+};
 
-  create: async (input) => {
-    await apiMutate<Expense>('/expenses', { method: 'POST', body: JSON.stringify(input) });
+export const financeActivitiesService = {
+  list: (filters: FinanceQuery & { type?: string; limit?: number } = {}) =>
+    apiRequest<FinancialActivity[]>(`/finance/activities${queryString({ ...filters })}`),
+};
+
+// ---------------------------------------------------------------------------
+// Dépenses
+// ---------------------------------------------------------------------------
+
+export const expensesService = {
+  list: (filters: FinanceQuery = {}) => apiRequest<Expense[]>(`/finance/expenses${query(filters)}`),
+  create: async (input: ExpenseInput & { methodLabel?: string }) => {
+    await apiMutate<Expense>('/finance/expenses', { method: 'POST', body: JSON.stringify(input) });
   },
-
-  update: async (id, input) => {
-    await apiMutate<Expense>(`/expenses/${encodeURIComponent(id)}`, {
+  update: async (id: string, input: Partial<ExpenseInput> & { methodLabel?: string }) => {
+    await apiMutate<Expense>(`/finance/expenses/${encodeURIComponent(id)}`, {
       method: 'PUT',
       body: JSON.stringify(input),
     });
   },
-
-  remove: async (id) => {
-    await apiMutate<void>(`/expenses/${encodeURIComponent(id)}`, { method: 'DELETE' });
+  remove: async (id: string) => {
+    await apiMutate<void>(`/finance/expenses/${encodeURIComponent(id)}`, { method: 'DELETE' });
   },
 };
 
-export const feesService = remoteFirst(remoteFeesService, localFeesService);
-export const invoicesService = remoteFirst(remoteInvoicesService, localInvoicesService);
-export const paymentsService = remoteFirst(remotePaymentsService, localPaymentsService);
-export const expensesService = remoteFirst(remoteExpensesService, localExpensesService);
+// ---------------------------------------------------------------------------
+// Caisse
+// ---------------------------------------------------------------------------
 
-export async function cashSummary(): Promise<CashSummary> {
-  try {
-    return await apiRequest<CashSummary>('/finance/cash-summary');
-  } catch (error) {
-    if (error instanceof ApiError && error.unavailable) {
-      console.warn('[EDUFLOW] API injoignable — synthèse de caisse locale utilisée.');
-      return localCashSummary();
-    }
-    throw error;
-  }
+export async function cashSummary(academicYearId?: string): Promise<CashSummary> {
+  return apiRequest<CashSummary>(`/finance/cash-summary${queryString({ academicYearId })}`);
 }
+
+/** Compatibilité : ancien type de ligne utilisé par la fiche élève. */
+export type InvoiceRow = InvoiceRowModel;
+export type PaymentRow = PaymentRowModel;

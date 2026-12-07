@@ -17,7 +17,7 @@ interface TabsProps {
 
 export function Tabs({ items, value, onChange, className }: TabsProps) {
   return (
-    <div className={cn('flex gap-1 overflow-x-auto border-b border-line', className)}>
+    <div className={cn('flex gap-1.5 overflow-x-auto rounded-xl bg-slate-100/70 p-1.5', className)}>
       {items.map((item) => {
         const active = item.key === value;
         return (
@@ -26,8 +26,8 @@ export function Tabs({ items, value, onChange, className }: TabsProps) {
             type="button"
             onClick={() => onChange(item.key)}
             className={cn(
-              'relative flex shrink-0 items-center gap-1.5 whitespace-nowrap px-3 py-2.5 text-[13px] font-medium transition-colors',
-              active ? 'text-royal-700' : 'text-slate-500 hover:text-slate-700',
+              'relative flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-2 text-[13px] font-semibold transition-all',
+              active ? 'bg-white text-royal-700 shadow-sm' : 'text-slate-500 hover:bg-white/60 hover:text-slate-700',
             )}
           >
             {item.icon}
@@ -42,7 +42,7 @@ export function Tabs({ items, value, onChange, className }: TabsProps) {
                 {item.count}
               </span>
             ) : null}
-            {active ? <span className="absolute inset-x-0 -bottom-px h-0.5 bg-royal-600" /> : null}
+
           </button>
         );
       })}

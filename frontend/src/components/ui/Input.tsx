@@ -2,11 +2,11 @@ import { forwardRef, type InputHTMLAttributes, type ReactNode, type SelectHTMLAt
 import { cn } from '@/utils/format';
 
 const baseField =
-  'w-full rounded-md border bg-white px-3 text-[13px] text-slate-800 placeholder:text-slate-400 transition-colors focus:outline-none focus:ring-2 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-500';
+  'w-full rounded-lg border bg-white px-3 text-sm text-slate-800 shadow-[0_1px_1px_rgba(36,75,60,0.02)] placeholder:text-slate-400 transition-colors focus:outline-none focus:ring-4 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-500';
 const stateClasses = (invalid?: boolean) =>
   invalid
     ? 'border-rose-300 focus:border-rose-400 focus:ring-rose-100'
-    : 'border-line focus:border-royal-400 focus:ring-royal-100';
+    : 'border-line hover:border-slate-300 focus:border-royal-400 focus:ring-royal-100';
 
 export interface FieldProps {
   label?: string;
@@ -22,7 +22,7 @@ export function Field({ label, htmlFor, required, error, hint, className, childr
   return (
     <div className={cn('space-y-1.5', className)}>
       {label ? (
-        <label htmlFor={htmlFor} className="block text-xs font-medium text-slate-600">
+        <label htmlFor={htmlFor} className="block text-[13px] font-medium text-slate-700">
           {label}
           {required ? <span className="ml-0.5 text-rose-600">*</span> : null}
         </label>
@@ -63,7 +63,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
           id={inputId}
           required={required}
           aria-invalid={Boolean(error)}
-          className={cn(baseField, stateClasses(Boolean(error)), 'h-9', Boolean(leftIcon) && 'pl-9', className)}
+          className={cn(baseField, stateClasses(Boolean(error)), 'h-10', Boolean(leftIcon) && 'pl-9', className)}
           {...props}
         />
       </div>
@@ -90,7 +90,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
         id={selectId}
         required={required}
         aria-invalid={Boolean(error)}
-        className={cn(baseField, stateClasses(Boolean(error)), 'h-9 pr-8', className)}
+        className={cn(baseField, stateClasses(Boolean(error)), 'h-10 pr-8', className)}
         {...props}
       >
         {children}

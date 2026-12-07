@@ -6,15 +6,18 @@ import {
   Award,
   Banknote,
   BookOpen,
+  Building2,
   CalendarCheck,
+  CalendarDays,
   CheckCircle2,
   ClipboardCheck,
+  CreditCard,
+  FileText,
   GraduationCap,
   Info,
   RefreshCw,
   ShieldAlert,
-  TrendingDown,
-  TrendingUp,
+  UserCog,
   UserPlus,
   Users,
   Wallet,
@@ -33,7 +36,6 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { PageHeader } from '@/components/ui/PageHeader';
 import { StatCard } from '@/components/ui/StatCard';
 import { Card, CardBody, CardHeader } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
@@ -41,7 +43,10 @@ import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { useAuth } from '@/hooks/useAuth';
 import { useDataVersion } from '@/hooks/useDataVersion';
+import { useSchoolSettings } from '@/hooks/useSchoolSettings';
 import { dashboardService, type DashboardData } from '@/services/dashboard.service';
+import { academicsService } from '@/services/academics.service';
+import { findCurrentAcademicYear } from '@/utils/academic';
 import { formatCompactCurrency, formatCurrency, formatDate, formatDateLong, formatNumber, percent } from '@/utils/format';
 
 const CHART_COLORS = ['#244b3c', '#527663', '#c69b57', '#648a9a'];
@@ -77,12 +82,14 @@ function DashboardSkeleton() {
 }
 
 export function DashboardPage() {
-  const { user } = useAuth();
+  const { user, can } = useAuth();
   const navigate = useNavigate();
   const version = useDataVersion();
+  const settings = useSchoolSettings();
   const [data, setData] = useState<DashboardData | null>(null);
   const [loading, setLoading] = useState(true);
   const [reloadKey, setReloadKey] = useState(0);
+  const [yearName, setYearName] = useState('');
 
   useEffect(() => {
     let active = true;
@@ -100,26 +107,115 @@ export function DashboardPage() {
     };
   }, [version, reloadKey]);
 
+  useEffect(() => {
+    if (!can('academics.view')) return;
+    let active = true;
+    academicsService
+      .listYears()
+      .then((years) => {
+        if (active) setYearName(findCurrentAcademicYear(years)?.name ?? '');
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [version, can]);
+
   const hour = new Date().getHours();
   const greeting = hour < 12 ? 'Bonjour' : hour < 18 ? 'Bon après-midi' : 'Bonsoir';
 
+  const quickActions = [
+    {
+      label: 'Inscrire un élève',
+      description: 'Ouvrir le dossier d’inscription',
+      to: '/students?new=1',
+      icon: UserPlus,
+      allowed: can('students.manage'),
+    },
+    {
+      label: 'Ajouter un membre',
+      description: 'Enseignant ou personnel',
+      to: '/staff?new=1',
+      icon: UserCog,
+      allowed: can('staff.manage'),
+    },
+    {
+      label: 'Encaisser un paiement',
+      description: 'Enregistrer un règlement',
+      to: '/finance/paiements',
+      icon: CreditCard,
+      allowed: can('finance.view'),
+    },
+    {
+      label: 'Faire l’appel',
+      description: 'Présences d’une classe',
+      to: '/attendance',
+      icon: CalendarCheck,
+      allowed: can('attendance.manage'),
+    },
+    {
+      label: 'Saisir les notes',
+      description: 'Devoirs et compositions',
+      to: '/academics/grades',
+      icon: ClipboardCheck,
+      allowed: can('grades.manage'),
+    },
+    {
+      label: 'Consulter les bulletins',
+      description: 'Résultats par trimestre',
+      to: '/academics/report-cards',
+      icon: FileText,
+      allowed: can('academics.view'),
+    },
+  ].filter((action) => action.allowed);
+
   return (
     <>
-      <PageHeader
-        eyebrow="Pilotage"
-        title={`${greeting}, ${user?.name.split(' ')[0] ?? 'bienvenue'}`}
-        subtitle={`Voici la situation de l’établissement au ${formatDateLong(new Date())}.`}
-        actions={
-          <>
-            <Button variant="outline" icon={<RefreshCw size={15} className={loading ? 'animate-spin' : ''} />} onClick={() => setReloadKey((key) => key + 1)}>
-              Actualiser
-            </Button>
-            <Button icon={<Users size={15} />} onClick={() => navigate('/students')}>
-              Gérer les élèves
-            </Button>
-          </>
-        }
-      />
+      <section className="mb-5 overflow-hidden rounded-2xl bg-navy-900 text-white shadow-raised">
+        <div className="relative p-5 sm:p-6">
+          <div
+            className="pointer-events-none absolute -right-16 -top-24 h-64 w-64 rounded-full bg-royal-400/10 blur-2xl"
+            aria-hidden="true"
+          />
+          <div className="relative flex flex-wrap items-start justify-between gap-5">
+            <div className="min-w-0">
+              <p className="text-2xs font-bold uppercase tracking-[0.16em] text-royal-300">Accueil</p>
+              <h1 className="mt-2 text-2xl font-semibold tracking-[-0.02em] text-white sm:text-3xl">
+                {greeting}, {user?.name.split(' ')[0] ?? 'bienvenue'}
+              </h1>
+              <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-navy-100">
+                Bienvenue dans votre espace de gestion scolaire. Retrouvez ici l’essentiel de la journée du{' '}
+                {formatDateLong(new Date())}.
+              </p>
+              <div className="mt-4 flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.07] px-3 py-1.5 text-[11px] font-medium text-white">
+                  <Building2 size={13} className="text-royal-300" />
+                  {settings?.name ?? user?.establishmentName ?? 'Établissement'}
+                </span>
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.07] px-3 py-1.5 text-[11px] font-medium text-white">
+                  <CalendarDays size={13} className="text-royal-300" />
+                  {yearName ? `Année scolaire ${yearName}` : 'Année scolaire en cours'}
+                </span>
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <Button
+                variant="secondary"
+                icon={<RefreshCw size={15} className={loading ? 'animate-spin' : ''} />}
+                onClick={() => setReloadKey((key) => key + 1)}
+                className="border-white/20 bg-white/10 text-white hover:border-white/30 hover:bg-white/15"
+              >
+                Actualiser
+              </Button>
+              {can('students.view') ? (
+                <Button icon={<Users size={15} />} onClick={() => navigate('/students')}>
+                  Gérer les élèves
+                </Button>
+              ) : null}
+            </div>
+          </div>
+        </div>
+      </section>
 
       {!data ? (
         <DashboardSkeleton />
@@ -142,27 +238,70 @@ export function DashboardPage() {
               }
             />
             <StatCard
-              label="Recettes du mois"
-              value={formatCurrency(data.stats.monthRevenue)}
-              hint="Paiements encaissés"
-              icon={<TrendingUp size={18} />}
+              label="Total encaissé"
+              value={formatCurrency(data.stats.totalCollected)}
+              hint={`Ce mois : ${formatCompactCurrency(data.stats.monthRevenue)}`}
+              icon={<Banknote size={18} />}
               tone="emerald"
             />
             <StatCard
-              label="Solde du mois"
-              value={formatCurrency(data.stats.monthBalance)}
-              hint={`Dépenses : ${formatCompactCurrency(data.stats.monthExpenses)}`}
-              icon={data.stats.monthBalance >= 0 ? <Wallet size={18} /> : <TrendingDown size={18} />}
-              tone={data.stats.monthBalance >= 0 ? 'teal' : 'rose'}
-            />
-            <StatCard
-              label="Impayés à recouvrer"
+              label="Factures en attente"
               value={formatCurrency(data.stats.outstanding)}
-              hint={`Taux de recouvrement : ${data.stats.collectionRate} %`}
+              hint={`Recouvrement : ${data.stats.collectionRate} %`}
               icon={<AlertTriangle size={18} />}
               tone="amber"
             />
+            <StatCard
+              label="Présences du jour"
+              value={
+                data.stats.todayAttendanceTotal > 0
+                  ? `${data.stats.todayAttendancePresent} / ${data.stats.todayAttendanceTotal}`
+                  : 'Aucun appel'
+              }
+              hint={
+                data.stats.todayAttendanceTotal > 0
+                  ? `${percent(data.stats.todayAttendancePresent, data.stats.todayAttendanceTotal)} % de présence`
+                  : 'Aucun appel enregistré aujourd’hui'
+              }
+              icon={<CalendarCheck size={18} />}
+              tone="teal"
+            />
           </div>
+
+          {quickActions.length > 0 ? (
+            <Card>
+              <CardHeader
+                title="Actions rapides"
+                subtitle="Les gestes du quotidien, directement accessibles."
+                action={<Badge tone="royal">{quickActions.length} raccourcis</Badge>}
+              />
+              <CardBody>
+                <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+                  {quickActions.map((action) => {
+                    const ActionIcon = action.icon;
+                    return (
+                      <button
+                        key={action.to}
+                        type="button"
+                        onClick={() => navigate(action.to)}
+                        className="group flex min-h-[104px] flex-col items-start justify-between rounded-xl border border-line/90 bg-white p-3.5 text-left transition-all hover:-translate-y-0.5 hover:border-royal-200 hover:bg-royal-50/40 hover:shadow-card"
+                      >
+                        <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-royal-50 text-royal-700 transition-colors group-hover:bg-royal-600 group-hover:text-white">
+                          <ActionIcon size={17} />
+                        </span>
+                        <span className="mt-3 block text-xs font-semibold leading-snug text-slate-800">
+                          {action.label}
+                        </span>
+                        <span className="mt-0.5 block text-[11px] leading-snug text-slate-400">
+                          {action.description}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </CardBody>
+            </Card>
+          ) : null}
 
           <div className="grid gap-5 lg:grid-cols-3">
             <Card className="lg:col-span-2">
@@ -225,7 +364,7 @@ export function DashboardPage() {
                 <button
                   type="button"
                   onClick={() => navigate('/academics')}
-                  className="flex w-full items-center justify-center gap-1 pt-1 text-xs font-medium text-royal-600 hover:text-royal-700"
+                  className="flex min-h-9 w-full items-center justify-center gap-1 rounded-md pt-1 text-xs font-medium text-royal-600 hover:bg-slate-50 hover:text-royal-700"
                 >
                   Voir la structure académique <ArrowRight size={13} />
                 </button>
@@ -338,8 +477,8 @@ export function DashboardPage() {
                           <p className="mt-0.5 text-[11px] leading-snug text-slate-500">{activity.description}</p>
                         </div>
                         <div className="shrink-0 text-right">
-                          <p className="text-[10px] text-slate-400">{formatDate(activity.date)}</p>
-                          <p className="text-[10px] text-slate-400">{activity.actor}</p>
+                          <p className="text-[11px] text-slate-400">{formatDate(activity.date)}</p>
+                          <p className="text-[11px] text-slate-400">{activity.actor}</p>
                         </div>
                       </div>
                     );
@@ -422,7 +561,7 @@ export function DashboardPage() {
                         </span>
                         <span className="min-w-0 flex-1">
                           <span className="block truncate text-xs font-medium text-slate-700">{student.name}</span>
-                          <span className="block text-[10px] text-slate-400">{student.className}</span>
+                          <span className="block text-[11px] text-slate-400">{student.className}</span>
                         </span>
                         <span className="flex items-center gap-1 text-xs font-semibold text-emerald-600">
                           <Award size={12} />

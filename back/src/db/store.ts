@@ -9,13 +9,15 @@ import type {
   UserAccount,
 } from '../types';
 import { currentRequestContext } from '../context';
+import { createDefaultAcademicSetup } from './defaults';
+import { migrateFinanceData } from '../utils/finance';
 import { createDefaultSettings, createSuperAdmin, seedDatabase } from './seed';
 import { migratePasswordHashes } from '../utils/password';
 
 const BACKEND_ROOT = path.resolve(__dirname, '../..');
 const DATA_FILE = path.resolve(BACKEND_ROOT, process.env.DB_FILE || './data/eduflow.sqlite');
 const DATABASE_URL = (process.env.DATABASE_URL || '').trim();
-const USE_POSTGRES = DATABASE_URL.length > 0;
+let usePostgres = DATABASE_URL.length > 0;
 const DB_VERSION = 3;
 
 type SchoolData = Omit<Database, 'version' | 'establishments' | 'users' | 'settings'>;
@@ -44,9 +46,16 @@ function emptySchoolData(): SchoolData {
     staff: [],
     grades: [],
     attendance: [],
+    feeCategories: [],
     feeStructures: [],
+    studentFees: [],
     invoices: [],
     payments: [],
+    discounts: [],
+    installmentPlans: [],
+    installments: [],
+    reminders: [],
+    financialActivities: [],
     expenses: [],
     timetable: [],
     discipline: [],
@@ -64,9 +73,16 @@ const SCHOOL_DATA_KEYS: Array<keyof SchoolData> = [
   'staff',
   'grades',
   'attendance',
+  'feeCategories',
   'feeStructures',
+  'studentFees',
   'invoices',
   'payments',
+  'discounts',
+  'installmentPlans',
+  'installments',
+  'reminders',
+  'financialActivities',
   'expenses',
   'timetable',
   'discipline',
@@ -82,6 +98,7 @@ function normalizeSchoolData(value: unknown): SchoolData {
       (data[key] as unknown[]) = source[key] as unknown[];
     }
   }
+  migrateFinanceData(data);
   return data;
 }
 
@@ -536,6 +553,27 @@ async function persistPostgres(): Promise<void> {
 // Initialisation et migration
 // ---------------------------------------------------------------------------
 
+/**
+ * Crée le référentiel académique par défaut (année en cours, trimestres,
+ * niveaux, matières et classes) des établissements encore vierges.
+ */
+function applyDefaultAcademicSetup(platform: PlatformState): number {
+  let seeded = 0;
+  for (const establishment of platform.establishments) {
+    const data = platform.schoolData.get(establishment.id) ?? emptySchoolData();
+    const isEmpty =
+      data.academicYears.length === 0 &&
+      data.terms.length === 0 &&
+      data.levels.length === 0 &&
+      data.subjects.length === 0 &&
+      data.classes.length === 0;
+    if (!isEmpty) continue;
+    platform.schoolData.set(establishment.id, { ...data, ...createDefaultAcademicSetup() });
+    seeded += 1;
+  }
+  return seeded;
+}
+
 function ensureSuperAdmin(platform: PlatformState): boolean {
   let changed = false;
   const existing = platform.users.find((user) => user.role === 'superadmin');
@@ -589,9 +627,36 @@ function ensureSuperAdmin(platform: PlatformState): boolean {
   return changed;
 }
 
+function describeConnectionError(error: unknown): string {
+  const code =
+    error && typeof error === 'object' && 'code' in error ? String(error.code) : 'inconnue';
+  return `${code} (${postgresLocation()})`;
+}
+
 async function initializePostgres(): Promise<void> {
   const pool = getPostgresPool();
-  await initializePostgresSchema(pool);
+  try {
+    await initializePostgresSchema(pool);
+  } catch (error) {
+    // Base injoignable : en développement on continue avec SQLite plutôt que
+    // de refuser de démarrer, en production l'erreur reste bloquante.
+    if (process.env.NODE_ENV === 'production') {
+      throw new Error(
+        `PostgreSQL injoignable (${describeConnectionError(error)}). ` +
+          'Démarrez la base avec « npm run db:up » ou vérifiez DATABASE_URL.',
+        { cause: error },
+      );
+    }
+    await pool.end().catch(() => undefined);
+    postgresPool = null;
+    usePostgres = false;
+    console.warn(
+      `[EDUFLOW] PostgreSQL injoignable (${describeConnectionError(error)}). ` +
+        'Repli sur la base SQLite locale ; lancez « npm run db:up » pour utiliser PostgreSQL.',
+    );
+    initializeSqlite();
+    return;
+  }
   const loaded = await readPostgresPlatform(pool);
   const hasContent = loaded.users.length > 0 || loaded.establishments.length > 0;
   state = hasContent ? loaded : seedPlatformState();
@@ -599,7 +664,11 @@ async function initializePostgres(): Promise<void> {
   if (migratePasswordHashes(state)) {
     console.log('[EDUFLOW] Mots de passe migrés vers le hachage PBKDF2.');
   }
-  if (changed || !hasContent) {
+  const seeded = applyDefaultAcademicSetup(state);
+  if (seeded > 0) {
+    console.log(`[EDUFLOW] Référentiel académique par défaut créé pour ${seeded} établissement(s).`);
+  }
+  if (changed || !hasContent || seeded > 0) {
     await persistPostgres();
   }
   console.log(
@@ -616,12 +685,16 @@ function initializeSqlite(): void {
   if (migratePasswordHashes(state)) {
     console.log('[EDUFLOW] Mots de passe migrés vers le hachage PBKDF2.');
   }
-  if (changed || !hasContent) persistSqlite();
+  const seeded = applyDefaultAcademicSetup(state);
+  if (seeded > 0) {
+    console.log(`[EDUFLOW] Référentiel académique par défaut créé pour ${seeded} établissement(s).`);
+  }
+  if (changed || !hasContent || seeded > 0) persistSqlite();
 }
 
 export function initializeDb(): Promise<void> {
   if (!initialization) {
-    initialization = USE_POSTGRES ? initializePostgres() : Promise.resolve().then(initializeSqlite);
+    initialization = usePostgres ? initializePostgres() : Promise.resolve().then(initializeSqlite);
   }
   return initialization;
 }
@@ -667,7 +740,9 @@ export function establishmentStats(establishmentId: string): EstablishmentStats 
 }
 
 function persist(): Promise<void> {
-  const write = writeQueue.then(() => (USE_POSTGRES ? persistPostgres() : Promise.resolve().then(persistSqlite)));
+  const write = writeQueue.then(() =>
+    usePostgres ? persistPostgres() : Promise.resolve().then(persistSqlite),
+  );
   writeQueue = write.catch(() => undefined);
   return write;
 }
@@ -704,7 +779,6 @@ export function saveDb(db: Database): Promise<void> {
 
 export function savePlatformDb(db: Database): Promise<void> {
   const platform = currentState();
-  const previousIds = new Set(platform.establishments.map((item) => item.id));
   platform.establishments = db.establishments.map((establishment) => ({
     ...establishment,
     settings: establishment.settings ?? createDefaultSettings(),
@@ -714,8 +788,13 @@ export function savePlatformDb(db: Database): Promise<void> {
     establishmentId: user.role === 'superadmin' ? null : user.establishmentId,
   }));
   for (const establishment of platform.establishments) {
-    if (!previousIds.has(establishment.id)) {
-      platform.schoolData.set(establishment.id, emptySchoolData());
+    // `getPlatformDb()` expose les tableaux d'état par référence : on se fie
+    // donc à l'absence de données métier plutôt qu'à l'identifiant de l'établissement.
+    if (!platform.schoolData.has(establishment.id)) {
+      platform.schoolData.set(establishment.id, {
+        ...emptySchoolData(),
+        ...createDefaultAcademicSetup(),
+      });
     }
   }
   for (const id of [...platform.schoolData.keys()]) {
@@ -745,7 +824,10 @@ export async function resetDb(): Promise<Database> {
   const settings = createDefaultSettings();
   settings.name = establishment.name;
   settings.shortName = establishment.name;
-  platform.schoolData.set(establishment.id, emptySchoolData());
+  platform.schoolData.set(establishment.id, {
+    ...emptySchoolData(),
+    ...createDefaultAcademicSetup(),
+  });
   establishment.settings = settings;
   await persist();
   return tenantView(establishment.id);
@@ -795,7 +877,7 @@ function postgresLocation(): string {
 }
 
 export function dataFilePath(): string {
-  return USE_POSTGRES ? postgresLocation() : DATA_FILE;
+  return usePostgres ? postgresLocation() : DATA_FILE;
 }
 
 export async function closeDb(): Promise<void> {
@@ -818,5 +900,5 @@ export async function closeDb(): Promise<void> {
 }
 
 export function databaseEngine(): string {
-  return USE_POSTGRES ? 'PostgreSQL' : 'SQLite';
+  return usePostgres ? 'PostgreSQL' : 'SQLite';
 }

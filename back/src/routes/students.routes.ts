@@ -5,6 +5,7 @@ import { currentUser, requireAuth, requirePermission } from '../middleware/auth'
 import { asyncHandler, assert, notFound } from '../middleware/http';
 import { logActivity } from '../services/activity';
 import { nextMatricule, normalize, todayIso, uid } from '../utils/format';
+import { buildStudentAccount, enrollStudentFinances } from '../utils/finance';
 
 export const studentsRouter = Router();
 
@@ -69,6 +70,8 @@ studentsRouter.post(
 
     const db = getDb();
     const actor = currentUser(res).name;
+    const activeYear = db.academicYears.find((year) => year.isActive) ?? db.academicYears[0];
+    let generatedInvoices = 0;
     const classByName = new Map(db.classes.map((schoolClass) => [normalize(schoolClass.name), schoolClass]));
     let created = 0;
     let skipped = 0;
@@ -106,12 +109,15 @@ studentsRouter.post(
       };
       db.students.push(student);
       created += 1;
+      if (activeYear) {
+        generatedInvoices += enrollStudentFinances(db, student, activeYear.id, actor).invoices;
+      }
     });
 
     logActivity(db, {
       type: 'student',
       title: 'Import d’élèves',
-      description: `${created} élève(s) importé(s) depuis un fichier Excel`,
+      description: `${created} élève(s) importé(s) depuis un fichier Excel — ${generatedInvoices} facture(s) générée(s)`,
       actor,
     });
     await saveDb(db);
@@ -156,14 +162,18 @@ studentsRouter.post(
     };
 
     db.students.unshift(student);
+    const activeYear = db.academicYears.find((year) => year.isActive) ?? db.academicYears[0];
+    const finances = activeYear
+      ? enrollStudentFinances(db, student, activeYear.id, currentUser(res).name)
+      : { fees: 0, invoices: 0 };
     logActivity(db, {
       type: 'student',
       title: 'Nouvelle inscription',
-      description: `${student.firstName} ${student.lastName} (${student.matricule}) a été inscrit(e)`,
+      description: `${student.firstName} ${student.lastName} (${student.matricule}) a été inscrit(e) — ${finances.invoices} facture(s) générée(s)`,
       actor: currentUser(res).name,
     });
     await saveDb(db);
-    res.status(201).json(student);
+    res.status(201).json({ ...student, generatedInvoices: finances.invoices });
   }),
 );
 
@@ -197,14 +207,14 @@ studentsRouter.delete(
     db.students = db.students.filter((item) => item.id !== student.id);
     db.grades = db.grades.filter((grade) => grade.studentId !== student.id);
     db.attendance = db.attendance.filter((record) => record.studentId !== student.id);
-    db.invoices = db.invoices.filter((invoice) => invoice.studentId !== student.id);
-    db.payments = db.payments.filter((payment) => payment.studentId !== student.id);
     db.discipline = db.discipline.filter((record) => record.studentId !== student.id);
+    // Les factures, paiements, reçus, réductions et échéanciers sont conservés :
+    // l'historique financier doit rester consultable après le départ de l'élève.
 
     logActivity(db, {
       type: 'student',
       title: 'Dossier supprimé',
-      description: `Le dossier de ${student.firstName} ${student.lastName} a été supprimé`,
+      description: `Le dossier de ${student.firstName} ${student.lastName} a été supprimé — historique financier conservé`,
       actor: currentUser(res).name,
     });
     await saveDb(db);
@@ -258,12 +268,49 @@ studentsRouter.get(
   requirePermission('finance.view'),
   asyncHandler(async (req, res) => {
     const db = getDb();
+    assert(db.students.some((item) => item.id === req.params.id), 404, 'Élève introuvable.');
+    res.json(buildStudentAccount(db, req.params.id, typeof req.query.academicYearId === 'string' ? req.query.academicYearId : undefined));
+  }),
+);
+
+studentsRouter.post(
+  '/:id/re-enroll',
+  requirePermission('students.manage'),
+  asyncHandler(async (req, res) => {
+    const input = (req.body ?? {}) as {
+      academicYearId?: string;
+      classId?: string;
+    };
+    assert(typeof input.academicYearId === 'string' && input.academicYearId, 400, 'L’année scolaire est obligatoire.');
+    const db = getDb();
     const student = db.students.find((item) => item.id === req.params.id);
     assert(student, 404, 'Élève introuvable.');
-    const invoices = db.invoices.filter((invoice) => invoice.studentId === student.id);
-    const payments = db.payments.filter((payment) => payment.studentId === student.id);
-    const invoiced = invoices.reduce((sum, invoice) => sum + invoice.amount, 0);
-    const paid = payments.reduce((sum, payment) => sum + payment.amount, 0);
-    res.json({ invoiced, paid, balance: invoiced - paid });
+    const year = db.academicYears.find((item) => item.id === input.academicYearId);
+    assert(year, 404, 'Année scolaire introuvable.');
+    const previousClass = db.classes.find((item) => item.id === student.classId);
+    const nextClassId = input.classId ?? student.classId;
+    if (nextClassId) {
+      assert(db.classes.some((item) => item.id === nextClassId), 400, 'Classe de destination introuvable.');
+    }
+
+    student.history.push({
+      academicYear: year.name,
+      className: previousClass?.name ?? '—',
+      average: null,
+      decision: 'Réinscription',
+    });
+    student.classId = nextClassId ?? null;
+    student.status = 'actif';
+    if (!student.enrollmentDate) student.enrollmentDate = todayIso();
+
+    const finances = enrollStudentFinances(db, student, year.id, currentUser(res).name);
+    logActivity(db, {
+      type: 'student',
+      title: 'Réinscription',
+      description: `${student.firstName} ${student.lastName} réinscrit(e) en ${year.name} — ${finances.invoices} facture(s) générée(s)`,
+      actor: currentUser(res).name,
+    });
+    await saveDb(db);
+    res.json({ student, fees: finances.fees, invoices: finances.invoices });
   }),
 );

@@ -5,7 +5,6 @@ import {
   CalendarCheck2,
   Eye,
   EyeOff,
-  GraduationCap,
   LockKeyhole,
   Server,
   ShieldCheck,
@@ -20,6 +19,8 @@ import { Badge } from '@/components/ui/Badge';
 import { getDb } from '@/services/db';
 import { settingsService } from '@/services/settings.service';
 import { ROLE_LABELS } from '@/config/permissions';
+import eduflowMark from '@/assets/branding/eduflow-mark.png';
+import eduflowMarkLight from '@/assets/branding/eduflow-mark-light.png';
 import type { Role } from '@/types';
 
 const demoAccounts: Array<{ username: string; role: Role }> = [
@@ -81,9 +82,7 @@ export function LoginPage() {
       <div className="relative hidden w-[44%] flex-col justify-between border-r-4 border-royal-600 bg-navy-900 p-10 text-white lg:flex xl:p-14">
         <div className="relative">
           <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-md bg-white text-navy-900">
-              <GraduationCap size={22} />
-            </span>
+            <img src={eduflowMarkLight} alt="Logo EDUFLOW" className="h-11 w-auto shrink-0" />
             <div>
               <p className="text-lg font-bold tracking-[0.2em]">EDUFLOW</p>
               <p className="text-[11px] uppercase tracking-[0.18em] text-navy-200">Gestion scolaire</p>
@@ -129,9 +128,7 @@ Données hébergées sur le serveur de l’établissement.
       <div className="flex flex-1 flex-col items-center justify-center px-4 py-10 sm:px-8">
         <div className="w-full max-w-md">
           <div className="mb-8 flex items-center gap-3 lg:hidden">
-            <span className="flex h-9 w-9 items-center justify-center rounded-md bg-navy-900 text-white">
-              <GraduationCap size={22} />
-            </span>
+            <img src={eduflowMark} alt="Logo EDUFLOW" className="h-9 w-auto shrink-0" />
             <div>
               <p className="text-base font-bold tracking-[0.18em] text-navy-900">EDUFLOW</p>
               <p className="text-[10px] uppercase tracking-wider text-slate-400">Gestion scolaire</p>

@@ -41,7 +41,7 @@ export function Modal({ open, onClose, title, description, children, footer, siz
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[70] flex items-start justify-center overflow-y-auto bg-navy-950/50 p-4 sm:items-center sm:p-6"
+      className="fixed inset-0 z-[70] flex items-start justify-center overflow-y-auto bg-navy-950/55 p-3 backdrop-blur-[2px] sm:items-center sm:p-6"
       role="dialog"
       aria-modal="true"
       onMouseDown={(event) => {
@@ -50,15 +50,15 @@ export function Modal({ open, onClose, title, description, children, footer, siz
     >
       <div
         className={cn(
-          'my-auto w-full animate-slide-up overflow-hidden rounded-lg border border-line bg-white shadow-pop',
+          'my-auto w-full animate-slide-up overflow-hidden rounded-xl border border-line bg-white shadow-pop',
           sizes[size],
           className,
         )}
       >
-        <div className="flex items-start justify-between gap-4 border-b border-line px-5 py-3.5">
+        <div className="flex items-start justify-between gap-4 border-b border-line/80 px-5 py-4">
           <div className="min-w-0">
-            <h2 className="text-sm font-semibold text-navy-900">{title}</h2>
-            {description ? <p className="mt-0.5 text-xs text-muted">{description}</p> : null}
+            <h2 className="text-base font-semibold text-navy-900">{title}</h2>
+            {description ? <p className="mt-1 text-xs leading-relaxed text-muted">{description}</p> : null}
           </div>
           <button
             type="button"
@@ -69,9 +69,9 @@ export function Modal({ open, onClose, title, description, children, footer, siz
             <X size={17} />
           </button>
         </div>
-        <div className="max-h-[calc(100vh-16rem)] overflow-y-auto px-5 py-4">{children}</div>
+        <div className="max-h-[calc(100vh-17rem)] overflow-y-auto px-5 py-5">{children}</div>
         {footer ? (
-          <div className="flex flex-wrap justify-end gap-2 border-t border-line bg-slate-50 px-5 py-3">{footer}</div>
+          <div className="safe-bottom flex flex-wrap justify-end gap-2 border-t border-line bg-slate-50/80 px-5 py-3.5">{footer}</div>
         ) : null}
       </div>
     </div>,

@@ -32,11 +32,14 @@ export interface DashboardData {
     classes: number;
     teachers: number;
     monthRevenue: number;
+    totalCollected: number;
     monthExpenses: number;
     monthBalance: number;
     outstanding: number;
     collectionRate: number;
     attendanceRate: number;
+    todayAttendancePresent: number;
+    todayAttendanceTotal: number;
   };
   enrollmentSeries: Array<{ key: string; label: string; inscriptions: number }>;
   financeSeries: Array<{ key: string; label: string; recettes: number; depenses: number; solde: number }>;
@@ -81,6 +84,10 @@ const localDashboardService = {
       limit.setDate(limit.getDate() - 30);
       return record.date >= limit.toISOString().slice(0, 10);
     });
+    const todayAttendance = db.attendance.filter((record) => record.date === today);
+    const todayAttendancePresent = todayAttendance.filter(
+      (record) => record.status === 'present' || record.status === 'justifie',
+    ).length;
 
     const classDistribution = db.classes
       .map((schoolClass) => ({
@@ -181,11 +188,14 @@ const localDashboardService = {
         classes: db.classes.length,
         teachers: db.staff.filter((member) => member.role === 'teacher' && member.status === 'actif').length,
         monthRevenue,
+        totalCollected: collected,
         monthExpenses,
         monthBalance: monthRevenue - monthExpenses,
         outstanding,
         collectionRate: percent(collected, invoiced),
         attendanceRate: attendanceRate(recentAttendance),
+        todayAttendancePresent,
+        todayAttendanceTotal: todayAttendance.length,
       },
       enrollmentSeries: enrollmentSeries(db.students, 6),
       financeSeries: monthlyFinanceSeries(db.payments, db.expenses, 6),

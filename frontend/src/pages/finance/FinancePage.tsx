@@ -1,212 +1,168 @@
 import { useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
-  Calculator,
-  Download,
-  Pencil,
+  AlertTriangle,
+  ArrowRight,
+  BadgePercent,
+  Banknote,
+  FileText,
+  Landmark,
+  PiggyBank,
   Plus,
   Receipt,
   RefreshCw,
-  Trash2,
   TrendingUp,
   Wallet,
 } from 'lucide-react';
-import type { AcademicYear, FeeStructure, Level, SchoolClass } from '@/types';
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Cell,
+  Legend,
+  Line,
+  LineChart,
+  Pie,
+  PieChart,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts';
+import type { AcademicYear, FeeCategory, Level, SchoolClass, Term } from '@/types';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { Card, CardBody, CardHeader } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
-import { Badge } from '@/components/ui/Badge';
-import { Modal } from '@/components/ui/Modal';
-import { Input, Select } from '@/components/ui/Input';
-import { SearchInput } from '@/components/ui/SearchInput';
 import { StatCard } from '@/components/ui/StatCard';
+import { Badge } from '@/components/ui/Badge';
+import { Select } from '@/components/ui/Input';
 import { DataTable, type Column } from '@/components/ui/DataTable';
 import { useAuth } from '@/hooks/useAuth';
-import { useConfirm } from '@/hooks/useConfirm';
 import { useDataVersion } from '@/hooks/useDataVersion';
 import { useToast } from '@/hooks/useToast';
 import { academicsService } from '@/services/academics.service';
-import { feesService, invoicesService, type InvoiceRow } from '@/services/finance.service';
+import {
+  feeCategoriesService,
+  feesService,
+  financeOverviewService,
+  type FinanceOverview,
+  type PaymentRowModel,
+} from '@/services/finance.service';
 import { INVOICE_STATUS_LABELS, INVOICE_STATUS_TONES } from '@/config/labels';
-import { exportToExcel } from '@/utils/excel';
-import { formatCurrency, formatDate, normalize } from '@/utils/format';
+import { formatCompactCurrency, formatCurrency, formatDate, formatDateTime, formatNumber } from '@/utils/format';
+import { PaymentModal } from '@/modules/finance/PaymentModal';
+import { InvoiceModal } from '@/modules/finance/InvoiceModal';
 
-interface FeeForm {
-  levelId: string;
-  academicYearId: string;
-  label: string;
-  amount: string;
-  dueDate: string;
-}
+const COLORS = ['#244b3c', '#3f735f', '#6b9d86', '#c59b4a', '#9a6b3f', '#64748b'];
 
 export function FinancePage() {
   const { can } = useAuth();
   const version = useDataVersion();
   const toast = useToast();
-  const confirm = useConfirm();
+  const canManage = can('finance.manage');
 
   const [years, setYears] = useState<AcademicYear[]>([]);
+  const [terms, setTerms] = useState<Term[]>([]);
   const [levels, setLevels] = useState<Level[]>([]);
   const [classes, setClasses] = useState<SchoolClass[]>([]);
-  const [fees, setFees] = useState<FeeStructure[]>([]);
-  const [invoices, setInvoices] = useState<InvoiceRow[]>([]);
+  const [categories, setCategories] = useState<FeeCategory[]>([]);
+  const [overview, setOverview] = useState<FinanceOverview | null>(null);
   const [loading, setLoading] = useState(true);
-  const [generating, setGenerating] = useState(false);
-  const [search, setSearch] = useState('');
-  const [statusFilter, setStatusFilter] = useState<InvoiceRow['status'] | ''>('');
-  const [classFilter, setClassFilter] = useState('');
-  const [modalOpen, setModalOpen] = useState(false);
-  const [editing, setEditing] = useState<FeeStructure | null>(null);
-  const [form, setForm] = useState<FeeForm>({
-    levelId: '',
+  const [filters, setFilters] = useState({
     academicYearId: '',
-    label: '',
-    amount: '',
-    dueDate: '',
+    termId: '',
+    month: '',
+    classId: '',
+    levelId: '',
+    categoryId: '',
   });
-  const [errors, setErrors] = useState<Partial<Record<keyof FeeForm, string>>>({});
-  const [saving, setSaving] = useState(false);
-
-  const canManage = can('finance.manage');
+  const [paymentOpen, setPaymentOpen] = useState(false);
+  const [invoiceOpen, setInvoiceOpen] = useState(false);
+  const [generating, setGenerating] = useState(false);
 
   useEffect(() => {
     let active = true;
-    setLoading(true);
     Promise.all([
       academicsService.listYears(),
       academicsService.overview(),
-      feesService.list(),
-      invoicesService.list(),
-    ]).then(([yearList, overview, feeList, invoiceList]) => {
+      feeCategoriesService.list(),
+    ]).then(([yearList, academic, categoryList]) => {
       if (!active) return;
       setYears(yearList);
-      setLevels(overview.levels);
-      setClasses(overview.classes);
-      setFees(feeList);
-      setInvoices(invoiceList);
-    }).finally(() => {
-      if (active) setLoading(false);
+      setTerms(academic.terms);
+      setLevels(academic.levels);
+      setClasses(academic.classes);
+      setCategories(categoryList);
+      setFilters((current) => ({
+        ...current,
+        academicYearId:
+          current.academicYearId ||
+          yearList.find((year) => year.isActive)?.id ||
+          yearList[0]?.id ||
+          '',
+      }));
     });
     return () => {
       active = false;
     };
   }, [version]);
 
-  const activeYear = years.find((year) => year.isActive) ?? years[0] ?? null;
-  const levelNames = useMemo(() => new Map(levels.map((level) => [level.id, level.name])), [levels]);
-  const yearNames = useMemo(() => new Map(years.map((year) => [year.id, year.name])), [years]);
+  useEffect(() => {
+    let active = true;
+    setLoading(true);
+    financeOverviewService
+      .overview({
+        academicYearId: filters.academicYearId || undefined,
+        termId: filters.termId || undefined,
+        month: filters.month || undefined,
+        classId: filters.classId || undefined,
+        levelId: filters.levelId || undefined,
+        categoryId: filters.categoryId || undefined,
+      })
+      .then((data) => {
+        if (active) setOverview(data);
+      })
+      .catch((error) => {
+        if (active) toast.error(error instanceof Error ? error.message : 'Chargement impossible.');
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [filters, version]);
 
-  const totals = useMemo(() => {
-    const invoiced = invoices.reduce((sum, row) => sum + row.invoice.amount, 0);
-    const paid = invoices.reduce((sum, row) => sum + row.paid, 0);
-    const balance = invoices.reduce((sum, row) => sum + row.balance, 0);
-    return { invoiced, paid, balance };
-  }, [invoices]);
+  const statusRows = useMemo(() => overview?.statusSplit ?? [], [overview]);
 
-  const filteredInvoices = useMemo(
-    () =>
-      invoices.filter((row) => {
-        if (statusFilter && row.status !== statusFilter) return false;
-        if (classFilter && row.student?.classId !== classFilter) return false;
-        if (search) {
-          const haystack = normalize(`${row.studentName} ${row.student?.matricule ?? ''} ${row.invoice.label}`);
-          if (!haystack.includes(normalize(search))) return false;
-        }
-        return true;
-      }),
-    [invoices, statusFilter, classFilter, search],
-  );
-
-  const openCreate = () => {
-    setEditing(null);
-    setErrors({});
-    setForm({
-      levelId: levels[0]?.id ?? '',
-      academicYearId: activeYear?.id ?? '',
-      label: '',
-      amount: '',
-      dueDate: '',
-    });
-    setModalOpen(true);
-  };
-
-  const openEdit = (fee: FeeStructure) => {
-    setEditing(fee);
-    setErrors({});
-    setForm({
-      levelId: fee.levelId,
-      academicYearId: fee.academicYearId,
-      label: fee.label,
-      amount: String(fee.amount),
-      dueDate: fee.dueDate,
-    });
-    setModalOpen(true);
-  };
-
-  const handleSaveFee = async () => {
-    const next: Partial<Record<keyof FeeForm, string>> = {};
-    if (!form.levelId) next.levelId = 'Sélectionnez un niveau.';
-    if (!form.academicYearId) next.academicYearId = 'Sélectionnez une année scolaire.';
-    if (!form.label.trim()) next.label = 'Le libellé est obligatoire.';
-    if (!form.amount || Number(form.amount) <= 0) next.amount = 'Saisissez un montant valide.';
-    if (!form.dueDate) next.dueDate = 'La date d’échéance est obligatoire.';
-    setErrors(next);
-    if (Object.keys(next).length > 0) return;
-
-    setSaving(true);
-    try {
-      const payload = {
-        levelId: form.levelId,
-        academicYearId: form.academicYearId,
-        label: form.label.trim(),
-        amount: Number(form.amount),
-        dueDate: form.dueDate,
-      };
-      if (editing) {
-        await feesService.update(editing.id, payload);
-        toast.success('Frais mis à jour.');
-      } else {
-        await feesService.create(payload);
-        toast.success('Nouveau frais enregistré.');
-      }
-      setModalOpen(false);
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Enregistrement impossible.');
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  const handleDeleteFee = async (fee: FeeStructure) => {
-    const confirmed = await confirm({
-      title: 'Supprimer ce frais ?',
-      message: `« ${fee.label} » (${formatCurrency(fee.amount)}) sera retiré de la grille tarifaire. Les factures déjà générées ne sont pas modifiées.`,
-      confirmLabel: 'Supprimer',
-      danger: true,
-    });
-    if (!confirmed) return;
-    try {
-      await feesService.remove(fee.id);
-      toast.success('Frais supprimé.');
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Suppression impossible.');
-    }
-  };
+  const paymentColumns: Array<Column<PaymentRowModel>> = [
+    {
+      key: 'receipt',
+      header: 'Reçu',
+      render: (row) => <span className="font-medium text-navy-900">{row.receiptNumber}</span>,
+    },
+    { key: 'date', header: 'Date', render: (row) => formatDate(row.date) },
+    { key: 'student', header: 'Élève', render: (row) => `${row.studentName} · ${row.className}` },
+    { key: 'method', header: 'Mode', render: (row) => row.methodLabel },
+    {
+      key: 'amount',
+      header: 'Montant',
+      align: 'right',
+      render: (row) => formatCurrency(row.amount),
+    },
+  ];
 
   const handleGenerate = async () => {
-    if (!activeYear) {
-      toast.error('Aucune année scolaire active.');
+    if (!filters.academicYearId) {
+      toast.error('Sélectionnez une année scolaire.');
       return;
     }
-    const confirmed = await confirm({
-      title: 'Générer la facturation ?',
-      message: `Les factures manquantes seront créées pour tous les élèves actifs sur l’année ${activeYear.name}, à partir de la grille tarifaire.`,
-      confirmLabel: 'Générer',
-    });
-    if (!confirmed) return;
     setGenerating(true);
     try {
-      const created = await feesService.generateInvoices(activeYear.id);
-      toast.success(created > 0 ? `${created} facture(s) créée(s).` : 'Aucune nouvelle facture à générer.');
+      const result = await feesService.generateInvoices(filters.academicYearId);
+      toast.success(
+        `${result.invoices} facture(s) générée(s) pour ${formatNumber(result.students)} élève(s).`,
+      );
     } catch (error) {
       toast.error(error instanceof Error ? error.message : 'Génération impossible.');
     } finally {
@@ -214,374 +170,402 @@ export function FinancePage() {
     }
   };
 
-  const handleDeleteInvoice = async (row: InvoiceRow) => {
-    const confirmed = await confirm({
-      title: 'Supprimer la facture ?',
-      message: `La facture « ${row.invoice.label} » de ${row.studentName} sera supprimée. Une facture déjà réglée ne peut pas être supprimée.`,
-      confirmLabel: 'Supprimer',
-      danger: true,
-    });
-    if (!confirmed) return;
-    try {
-      await invoicesService.remove(row.invoice.id);
-      toast.success('Facture supprimée.');
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Suppression impossible.');
-    }
-  };
-
-  const handleExport = () => {
-    if (filteredInvoices.length === 0) {
-      toast.error('Aucune facture à exporter.');
-      return;
-    }
-    exportToExcel(
-      filteredInvoices.map((row) => ({
-        Élève: row.studentName,
-        Matricule: row.student?.matricule ?? '',
-        Classe: row.className,
-        Libellé: row.invoice.label,
-        'Montant facturé': row.invoice.amount,
-        Payé: row.paid,
-        Solde: row.balance,
-        Échéance: formatDate(row.invoice.dueDate),
-        Statut: INVOICE_STATUS_LABELS[row.status],
-      })),
-      'factures-eduflow.xlsx',
-      'Factures',
-    );
-    toast.success(`${filteredInvoices.length} facture(s) exportée(s).`);
-  };
-
-  const feeColumns: Array<Column<FeeStructure>> = [
-    {
-      key: 'label',
-      header: 'Frais',
-      render: (fee) => (
-        <div className="min-w-0">
-          <p className="truncate text-sm font-medium text-slate-800">{fee.label}</p>
-          <p className="text-[11px] text-slate-400">{yearNames.get(fee.academicYearId) ?? '—'}</p>
-        </div>
-      ),
-    },
-    {
-      key: 'level',
-      header: 'Niveau',
-      render: (fee) => <Badge tone="royal">{levelNames.get(fee.levelId) ?? '—'}</Badge>,
-    },
-    {
-      key: 'amount',
-      header: 'Montant',
-      align: 'right',
-      render: (fee) => <span className="text-sm font-semibold text-slate-700">{formatCurrency(fee.amount)}</span>,
-    },
-    {
-      key: 'dueDate',
-      header: 'Échéance',
-      render: (fee) => <span className="text-xs text-slate-500">{formatDate(fee.dueDate)}</span>,
-    },
-    {
-      key: 'actions',
-      header: 'Actions',
-      align: 'right',
-      render: (fee) => (
-        <div className="flex items-center justify-end gap-1">
-          {canManage ? (
-            <>
-              <button
-                type="button"
-                onClick={() => openEdit(fee)}
-                className="rounded-md p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
-                aria-label="Modifier le frais"
-                title="Modifier"
-              >
-                <Pencil size={15} />
-              </button>
-              <button
-                type="button"
-                onClick={() => void handleDeleteFee(fee)}
-                className="rounded-md p-1.5 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600"
-                aria-label="Supprimer le frais"
-                title="Supprimer"
-              >
-                <Trash2 size={15} />
-              </button>
-            </>
-          ) : null}
-        </div>
-      ),
-    },
-  ];
-
-  const invoiceColumns: Array<Column<InvoiceRow>> = [
-    {
-      key: 'student',
-      header: 'Élève',
-      render: (row) => (
-        <div className="min-w-0">
-          <p className="truncate font-medium text-slate-800">{row.studentName}</p>
-          <p className="text-[11px] text-slate-400">
-            {row.student?.matricule ?? '—'} · {row.className}
-          </p>
-        </div>
-      ),
-    },
-    {
-      key: 'label',
-      header: 'Libellé',
-      render: (row) => <span className="text-xs text-slate-600">{row.invoice.label}</span>,
-    },
-    {
-      key: 'dueDate',
-      header: 'Échéance',
-      render: (row) => <span className="text-xs text-slate-500">{formatDate(row.invoice.dueDate)}</span>,
-    },
-    {
-      key: 'amount',
-      header: 'Montant',
-      align: 'right',
-      render: (row) => <span className="text-sm text-slate-700">{formatCurrency(row.invoice.amount)}</span>,
-    },
-    {
-      key: 'paid',
-      header: 'Payé',
-      align: 'right',
-      render: (row) => <span className="text-sm text-emerald-600">{formatCurrency(row.paid)}</span>,
-    },
-    {
-      key: 'balance',
-      header: 'Solde',
-      align: 'right',
-      render: (row) => (
-        <span className={row.balance > 0 ? 'text-sm font-semibold text-rose-600' : 'text-sm text-slate-400'}>
-          {formatCurrency(row.balance)}
-        </span>
-      ),
-    },
-    {
-      key: 'status',
-      header: 'Statut',
-      render: (row) => (
-        <Badge tone={INVOICE_STATUS_TONES[row.status]} dot>
-          {INVOICE_STATUS_LABELS[row.status]}
-        </Badge>
-      ),
-    },
-    {
-      key: 'actions',
-      header: '',
-      align: 'right',
-      render: (row) =>
-        canManage && row.paid === 0 ? (
-          <button
-            type="button"
-            onClick={() => void handleDeleteInvoice(row)}
-            className="rounded-md p-1.5 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600"
-            aria-label="Supprimer la facture"
-            title="Supprimer"
-          >
-            <Trash2 size={15} />
-          </button>
-        ) : null,
-    },
-  ];
-
   return (
     <>
       <PageHeader
-        eyebrow="Finances"
-        title="Frais & factures"
-        subtitle="Définissez la grille tarifaire par niveau et générez les factures de l’année scolaire."
+        title="Tableau de bord financier"
+        subtitle="Facturation, encaissements, recouvrement et trésorerie de l’établissement."
         actions={
           <>
-            <Button
-              variant="outline"
-              icon={<Download size={15} />}
-              onClick={handleExport}
-            >
-              Exporter
+            <Button variant="secondary" icon={<RefreshCw size={15} />} loading={generating} onClick={() => void handleGenerate()} disabled={!canManage}>
+              Générer la facturation
             </Button>
-            {canManage ? (
-              <>
-                <Button
-                  variant="outline"
-                  icon={<Calculator size={15} />}
-                  loading={generating}
-                  onClick={() => void handleGenerate()}
-                >
-                  Générer la facturation
-                </Button>
-                <Button icon={<Plus size={15} />} onClick={openCreate}>
-                  Nouveau frais
-                </Button>
-              </>
-            ) : null}
+            <Button variant="secondary" icon={<FileText size={15} />} onClick={() => setInvoiceOpen(true)} disabled={!canManage}>
+              Facture individuelle
+            </Button>
+            <Button icon={<Wallet size={15} />} onClick={() => setPaymentOpen(true)} disabled={!canManage}>
+              Encaisser
+            </Button>
           </>
         }
       />
 
-      <div className="mb-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Total facturé" value={formatCurrency(totals.invoiced)} icon={<Receipt size={18} />} tone="royal" />
-        <StatCard label="Encaissé" value={formatCurrency(totals.paid)} icon={<TrendingUp size={18} />} tone="emerald" />
-        <StatCard label="Impayés" value={formatCurrency(totals.balance)} icon={<Wallet size={18} />} tone="rose" />
-        <StatCard
-          label="Factures"
-          value={String(invoices.length)}
-          hint={activeYear ? `Année ${activeYear.name}` : 'Aucune année active'}
-          icon={<Receipt size={18} />}
-          tone="teal"
-        />
-      </div>
-
-      <div className="space-y-5">
-        <Card>
-          <CardHeader
-            title="Grille tarifaire"
-            subtitle="Frais d’inscription et tranches de scolarité par niveau."
-            action={<Badge tone="neutral">{fees.length} frais</Badge>}
-          />
-          <DataTable
-            columns={feeColumns}
-            data={fees}
-            rowKey={(fee) => fee.id}
-            loading={loading}
-            compact
-            emptyTitle="Aucun frais défini"
-            emptyDescription="Ajoutez des frais pour permettre la génération des factures."
-          />
-        </Card>
-
-        <Card>
-          <CardHeader
-            title="Factures des élèves"
-            subtitle="Suivi des montants facturés, payés et restant dus."
-            action={<Badge tone="royal">{filteredInvoices.length} facture(s)</Badge>}
-          />
-          <CardBody className="grid gap-2.5 border-b border-slate-100 sm:grid-cols-2 lg:grid-cols-4">
-            <SearchInput value={search} onChange={setSearch} placeholder="Élève, matricule, libellé…" />
-            <select
-              value={classFilter}
-              onChange={(event) => setClassFilter(event.target.value)}
-              aria-label="Filtrer par classe"
-              className="h-9 rounded-md border border-line bg-white px-3 text-[13px] text-slate-600 focus:border-royal-400 focus:outline-none focus:ring-2 focus:ring-royal-100"
-            >
-              <option value="">Toutes les classes</option>
-              {classes.map((schoolClass) => (
-                <option key={schoolClass.id} value={schoolClass.id}>
-                  {schoolClass.name}
+      <Card className="mb-4">
+        <CardBody className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+          <Select label="Année" value={filters.academicYearId} onChange={(event) => setFilters((f) => ({ ...f, academicYearId: event.target.value }))}>
+            <option value="all">Toutes les années</option>
+            {years.map((year) => (
+              <option key={year.id} value={year.id}>
+                {year.name}
+              </option>
+            ))}
+          </Select>
+          <Select label="Trimestre" value={filters.termId} onChange={(event) => setFilters((f) => ({ ...f, termId: event.target.value, month: '' }))}>
+            <option value="">Toute l’année</option>
+            {terms
+              .filter((term) => !filters.academicYearId || filters.academicYearId === 'all' || term.academicYearId === filters.academicYearId)
+              .map((term) => (
+                <option key={term.id} value={term.id}>
+                  {term.name}
                 </option>
               ))}
-            </select>
-            <select
-              value={statusFilter}
-              onChange={(event) => setStatusFilter(event.target.value as InvoiceRow['status'] | '')}
-              aria-label="Filtrer par statut"
-              className="h-9 rounded-md border border-line bg-white px-3 text-[13px] text-slate-600 focus:border-royal-400 focus:outline-none focus:ring-2 focus:ring-royal-100"
-            >
-              <option value="">Tous les statuts</option>
-              {Object.entries(INVOICE_STATUS_LABELS).map(([value, label]) => (
+          </Select>
+          <Select label="Mois" value={filters.month} onChange={(event) => setFilters((f) => ({ ...f, month: event.target.value, termId: '' }))}>
+            <option value="">Tous les mois</option>
+            {Array.from({ length: 12 }).map((_, index) => {
+              const date = new Date();
+              date.setMonth(date.getMonth() - index);
+              const value = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+              return (
                 <option key={value} value={value}>
-                  {label}
+                  {date.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })}
                 </option>
-              ))}
-            </select>
-            <Button
-              variant="outline"
-              icon={<RefreshCw size={15} className={loading ? 'animate-spin' : ''} />}
-              onClick={() => {
-                setSearch('');
-                setClassFilter('');
-                setStatusFilter('');
-              }}
-            >
-              Réinitialiser
-            </Button>
-          </CardBody>
-          <DataTable
-            columns={invoiceColumns}
-            data={filteredInvoices}
-            rowKey={(row) => row.invoice.id}
-            loading={loading}
-            emptyTitle="Aucune facture"
-            emptyDescription="Générez la facturation pour créer les factures des élèves actifs."
-          />
-        </Card>
-      </div>
-
-      <Modal
-        open={modalOpen}
-        onClose={() => setModalOpen(false)}
-        title={editing ? 'Modifier le frais' : 'Nouveau frais'}
-        description="Montant appliqué à chaque élève du niveau lors de la facturation."
-        footer={
-          <>
-            <Button variant="ghost" onClick={() => setModalOpen(false)}>
-              Annuler
-            </Button>
-            <Button loading={saving} onClick={() => void handleSaveFee()}>
-              Enregistrer
-            </Button>
-          </>
-        }
-      >
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Select
-            label="Niveau"
-            required
-            value={form.levelId}
-            error={errors.levelId}
-            onChange={(event) => setForm((current) => ({ ...current, levelId: event.target.value }))}
-          >
-            <option value="">Sélectionner un niveau</option>
+              );
+            })}
+          </Select>
+          <Select label="Niveau" value={filters.levelId} onChange={(event) => setFilters((f) => ({ ...f, levelId: event.target.value, classId: '' }))}>
+            <option value="">Tous les niveaux</option>
             {levels.map((level) => (
               <option key={level.id} value={level.id}>
                 {level.name}
               </option>
             ))}
           </Select>
-          <Select
-            label="Année scolaire"
-            required
-            value={form.academicYearId}
-            error={errors.academicYearId}
-            onChange={(event) => setForm((current) => ({ ...current, academicYearId: event.target.value }))}
-          >
-            <option value="">Sélectionner une année</option>
-            {years.map((year) => (
-              <option key={year.id} value={year.id}>
-                {year.name}
-                {year.isActive ? ' (active)' : ''}
+          <Select label="Classe" value={filters.classId} onChange={(event) => setFilters((f) => ({ ...f, classId: event.target.value }))}>
+            <option value="">Toutes les classes</option>
+            {classes
+              .filter((schoolClass) => !filters.levelId || schoolClass.levelId === filters.levelId)
+              .map((schoolClass) => (
+                <option key={schoolClass.id} value={schoolClass.id}>
+                  {schoolClass.name}
+                </option>
+              ))}
+          </Select>
+          <Select label="Catégorie" value={filters.categoryId} onChange={(event) => setFilters((f) => ({ ...f, categoryId: event.target.value }))}>
+            <option value="">Toutes les catégories</option>
+            {categories.map((category) => (
+              <option key={category.id} value={category.id}>
+                {category.name}
               </option>
             ))}
           </Select>
-          <Input
-            label="Libellé"
-            required
-            fieldClassName="sm:col-span-2"
-            value={form.label}
-            error={errors.label}
-            onChange={(event) => setForm((current) => ({ ...current, label: event.target.value }))}
-            placeholder="Ex. Scolarité — 1ère tranche"
+        </CardBody>
+      </Card>
+
+      <Card className="mb-4">
+        <CardBody>
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <p className="text-sm font-semibold text-navy-900">Accès rapides</p>
+              <p className="mt-0.5 text-[11px] text-slate-400">Les opérations financières du quotidien.</p>
+            </div>
+            <Badge tone="neutral">Gestion avancée disponible dans le menu</Badge>
+          </div>
+          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+            <button
+              type="button"
+              onClick={() => setPaymentOpen(true)}
+              disabled={!canManage}
+              className="flex items-center gap-2 rounded-xl border border-line/90 bg-white px-3 py-2.5 text-left transition hover:border-royal-200 hover:bg-royal-50/40 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700">
+                <Banknote size={15} />
+              </span>
+              <span className="text-[11px] font-semibold leading-snug text-slate-700">Encaisser un paiement</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setInvoiceOpen(true)}
+              disabled={!canManage}
+              className="flex items-center gap-2 rounded-xl border border-line/90 bg-white px-3 py-2.5 text-left transition hover:border-royal-200 hover:bg-royal-50/40 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-royal-50 text-royal-700">
+                <Plus size={15} />
+              </span>
+              <span className="text-[11px] font-semibold leading-snug text-slate-700">Créer une facture</span>
+            </button>
+            <Link to="/finance/facturation" className="flex items-center gap-2 rounded-xl border border-line/90 bg-white px-3 py-2.5 transition hover:border-royal-200 hover:bg-royal-50/40">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-sky-50 text-sky-700">
+                <Receipt size={15} />
+              </span>
+              <span className="text-[11px] font-semibold leading-snug text-slate-700">Consulter les factures</span>
+            </Link>
+            <Link to="/finance/dettes" className="flex items-center gap-2 rounded-xl border border-line/90 bg-white px-3 py-2.5 transition hover:border-royal-200 hover:bg-royal-50/40">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-50 text-amber-700">
+                <AlertTriangle size={15} />
+              </span>
+              <span className="text-[11px] font-semibold leading-snug text-slate-700">Voir les impayés</span>
+            </Link>
+            <Link to="/finance/depenses" className="flex items-center gap-2 rounded-xl border border-line/90 bg-white px-3 py-2.5 transition hover:border-royal-200 hover:bg-royal-50/40">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-rose-50 text-rose-700">
+                <Landmark size={15} />
+              </span>
+              <span className="text-[11px] font-semibold leading-snug text-slate-700">Enregistrer une dépense</span>
+            </Link>
+            <Link to="/finance/recus" className="flex items-center gap-2 rounded-xl border border-line/90 bg-white px-3 py-2.5 transition hover:border-royal-200 hover:bg-royal-50/40">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-teal-50 text-teal-700">
+                <FileText size={15} />
+              </span>
+              <span className="text-[11px] font-semibold leading-snug text-slate-700">Consulter les reçus</span>
+            </Link>
+          </div>
+        </CardBody>
+      </Card>
+
+      <div className={`grid gap-4 sm:grid-cols-2 xl:grid-cols-4 ${loading ? 'opacity-60' : ''}`}>
+        <StatCard
+          label="Total facturé"
+          value={overview ? formatCurrency(overview.totals.invoiced) : '—'}
+          hint={overview ? `${formatNumber(overview.totals.invoiceCount)} facture(s)` : undefined}
+          icon={<Receipt size={15} />}
+          tone="royal"
+        />
+        <StatCard
+          label="Total encaissé"
+          value={overview ? formatCurrency(overview.totals.paid) : '—'}
+          hint={overview ? `Taux de recouvrement ${overview.totals.recoveryRate} %` : undefined}
+          icon={<Banknote size={15} />}
+          tone="emerald"
+        />
+        <StatCard
+          label="Restant à recouvrer"
+          value={overview ? formatCurrency(overview.totals.outstanding) : '—'}
+          hint={overview ? `${formatNumber(overview.totals.studentCount)} élève(s) concerné(s)` : undefined}
+          icon={<PiggyBank size={15} />}
+          tone="amber"
+        />
+        <StatCard
+          label="Retards"
+          value={overview ? formatCurrency(overview.totals.overdue) : '—'}
+          hint="Solde des échéances dépassées"
+          icon={<AlertTriangle size={15} />}
+          tone="rose"
+        />
+        <StatCard
+          label="Réductions accordées"
+          value={overview ? formatCurrency(overview.totals.discounts) : '—'}
+          icon={<BadgePercent size={15} />}
+          tone="violet"
+        />
+        <StatCard
+          label="Recettes du jour"
+          value={overview ? formatCurrency(overview.totals.todayIncome) : '—'}
+          hint={overview ? `Mois : ${formatCurrency(overview.totals.monthIncome)}` : undefined}
+          icon={<TrendingUp size={15} />}
+          tone="teal"
+        />
+        <StatCard
+          label="Dépenses"
+          value={overview ? formatCurrency(overview.totals.expenses) : '—'}
+          icon={<Landmark size={15} />}
+          tone="rose"
+        />
+        <StatCard
+          label="Solde financier"
+          value={overview ? formatCurrency(overview.totals.balance) : '—'}
+          hint="Encaissements − dépenses"
+          icon={<Wallet size={15} />}
+          tone="emerald"
+        />
+      </div>
+
+      <div className="mt-4 grid gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+        <Card>
+          <CardHeader
+            title="Évolution des recettes et des dépenses"
+            subtitle="12 derniers mois"
+            action={<Badge tone="royal">{overview?.scope.academicYearName ?? '—'}</Badge>}
           />
-          <Input
-            label="Montant (FCFA)"
-            type="number"
-            min={0}
-            required
-            value={form.amount}
-            error={errors.amount}
-            onChange={(event) => setForm((current) => ({ ...current, amount: event.target.value }))}
+          <CardBody className="h-72">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={overview?.series ?? []} margin={{ top: 4, right: 8, left: -12, bottom: 0 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
+                <XAxis dataKey="label" tick={{ fontSize: 11, fill: '#64748b' }} axisLine={false} tickLine={false} />
+                <YAxis tickFormatter={(value) => formatCompactCurrency(Number(value))} tick={{ fontSize: 10, fill: '#94a3b8' }} axisLine={false} tickLine={false} />
+                <Tooltip formatter={(value) => formatCurrency(Number(value))} />
+                <Legend wrapperStyle={{ fontSize: 11 }} />
+                <Bar dataKey="recettes" name="Recettes" fill="#244b3c" radius={[3, 3, 0, 0]} />
+                <Bar dataKey="depenses" name="Dépenses" fill="#c59b4a" radius={[3, 3, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          </CardBody>
+        </Card>
+
+        <Card>
+          <CardHeader title="Modes de paiement" subtitle="Encaissements de la période" />
+          <CardBody className="h-72">
+            {(overview?.byMethod.length ?? 0) === 0 ? (
+              <p className="pt-16 text-center text-xs text-slate-500">Aucun encaissement sur la période.</p>
+            ) : (
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie
+                    data={overview?.byMethod ?? []}
+                    dataKey="value"
+                    nameKey="name"
+                    innerRadius={48}
+                    outerRadius={78}
+                    paddingAngle={2}
+                  >
+                    {(overview?.byMethod ?? []).map((entry, index) => (
+                      <Cell key={entry.name} fill={COLORS[index % COLORS.length]} />
+                    ))}
+                  </Pie>
+                  <Tooltip formatter={(value) => formatCurrency(Number(value))} />
+                  <Legend wrapperStyle={{ fontSize: 11 }} />
+                </PieChart>
+              </ResponsiveContainer>
+            )}
+          </CardBody>
+        </Card>
+      </div>
+
+      <div className="mt-4 grid gap-4 2xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+        <Card>
+          <CardHeader title="État des factures" subtitle="Répartition par statut calculé" />
+          <CardBody className="p-0">
+            <DataTable
+              columns={[
+                {
+                  key: 'status',
+                  header: 'Statut',
+                  render: (row) => (
+                    <Badge tone={INVOICE_STATUS_TONES[row.status as keyof typeof INVOICE_STATUS_TONES] ?? 'neutral'}>
+                      {INVOICE_STATUS_LABELS[row.status as keyof typeof INVOICE_STATUS_LABELS] ?? row.status}
+                    </Badge>
+                  ),
+                },
+                { key: 'count', header: 'Factures', align: 'right', render: (row) => formatNumber(row.count) },
+                { key: 'amount', header: 'Montant', align: 'right', render: (row) => formatCurrency(row.amount) },
+                { key: 'balance', header: 'Solde', align: 'right', render: (row) => formatCurrency(row.balance) },
+              ]}
+              data={statusRows}
+              rowKey={(row) => row.status}
+              compact
+              emptyTitle="Aucune facture"
+            />
+          </CardBody>
+        </Card>
+
+        <Card>
+          <CardHeader
+            title="Recouvrement par classe"
+            subtitle="Taux encaissé / facturé"
+            action={
+              <Link to="/finance/dettes" className="inline-flex items-center gap-1 text-xs font-medium text-royal-700 hover:underline">
+                Dettes <ArrowRight size={12} />
+              </Link>
+            }
           />
-          <Input
-            label="Date d’échéance"
-            type="date"
-            required
-            value={form.dueDate}
-            error={errors.dueDate}
-            onChange={(event) => setForm((current) => ({ ...current, dueDate: event.target.value }))}
+          <CardBody className="p-0">
+            <DataTable
+              columns={[
+                { key: 'name', header: 'Classe' },
+                { key: 'invoiced', header: 'Facturé', align: 'right', render: (row) => formatCurrency(row.invoiced) },
+                { key: 'paid', header: 'Encaissé', align: 'right', render: (row) => formatCurrency(row.paid) },
+                {
+                  key: 'rate',
+                  header: 'Taux',
+                  align: 'right',
+                  render: (row) => (
+                    <Badge tone={row.rate >= 80 ? 'success' : row.rate >= 50 ? 'warning' : 'danger'}>{row.rate} %</Badge>
+                  ),
+                },
+              ]}
+              data={overview?.byClass.slice(0, 6) ?? []}
+              rowKey={(row) => row.id}
+              compact
+              emptyTitle="Aucune classe facturée"
+            />
+          </CardBody>
+        </Card>
+      </div>
+
+      <div className="mt-4 grid gap-4 2xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        <Card>
+          <CardHeader
+            title="Derniers encaissements"
+            action={
+              <Link to="/finance/paiements" className="inline-flex items-center gap-1 text-xs font-medium text-royal-700 hover:underline">
+                Tous les paiements <ArrowRight size={12} />
+              </Link>
+            }
           />
-        </div>
-      </Modal>
+          <CardBody className="p-0">
+            <DataTable
+              columns={paymentColumns}
+              data={overview?.recentPayments ?? []}
+              rowKey={(row) => row.id}
+              compact
+              emptyTitle="Aucun paiement"
+              emptyDescription="Les encaissements apparaîtront ici."
+            />
+          </CardBody>
+        </Card>
+
+        <Card>
+          <CardHeader title="Journal financier" subtitle="Dernières opérations tracées" />
+          <CardBody className="space-y-3">
+            {(overview?.recentActivities.length ?? 0) === 0 ? (
+              <p className="text-xs text-slate-500">Aucune opération enregistrée.</p>
+            ) : (
+              overview?.recentActivities.map((activity) => (
+                <div key={activity.id} className="flex gap-2.5 border-b border-line/70 pb-2.5 last:border-0 last:pb-0">
+                  <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded bg-slate-100 text-slate-500">
+                    <Plus size={12} />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-xs font-medium text-navy-900">{activity.title}</p>
+                    <p className="mt-0.5 text-2xs leading-relaxed text-slate-500">{activity.description}</p>
+                    <p className="mt-0.5 text-2xs text-slate-400">
+                      {formatDateTime(activity.date)} · {activity.actor}
+                    </p>
+                  </div>
+                </div>
+              ))
+            )}
+          </CardBody>
+        </Card>
+      </div>
+
+      <div className="mt-4 grid gap-4">
+        <Card>
+          <CardHeader title="Facturation par catégorie" />
+          <CardBody className="h-64">
+            <ResponsiveContainer width="100%" height="100%">
+              <LineChart data={overview?.byCategory ?? []} margin={{ top: 4, right: 12, left: -12, bottom: 0 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
+                <XAxis dataKey="name" tick={{ fontSize: 10, fill: '#64748b' }} axisLine={false} tickLine={false} interval={0} angle={-12} textAnchor="end" height={46} />
+                <YAxis tickFormatter={(value) => formatCompactCurrency(Number(value))} tick={{ fontSize: 10, fill: '#94a3b8' }} axisLine={false} tickLine={false} />
+                <Tooltip formatter={(value) => formatCurrency(Number(value))} />
+                <Legend wrapperStyle={{ fontSize: 11 }} />
+                <Line type="monotone" dataKey="invoiced" name="Facturé" stroke="#244b3c" strokeWidth={2} dot={{ r: 2 }} />
+                <Line type="monotone" dataKey="paid" name="Encaissé" stroke="#3f735f" strokeWidth={2} dot={{ r: 2 }} />
+              </LineChart>
+            </ResponsiveContainer>
+          </CardBody>
+        </Card>
+        <Card>
+          <CardHeader title="Derniers reçus" subtitle="Chaque paiement conserve son reçu" />
+          <CardBody className="p-0">
+            <DataTable
+              columns={[
+                { key: 'receipt', header: 'N° reçu', render: (row) => row.receiptNumber },
+                { key: 'student', header: 'Élève', render: (row) => row.studentName },
+                { key: 'date', header: 'Date', render: (row) => formatDate(row.date) },
+                { key: 'amount', header: 'Montant', align: 'right', render: (row) => formatCurrency(row.amount) },
+              ]}
+              data={overview?.recentPayments ?? []}
+              rowKey={(row) => `receipt-${row.id}`}
+              compact
+              emptyTitle="Aucun reçu"
+            />
+          </CardBody>
+        </Card>
+      </div>
+
+      <PaymentModal open={paymentOpen} onClose={() => setPaymentOpen(false)} onSaved={() => undefined} />
+      <InvoiceModal open={invoiceOpen} onClose={() => setInvoiceOpen(false)} onSaved={() => undefined} academicYearId={filters.academicYearId === 'all' ? undefined : filters.academicYearId} />
     </>
   );
 }

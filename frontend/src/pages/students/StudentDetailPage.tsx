@@ -4,6 +4,7 @@ import {
   ArrowLeft,
   ArrowRightLeft,
   Award,
+  CalendarPlus,
   BookOpen,
   CalendarDays,
   Droplets,
@@ -16,10 +17,10 @@ import {
   UserRound,
   Wallet,
 } from 'lucide-react';
-import type { SchoolClass, Student } from '@/types';
+import type { AcademicYear, SchoolClass, Student } from '@/types';
 import type { AttendanceRow } from '@/services/attendance.service';
 import type { DisciplineRow } from '@/services/discipline.service';
-import type { InvoiceRow, PaymentRow } from '@/services/finance.service';
+import type { InvoiceRowModel, PaymentRowModel, StudentAccount } from '@/services/finance.service';
 import type { ReportCardData } from '@/services/academics.service';
 import { Card, CardBody, CardHeader } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
@@ -34,10 +35,12 @@ import { studentsService } from '@/services/students.service';
 import { academicsService } from '@/services/academics.service';
 import { attendanceService } from '@/services/attendance.service';
 import { disciplineService } from '@/services/discipline.service';
-import { invoicesService, paymentsService } from '@/services/finance.service';
+import { studentAccountService } from '@/services/finance.service';
 import { staffService, type StaffDirectoryEntry } from '@/services/staff.service';
 import { StudentFormModal } from '@/modules/students/StudentFormModal';
 import { StudentTransferModal } from '@/modules/students/StudentTransferModal';
+import { ReEnrollModal } from '@/modules/students/ReEnrollModal';
+import { findCurrentAcademicYear } from '@/utils/academic';
 import {
   ATTENDANCE_LABELS,
   ATTENDANCE_TONES,
@@ -90,8 +93,8 @@ export function StudentDetailPage() {
   const version = useDataVersion();
   const [student, setStudent] = useState<Student | null>(null);
   const [classes, setClasses] = useState<SchoolClass[]>([]);
-  const [invoices, setInvoices] = useState<InvoiceRow[]>([]);
-  const [payments, setPayments] = useState<PaymentRow[]>([]);
+  const [account, setAccount] = useState<StudentAccount | null>(null);
+  const [years, setYears] = useState<AcademicYear[]>([]);
   const [attendance, setAttendance] = useState<AttendanceRow[]>([]);
   const [discipline, setDiscipline] = useState<DisciplineRow[]>([]);
   const [reports, setReports] = useState<ReportCardData[]>([]);
@@ -101,6 +104,7 @@ export function StudentDetailPage() {
   const [tab, setTab] = useState('infos');
   const [formOpen, setFormOpen] = useState(false);
   const [transferOpen, setTransferOpen] = useState(false);
+  const [reEnrollOpen, setReEnrollOpen] = useState(false);
   const canManage = can('students.manage');
   const visibleTabItems = tabItems.filter((item) => {
     if (item.key === 'academics') return can('academics.view');
@@ -126,16 +130,14 @@ export function StudentDetailPage() {
         setLoading(false);
         return;
       }
-      const years = can('academics.view') ? await academicsService.listYears() : [];
-      const activeYear = years.find((year) => year.isActive) ?? years[0];
+      const yearList = can('academics.view') ? await academicsService.listYears() : [];
+      const activeYear = findCurrentAcademicYear(yearList);
+      setYears(yearList);
       const terms = activeYear ? await academicsService.listTerms(activeYear.id) : [];
-      const [invoiceRows, paymentRows, attendanceRows, disciplineRows, reportCards, directoryRows, classStudents] = await Promise.all([
+      const [financeAccount, attendanceRows, disciplineRows, reportCards, directoryRows, classStudents] = await Promise.all([
         can('finance.view')
-          ? invoicesService.list({ search: loadedStudent.matricule })
-          : Promise.resolve([] as InvoiceRow[]),
-        can('finance.view')
-          ? paymentsService.list({ search: loadedStudent.matricule })
-          : Promise.resolve([] as PaymentRow[]),
+          ? studentAccountService.get(loadedStudent.id, activeYear?.id)
+          : Promise.resolve(null),
         can('attendance.view')
           ? attendanceService.history({ studentId: loadedStudent.id })
           : Promise.resolve([] as AttendanceRow[]),
@@ -151,8 +153,7 @@ export function StudentDetailPage() {
           : Promise.resolve([] as Student[]),
       ]);
       if (!active) return;
-      setInvoices(invoiceRows);
-      setPayments(paymentRows);
+      setAccount(financeAccount);
       setAttendance(attendanceRows);
       setDiscipline(disciplineRows);
       setReports(reportCards);
@@ -191,9 +192,11 @@ export function StudentDetailPage() {
   const mainTeacher = schoolClass
     ? directory.find((member) => member.id === schoolClass.mainTeacherId)
     : undefined;
-  const invoiced = invoices.reduce((sum, row) => sum + row.invoice.amount, 0);
-  const paid = payments.reduce((sum, row) => sum + row.amount, 0);
-  const balance = invoiced - paid;
+  const invoices = account?.invoices ?? [];
+  const payments = account?.payments ?? [];
+  const invoiced = account?.summary.invoiced ?? 0;
+  const paid = account?.summary.paid ?? 0;
+  const balance = account?.summary.balance ?? 0;
   const attendanceSummary = {
     present: attendance.filter((record) => record.status === 'present').length,
     absent: attendance.filter((record) => record.status === 'absent').length,
@@ -205,7 +208,7 @@ export function StudentDetailPage() {
     attendance.length,
   );
 
-  const invoiceColumns: Array<Column<InvoiceRow>> = [
+  const invoiceColumns: Array<Column<InvoiceRowModel>> = [
     {
       key: 'label',
       header: 'Facture',
@@ -246,7 +249,7 @@ export function StudentDetailPage() {
     },
   ];
 
-  const paymentColumns: Array<Column<PaymentRow>> = [
+  const paymentColumns: Array<Column<PaymentRowModel>> = [
     {
       key: 'date',
       header: 'Date',
@@ -526,32 +529,114 @@ export function StudentDetailPage() {
 
           {tab === 'finance' ? (
             <div className="space-y-5">
-              <div className="grid gap-3 sm:grid-cols-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-xs text-slate-500">
+                  Année scolaire : <span className="font-medium text-navy-900">{account?.yearName || '—'}</span>
+                </p>
+                <div className="flex gap-2">
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    icon={<CalendarPlus size={13} />}
+                    disabled={!can('students.manage')}
+                    onClick={() => setReEnrollOpen(true)}
+                  >
+                    Réinscrire
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    icon={<Wallet size={13} />}
+                    onClick={() => navigate('/finance/paiements')}
+                  >
+                    Encaisser
+                  </Button>
+                </div>
+              </div>
+              <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
                 <div className="rounded-lg border border-slate-100 p-4">
-                  <p className="text-2xs font-semibold uppercase tracking-[0.06em] text-muted">Total facturé</p>
+                  <p className="text-2xs font-semibold uppercase tracking-[0.06em] text-muted">Net facturé</p>
                   <p className="mt-1 text-lg font-semibold text-navy-900">{formatCurrency(invoiced)}</p>
+                  {account && account.summary.discounts > 0 ? (
+                    <p className="text-2xs text-emerald-600">Réductions : {formatCurrency(account.summary.discounts)}</p>
+                  ) : null}
                 </div>
                 <div className="rounded-lg border border-slate-100 p-4">
                   <p className="text-2xs font-semibold uppercase tracking-[0.06em] text-muted">Total payé</p>
                   <p className="mt-1 text-lg font-semibold text-emerald-600">{formatCurrency(paid)}</p>
+                  <p className="text-2xs text-slate-500">Taux : {account?.summary.recoveryRate ?? 0} %</p>
                 </div>
                 <div className="rounded-lg border border-slate-100 p-4">
                   <p className="text-2xs font-semibold uppercase tracking-[0.06em] text-muted">Solde restant</p>
                   <p className={cn('mt-1 text-lg font-semibold', balance > 0 ? 'text-rose-600' : 'text-emerald-600')}>{formatCurrency(balance)}</p>
+                  {account?.summary.nextDueDate ? (
+                    <p className="text-2xs text-slate-500">Prochaine échéance {formatDate(account.summary.nextDueDate)}</p>
+                  ) : null}
+                </div>
+                <div className="rounded-lg border border-slate-100 p-4">
+                  <p className="text-2xs font-semibold uppercase tracking-[0.06em] text-muted">Dont en retard</p>
+                  <p className={cn('mt-1 text-lg font-semibold', (account?.summary.overdue ?? 0) > 0 ? 'text-rose-600' : 'text-slate-600')}>
+                    {formatCurrency(account?.summary.overdue ?? 0)}
+                  </p>
                 </div>
               </div>
               <Card className="shadow-none">
-                <CardHeader title="Factures" subtitle={`${invoices.length} facture(s)`} />
+                <CardHeader title="Factures" subtitle={`${invoices.length} facture(s) pour l’année`} />
                 <DataTable columns={invoiceColumns} data={invoices} rowKey={(row) => row.invoice.id} compact emptyTitle="Aucune facture" />
               </Card>
               <Card className="shadow-none">
                 <CardHeader
                   title="Paiements"
-                  subtitle={`${payments.length} paiement(s)`}
+                  subtitle={`${payments.length} paiement(s) enregistré(s)`}
                   action={<Button variant="ghost" size="sm" icon={<Wallet size={13} />} onClick={() => navigate('/finance/paiements')}>Caisse</Button>}
                 />
                 <DataTable columns={paymentColumns} data={payments} rowKey={(row) => row.id} compact emptyTitle="Aucun paiement enregistré" />
               </Card>
+              <div className="grid gap-5 xl:grid-cols-2">
+                <Card className="shadow-none">
+                  <CardHeader title="Échéancier" subtitle={`${account?.plans.length ?? 0} plan(s)`} />
+                  <DataTable
+                    columns={[
+                      { key: 'installment', header: 'Tranche', render: (row) => row.label },
+                      { key: 'dueDate', header: 'Échéance', render: (row) => formatDate(row.dueDate) },
+                      { key: 'amount', header: 'Montant', align: 'right', render: (row) => formatCurrency(row.amount) },
+                      { key: 'balance', header: 'Solde', align: 'right', render: (row) => formatCurrency(row.balance) },
+                      {
+                        key: 'status',
+                        header: 'Statut',
+                        render: (row) => <Badge tone={INVOICE_STATUS_TONES[row.status]}>{INVOICE_STATUS_LABELS[row.status]}</Badge>,
+                      },
+                    ]}
+                    data={account?.installments ?? []}
+                    rowKey={(row) => row.id}
+                    compact
+                    emptyTitle="Aucun échéancier"
+                  />
+                </Card>
+                <Card className="shadow-none">
+                  <CardHeader title="Réductions" subtitle={`${account?.discounts.length ?? 0} réduction(s)`} />
+                  <DataTable
+                    columns={[
+                      {
+                        key: 'type',
+                        header: 'Type',
+                        render: (row) => (
+                          <Badge tone={row.type === 'bourse' || row.type === 'exoneration' ? 'success' : 'info'}>
+                            {row.type === 'pourcentage' ? 'Pourcentage' : row.type === 'montant' ? 'Montant' : row.type === 'bourse' ? 'Bourse' : 'Exonération'}
+                          </Badge>
+                        ),
+                      },
+                      { key: 'value', header: 'Valeur', render: (row) => (row.type === 'pourcentage' ? `${row.value} %` : row.type === 'montant' ? formatCurrency(row.value) : '100 %') },
+                      { key: 'reason', header: 'Motif', render: (row) => <span className="text-xs text-slate-600">{row.reason}</span> },
+                      { key: 'validity', header: 'Validité', render: (row) => (row.validTo ? `${formatDate(row.validFrom)} → ${formatDate(row.validTo)}` : formatDate(row.validFrom)) },
+                    ]}
+                    data={account?.discounts ?? []}
+                    rowKey={(row) => row.id}
+                    compact
+                    emptyTitle="Aucune réduction"
+                  />
+                </Card>
+              </div>
             </div>
           ) : null}
 
@@ -628,6 +713,7 @@ export function StudentDetailPage() {
 
       <StudentFormModal open={formOpen} onClose={() => setFormOpen(false)} student={student} classes={classes} onSaved={() => undefined} />
       <StudentTransferModal open={transferOpen} onClose={() => setTransferOpen(false)} student={student} classes={classes} onSaved={() => undefined} />
+      <ReEnrollModal open={reEnrollOpen} onClose={() => setReEnrollOpen(false)} student={student} years={years} classes={classes} onSaved={() => undefined} />
     </>
   );
 }

@@ -6,9 +6,9 @@ import { staffRouter } from './routes/staff.routes';
 import { academicsRouter } from './routes/academics.routes';
 import { attendanceRouter } from './routes/attendance.routes';
 import {
-  cashRouter,
   expensesRouter,
   feesRouter,
+  financeRouter,
   invoicesRouter,
   paymentsRouter,
 } from './routes/finance.routes';
@@ -82,7 +82,7 @@ export function createApp() {
   app.use('/api/invoices', invoicesRouter);
   app.use('/api/payments', paymentsRouter);
   app.use('/api/expenses', expensesRouter);
-  app.use('/api/finance', cashRouter);
+  app.use('/api/finance', financeRouter);
   app.use('/api/timetable', timetableRouter);
   app.use('/api/discipline', disciplineRouter);
   app.use('/api/settings', settingsRouter);

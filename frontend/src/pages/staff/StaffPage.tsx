@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Mail, Pencil, Phone, Plus, RefreshCw, Trash2, UserCog, Users } from 'lucide-react';
 import type { SchoolClass, Staff, StaffRole, Subject } from '@/types';
 import type { BadgeTone } from '@/components/ui/Badge';
@@ -33,6 +34,7 @@ const roleTones: Record<StaffRole, BadgeTone> = {
 
 export function StaffPage() {
   const { can } = useAuth();
+  const [searchParams, setSearchParams] = useSearchParams();
   const confirm = useConfirm();
   const toast = useToast();
   const version = useDataVersion();
@@ -49,6 +51,15 @@ export function StaffPage() {
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<Staff | null>(null);
   const canManage = can('staff.manage');
+
+  useEffect(() => {
+    if (!canManage || searchParams.get('new') !== '1') return;
+    setEditing(null);
+    setFormOpen(true);
+    const next = new URLSearchParams(searchParams);
+    next.delete('new');
+    setSearchParams(next, { replace: true });
+  }, [canManage, searchParams, setSearchParams]);
 
   useEffect(() => {
     let active = true;
@@ -219,13 +230,10 @@ export function StaffPage() {
     <>
       <PageHeader
         eyebrow="Scolarité"
-        title="Personnel"
+        title="Gestion du personnel"
         subtitle="Enseignants, direction et personnel administratif de l’établissement."
         actions={
           <>
-            <Button variant="outline" icon={<RefreshCw size={15} className={loading ? 'animate-spin' : ''} />} onClick={refresh}>
-              Actualiser
-            </Button>
             {canManage ? (
               <Button
                 icon={<Plus size={15} />}
@@ -237,6 +245,9 @@ export function StaffPage() {
                 Ajouter un membre
               </Button>
             ) : null}
+            <Button variant="outline" icon={<RefreshCw size={15} className={loading ? 'animate-spin' : ''} />} onClick={refresh}>
+              Actualiser
+            </Button>
           </>
         }
       />
@@ -256,7 +267,7 @@ export function StaffPage() {
               value={roleFilter}
               onChange={(event) => setRoleFilter(event.target.value as StaffRole | '')}
               aria-label="Filtrer par fonction"
-              className="h-9 rounded-md border border-line bg-white px-3 text-[13px] text-slate-600 focus:border-royal-400 focus:outline-none focus:ring-2 focus:ring-royal-100"
+              className="h-10 rounded-lg border border-line bg-white px-3 text-sm text-slate-600 focus:border-royal-400 focus:outline-none focus:ring-4 focus:ring-royal-100"
             >
               <option value="">Toutes les fonctions</option>
               {Object.entries(STAFF_ROLE_LABELS).map(([value, label]) => (
@@ -269,7 +280,7 @@ export function StaffPage() {
               value={statusFilter}
               onChange={(event) => setStatusFilter(event.target.value as '' | 'actif' | 'inactif')}
               aria-label="Filtrer par statut"
-              className="h-9 rounded-md border border-line bg-white px-3 text-[13px] text-slate-600 focus:border-royal-400 focus:outline-none focus:ring-2 focus:ring-royal-100"
+              className="h-10 rounded-lg border border-line bg-white px-3 text-sm text-slate-600 focus:border-royal-400 focus:outline-none focus:ring-4 focus:ring-royal-100"
             >
               <option value="">Tous les statuts</option>
               <option value="actif">Actif</option>

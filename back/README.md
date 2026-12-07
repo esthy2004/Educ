@@ -31,7 +31,7 @@ npm start
 
 PostgreSQL est initialisé automatiquement au premier lancement avec une base vierge contenant uniquement le compte administrateur. Si une base SQLite existe déjà dans `data/eduflow.sqlite`, son contenu est importé en priorité. Sinon, un ancien fichier `data/eduflow.json` est migré puis renommé en `eduflow.json.migrated`.
 
-Sans `DATABASE_URL`, l'API utilise SQLite. Le chemin du fichier se configure avec `DB_FILE` (voir `.env.example`).
+Sans `DATABASE_URL`, l'API utilise SQLite. Le chemin du fichier se configure avec `DB_FILE` (voir `.env.example`). Si PostgreSQL est configuré mais injoignable, l'API bascule en développement sur SQLite avec un avertissement dans la console (le démarrage échoue toujours en production).
 
 ### Schéma de la base
 
@@ -46,6 +46,18 @@ Les données sont chargées en mémoire au démarrage. Chaque mutation réécrit
 | `admin` | `admin123` | Administrateur |
 
 La base démarre sans données métier. Modifiez le mot de passe `admin` après la première connexion.
+
+### Référentiel académique par défaut
+
+Chaque établissement créé, réinitialisé ou encore vierge au démarrage reçoit automatiquement :
+
+- l'année scolaire en cours (septembre → juin), marquée active ;
+- les trois trimestres de cette année ;
+- 13 niveaux, du CP1 à la Terminale ;
+- 12 matières usuelles avec leurs coefficients, rattachées aux cycles concernés ;
+- une classe par niveau (`CP1 A`, `6ème A`, …), modifiable ou supprimable.
+
+Le **niveau** est une étape du cursus (6ème, Terminale) ; la **classe** est un groupe d'élèves d'un niveau pour une année scolaire donnée (6ème A). Les matières et les classes se rattachent à des niveaux, les élèves à des classes.
 
 ## Authentification
 

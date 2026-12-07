@@ -1,20 +1,26 @@
 import {
+  AlertTriangle,
   Award,
   BadgeCheck,
+  BadgePercent,
   Banknote,
-  Building2,
+  BarChart3,
   BookOpen,
+  Building2,
   CalendarDays,
+  CalendarRange,
   ClipboardCheck,
   Clock,
   CreditCard,
   FileText,
   GraduationCap,
+  Layers,
   LayoutDashboard,
   Receipt,
   Settings,
   ShieldAlert,
   SlidersHorizontal,
+  Tags,
   UserCog,
   Users,
   Wallet,
@@ -37,22 +43,13 @@ export interface NavGroup {
   items: NavItem[];
 }
 
+/**
+ * Navigation principale.
+ * Les chemins restent ceux de l’application : aucune route métier n’est remplacée.
+ */
 export const NAV_GROUPS: NavGroup[] = [
   {
-    title: 'Plateforme',
-    items: [
-      {
-        label: 'Établissements',
-        path: '/etablissements',
-        icon: Building2,
-        permission: null,
-        superadminOnly: true,
-        end: true,
-      },
-    ],
-  },
-  {
-    title: 'Pilotage',
+    title: 'Accueil',
     items: [
       {
         label: 'Tableau de bord',
@@ -79,23 +76,49 @@ export const NAV_GROUPS: NavGroup[] = [
         permission: 'staff.view',
       },
       {
-        label: 'Académique',
+        label: 'Structure académique',
         path: '/academics',
         icon: GraduationCap,
         permission: 'academics.view',
         children: [
           {
-            label: 'Structure & classes',
-            path: '/academics',
+            label: 'Classes',
+            path: '/academics?tab=classes',
             icon: BookOpen,
             permission: 'academics.view',
-            end: true,
           },
+          {
+            label: 'Niveaux',
+            path: '/academics?tab=levels',
+            icon: Layers,
+            permission: 'academics.view',
+          },
+          {
+            label: 'Matières',
+            path: '/academics?tab=subjects',
+            icon: BookOpen,
+            permission: 'academics.view',
+          },
+          {
+            label: 'Années & trimestres',
+            path: '/academics?tab=years',
+            icon: CalendarRange,
+            permission: 'academics.view',
+          },
+        ],
+      },
+      {
+        label: 'Notes & bulletins',
+        path: '/academics/grades',
+        icon: ClipboardCheck,
+        permission: 'academics.view',
+        children: [
           {
             label: 'Saisie des notes',
             path: '/academics/grades',
             icon: ClipboardCheck,
             permission: 'grades.manage',
+            end: true,
           },
           {
             label: 'Classements',
@@ -104,7 +127,7 @@ export const NAV_GROUPS: NavGroup[] = [
             permission: 'academics.view',
           },
           {
-            label: 'Bulletins',
+            label: 'Bulletins scolaires',
             path: '/academics/report-cards',
             icon: FileText,
             permission: 'academics.view',
@@ -135,34 +158,64 @@ export const NAV_GROUPS: NavGroup[] = [
     title: 'Finances',
     items: [
       {
-        label: 'Finances',
+        label: 'Tableau de bord financier',
         path: '/finance',
         icon: Wallet,
         permission: 'finance.view',
+        end: true,
+      },
+      {
+        label: 'Encaisser un paiement',
+        path: '/finance/paiements',
+        icon: CreditCard,
+        permission: 'finance.view',
+      },
+      {
+        label: 'Facturation',
+        path: '/finance/facturation',
+        icon: Receipt,
+        permission: 'finance.view',
+      },
+      {
+        label: 'Impayés à recouvrer',
+        path: '/finance/dettes',
+        icon: AlertTriangle,
+        permission: 'finance.view',
+      },
+      {
+        label: 'Gestion avancée',
+        path: '/finance/gestion-avancee',
+        icon: SlidersHorizontal,
+        permission: 'finance.view',
         children: [
           {
-            label: 'Frais & factures',
-            path: '/finance',
-            icon: Receipt,
-            permission: 'finance.view',
-            end: true,
-          },
-          {
-            label: 'Paiements',
-            path: '/finance/paiements',
-            icon: CreditCard,
+            label: 'Reçus',
+            path: '/finance/recus',
+            icon: FileText,
             permission: 'finance.view',
           },
           {
-            label: 'Dettes',
-            path: '/finance/dettes',
-            icon: Banknote,
+            label: 'Tarification',
+            path: '/finance/tarification',
+            icon: Tags,
+            permission: 'finance.view',
+          },
+          {
+            label: 'Échéanciers',
+            path: '/finance/echeanciers',
+            icon: CalendarDays,
+            permission: 'finance.view',
+          },
+          {
+            label: 'Réductions',
+            path: '/finance/reductions',
+            icon: BadgePercent,
             permission: 'finance.view',
           },
           {
             label: 'Dépenses',
             path: '/finance/depenses',
-            icon: Receipt,
+            icon: Banknote,
             permission: 'finance.view',
           },
           {
@@ -172,9 +225,9 @@ export const NAV_GROUPS: NavGroup[] = [
             permission: 'finance.view',
           },
           {
-            label: 'Rapports',
+            label: 'Rapports financiers',
             path: '/finance/rapports',
-            icon: Award,
+            icon: BarChart3,
             permission: 'finance.view',
           },
         ],
@@ -182,14 +235,19 @@ export const NAV_GROUPS: NavGroup[] = [
     ],
   },
   {
-    title: 'Administration',
+    title: 'Documents',
     items: [
       {
-        label: 'Documents',
+        label: 'Documents & impressions',
         path: '/documents',
         icon: FileText,
         permission: 'documents.view',
       },
+    ],
+  },
+  {
+    title: 'Administration',
+    items: [
       {
         label: 'Paramètres',
         path: '/settings',
@@ -198,22 +256,21 @@ export const NAV_GROUPS: NavGroup[] = [
         children: [
           {
             label: 'Établissement',
-            path: '/settings',
+            path: '/settings?section=etablissement',
             icon: BadgeCheck,
             permission: 'settings.view',
-            end: true,
           },
           {
             label: 'Utilisateurs',
             path: '/settings/utilisateurs',
             icon: Users,
-            permission: 'settings.view',
+            permission: 'users.manage',
           },
           {
             label: 'Rôles & permissions',
             path: '/settings/roles',
             icon: SlidersHorizontal,
-            permission: 'settings.view',
+            permission: 'settings.manage',
           },
           {
             label: 'Impression',
@@ -221,7 +278,21 @@ export const NAV_GROUPS: NavGroup[] = [
             icon: FileText,
             permission: 'settings.view',
           },
+          {
+            label: 'Sauvegarde & restauration',
+            path: '/settings?section=sauvegarde',
+            icon: Wallet,
+            permission: 'users.manage',
+          },
         ],
+      },
+      {
+        label: 'Établissements',
+        path: '/etablissements',
+        icon: Building2,
+        permission: null,
+        superadminOnly: true,
+        end: true,
       },
     ],
   },

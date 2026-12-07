@@ -57,6 +57,7 @@ Les données sont conservées dans le volume Docker `eduflow-postgres-data`. Les
 - L'authentification se fait auprès de l'API ; le jeton de session est conservé dans le navigateur. Les mots de passe sont hachés avec PBKDF2-SHA256 et les anciens comptes en clair sont migrés automatiquement.
 - Toutes les données métier (élèves, personnel, notes, présences, finances, emploi du temps, discipline, paramètres) sont lues et écrites sur l'API.
 - Les permissions par rôle sont appliquées côté serveur et côté interface.
+- Chaque établissement dispose d'un référentiel académique prédéfini : année scolaire en cours (active), trois trimestres, niveaux du primaire au lycée, matières usuelles et une classe par niveau. Un **niveau** est une étape du cursus (6ème, Terminale) ; une **classe** est un groupe d'élèves d'un niveau pour une année scolaire (6ème A).
 - PostgreSQL est la base principale ; SQLite reste disponible comme repli local sans Docker. Le schéma comprend les tables `students`, `staff`, `classes`, `subjects`, `grades`, `attendance`, `invoices`, `payments`, `expenses`, `timetable`, `discipline`, `users`, `settings`, etc.
 - La sauvegarde, la restauration et la réinitialisation de la base active sont disponibles dans **Paramètres → Sauvegarde des données** (réservées aux administrateurs).
 - Si l'API est injoignable, l'interface bascule sur un cache local et affiche « Mode local » ou « Hors connexion ». Les modifications effectuées hors ligne restent sur l'appareil.

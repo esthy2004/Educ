@@ -6,6 +6,7 @@ import { Select } from '@/components/ui/Input';
 import { useToast } from '@/hooks/useToast';
 import { studentsService } from '@/services/students.service';
 import { academicsService } from '@/services/academics.service';
+import { findCurrentAcademicYear } from '@/utils/academic';
 
 interface StudentTransferModalProps {
   open: boolean;
@@ -31,7 +32,7 @@ export function StudentTransferModal({ open, onClose, student, classes, onSaved 
     academicsService
       .listYears()
       .then((years) => {
-        const activeYear = years.find((year) => year.isActive) ?? years[0];
+        const activeYear = findCurrentAcademicYear(years);
         if (active && activeYear) setYearName(activeYear.name);
       })
       .catch(() => undefined);
